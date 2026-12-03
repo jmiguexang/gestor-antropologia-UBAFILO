@@ -354,7 +354,6 @@ export default function App() {
   const [formNombre, setFormNombre] = useState('');
   const [formApellido, setFormApellido] = useState('');
   const [formEmail, setFormEmail] = useState('');
-  const [formCarrera, setFormCarrera] = useState('');
   const [loadingCloud, setLoadingCloud] = useState(false);
 
   const [selectedPlan, setSelectedPlan] = useState('2023');
@@ -1531,23 +1530,9 @@ export default function App() {
                   <label className="text-[10px] font-bold uppercase text-slate-500 mb-1 block">Correo electrónico</label>
                   <input type="email" placeholder="correo@filo.uba.ar" value={formEmail} onChange={(e) => setFormEmail(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none focus:ring-2 focus:ring-sky-600" />
                 </div>
-                <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-500 mb-1 block">Carrera *</label>
-                  <select
-                    required
-                    value={formCarrera}
-                    onChange={(e) => setFormCarrera(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-sky-600"
-                  >
-                    <option value="">-- Seleccioná tu carrera --</option>
-                    <option value="antropologia">🏛️ Antropología</option>
-                    <option value="historia">📜 Historia</option>
-                    <option value="filosofia">🧠 Filosofía</option>
-                  </select>
-                </div>
                 <button
                   onClick={async () => {
-                    if (formNombre.trim() && formApellido.trim() && formEmail.trim() && formCarrera) {
+                    if (formNombre.trim() && formApellido.trim() && formEmail.trim()) {
                       setLoadingCloud(true);
                       try {
                         const { data: existente } = await supabase.from('estudiantes').select('*').eq('email', formEmail.trim()).maybeSingle();
@@ -1557,19 +1542,18 @@ export default function App() {
                           return;
                         }
                         const avatarPorDefecto = AVATARES_ANTROPOLOGIA[4];
-                        const datosVacios = { '2023': {}, '1985': {}, _avatar: avatarPorDefecto, _carrera: formCarrera };
+                        const datosVacios = { '2023': {}, '1985': {}, _avatar: avatarPorDefecto };
                         await supabase.from('estudiantes').insert([{
                           email: formEmail.trim(), nombre: formNombre.trim(), apellido: formApellido.trim(),
-                          carrera: formCarrera,
                           datos_academicos: datosVacios, avatar: avatarPorDefecto
                         }]);
                         setStudentData(datosVacios);
                         setAvatarActual(avatarPorDefecto);
-                        setSession({ nombre: formNombre.trim(), apellido: formApellido.trim(), email: formEmail.trim(), carrera: formCarrera, tipo: 'registrado' });
+                        setSession({ nombre: formNombre.trim(), apellido: formApellido.trim(), email: formEmail.trim(), tipo: 'registrado' });
                       } catch (e) {
                         alert("Hubo un error al registrarse.");
                       } finally { setLoadingCloud(false); }
-                    } else { alert("Completa todos los campos y seleccioná tu carrera."); }
+                    } else { alert("Completa todos los campos."); }
                   }}
                   className="w-full bg-sky-800 hover:bg-sky-900 text-white font-bold text-xs py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2"
                 >
@@ -1588,7 +1572,7 @@ export default function App() {
                         const { data } = await supabase.from('estudiantes').select('*').eq('email', emailInput.trim()).maybeSingle();
                         setLoadingCloud(false);
                         if (data) {
-                          setSession({ nombre: data.nombre, apellido: data.apellido, email: data.email, carrera: data.carrera || data.datos_academicos?._carrera || 'antropologia', tipo: 'registrado' });
+                          setSession({ nombre: data.nombre, apellido: data.apellido, email: data.email, tipo: 'registrado' });
                         } else { alert("❌ Correo no registrado."); }
                       } catch (err) { setLoadingCloud(false); }
                     }
