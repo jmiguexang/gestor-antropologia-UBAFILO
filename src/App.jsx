@@ -354,6 +354,7 @@ export default function App() {
   const [isAdminLogin, setIsAdminLogin] = useState(false);
   const [adminUsuarioInput, setAdminUsuarioInput] = useState('');
   const [adminPasswordInput, setAdminPasswordInput] = useState('');
+  const [vistaAdmin, setVistaAdmin] = useState('materias');
   const [formNombre, setFormNombre] = useState('');
   const [formApellido, setFormApellido] = useState('');
   const [formEmail, setFormEmail] = useState('');
@@ -610,6 +611,7 @@ export default function App() {
 
     if (session.tipo === 'admin') {
       cargarMateriasDesdeSupabase();
+      cargarCatalogoSeminarios();
       return;
     }
 
@@ -1692,7 +1694,7 @@ export default function App() {
             <span className="text-[10px] uppercase font-black tracking-widest text-sky-900 bg-sky-100 px-3 py-1 rounded-full border border-sky-300">UBA · FFyL · Memoria Puaner</span>
             <h1 className="text-2xl font-black text-slate-900 tracking-tight">Ciencias Antropológicas</h1>
             <p className="text-xs text-slate-500">
-              {isAdminLogin ? 'Acceso exclusivo para administración de materias.' : 'Ingrese su correo registrado para acceder a sus datos.'}
+              {isAdminLogin ? 'Acceso exclusivo para administración de materias y seminarios.' : 'Ingrese su correo registrado para acceder a sus datos.'}
             </p>
           </div>
 
@@ -1717,6 +1719,7 @@ export default function App() {
                       setLoadingCloud(false);
                       return;
                     }
+                    setVistaAdmin('materias');
                     setSession({
                       nombre: 'Administrador',
                       apellido: '',
@@ -1863,6 +1866,14 @@ export default function App() {
     );
   }
 
+  const anioFiltroActivo = filtroSemAnioInput.trim() || (filtroSemAnio === 'todos' ? '' : filtroSemAnio);
+
+  const seminariosFiltrados = seminariosOferta.filter((s) => {
+    const matchAnio = !anioFiltroActivo || (s.anio || '').trim().toLowerCase() === anioFiltroActivo.toLowerCase();
+    const matchCuatri = filtroSemCuatrimestre === 'todos' || (s.cuatrimestre || '') === filtroSemCuatrimestre;
+    return matchAnio && matchCuatri;
+  });
+
   if (session.tipo === 'admin') {
     const materiasFiltradasAdmin = materiasCatalogo.filter((m) => {
       const matchPlan = filtroAdminPlan === 'todos' || (m.plan || '') === filtroAdminPlan;
@@ -1896,14 +1907,16 @@ export default function App() {
                       <ShieldCheck className="w-3 h-3" /> Panel Administrador
                     </span>
                   </div>
-                  <h1 className="text-lg font-black tracking-tight">Gestión de Materias</h1>
+                  <h1 className="text-lg font-black tracking-tight">
+                    {vistaAdmin === 'materias' ? 'Gestión de Materias' : 'Catálogo de Seminarios'}
+                  </h1>
                 </div>
               </div>
 
               <div className="flex items-center gap-3">
                 <span className="text-xs text-slate-300 font-semibold">Usuario: <strong>{session.usuario}</strong></span>
                 <button
-                  onClick={() => { limpiarFormularioMateriaAdmin(); setSession(null); }}
+                  onClick={() => { limpiarFormularioMateriaAdmin(); limpiarFormularioSeminario(); setSession(null); }}
                   className="flex items-center gap-1 bg-red-700/80 hover:bg-red-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl transition shadow-sm"
                 >
                   <LogOut className="w-3.5 h-3.5" /> Salir
@@ -1913,285 +1926,557 @@ export default function App() {
           </header>
 
           <main className="max-w-7xl mx-auto px-4 pt-6 space-y-6">
-            <form onSubmit={handleGuardarMateriaAdmin} className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
-              <div className="flex items-center justify-between border-b pb-3">
-                <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
-                  <ShieldCheck className="w-5 h-5 text-sky-600" />
-                  {editandoMateriaId ? `Editar Materia (${editandoMateriaId})` : 'Agregar Nueva Materia al Catálogo'}
-                </h2>
-                {editandoMateriaId && (
-                  <button
-                    type="button"
-                    onClick={limpiarFormularioMateriaAdmin}
-                    className="text-xs font-bold text-slate-600 hover:text-slate-900 underline"
-                  >
-                    Cancelar edición
-                  </button>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">ID Materia *</label>
-                  <input
-                    type="text"
-                    required
-                    disabled={Boolean(editandoMateriaId)}
-                    placeholder="Ej: cfg-2023-epistemologia"
-                    value={matFormId}
-                    onChange={(e) => setMatFormId(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold disabled:bg-slate-100"
-                  />
-                </div>
-                <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Código</label>
-                  <input
-                    type="text"
-                    placeholder="Ej: 0401"
-                    value={matFormCodigo}
-                    onChange={(e) => setMatFormCodigo(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Plan *</label>
-                  <select
-                    required
-                    value={matFormPlan}
-                    onChange={(e) => setMatFormPlan(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold"
-                  >
-                    <option value="2023">Plan 2023</option>
-                    <option value="1985">Plan 1985</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Orientación</label>
-                  <select
-                    value={matFormOrientacion}
-                    onChange={(e) => setMatFormOrientacion(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold"
-                  >
-                    <option value="comun">Común</option>
-                    <option value="sociocultural">Sociocultural</option>
-                    <option value="arqueologia">Arqueología</option>
-                    <option value="profesorado">Profesorado</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Bloque *</label>
-                  <select
-                    required
-                    value={matFormBloque}
-                    onChange={(e) => setMatFormBloque(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold"
-                  >
-                    <option value="cbc">CBC</option>
-                    <option value="cfg">CFG</option>
-                    <option value="cfo">CFO / CFE</option>
-                    <option value="electivas">Electivas</option>
-                    <option value="tesis">Tesis</option>
-                    <option value="idiomas">Idiomas</option>
-                  </select>
-                </div>
-                <div className="lg:col-span-2">
-                  <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Nombre de la Materia *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Nombre oficial de la materia"
-                    value={matFormNombre}
-                    onChange={(e) => setMatFormNombre(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold"
-                  />
-                </div>
-                <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Etapa</label>
-                  <input
-                    type="text"
-                    placeholder="Ej: CFG · Obligatoria"
-                    value={matFormEtapa}
-                    onChange={(e) => setMatFormEtapa(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Duración</label>
-                  <select
-                    value={matFormDuracion}
-                    onChange={(e) => setMatFormDuracion(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold"
-                  >
-                    <option value="cuatrimestral">Cuatrimestral</option>
-                    <option value="anual">Anual</option>
-                    <option value="verano">Verano</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Horas</label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.5"
-                    placeholder="96"
-                    value={matFormHoras}
-                    onChange={(e) => setMatFormHoras(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold"
-                  />
-                </div>
-                <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Régimen Predeterminado</label>
-                  <select
-                    value={matFormRegimen}
-                    onChange={(e) => setMatFormRegimen(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold"
-                  >
-                    <option value="promocion">Promocional</option>
-                    <option value="final">Examen Final</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Orden</label>
-                  <input
-                    type="number"
-                    value={matFormOrden}
-                    onChange={(e) => setMatFormOrden(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-                <div className="flex items-center gap-5">
-                  <label className="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={matFormObligatoria}
-                      onChange={(e) => setMatFormObligatoria(e.target.checked)}
-                      className="w-4 h-4 rounded border-slate-400"
-                    />
-                    Obligatoria
-                  </label>
-                  <label className="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={matFormActiva}
-                      onChange={(e) => setMatFormActiva(e.target.checked)}
-                      className="w-4 h-4 rounded border-slate-400"
-                    />
-                    Activa
-                  </label>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={guardandoMateria}
-                  className="flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow-sm transition"
-                >
-                  {guardandoMateria ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4 text-sky-400" />}
-                  {editandoMateriaId ? 'Guardar Cambios' : 'Guardar Materia'}
-                </button>
-              </div>
-            </form>
-
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-              <div className="bg-slate-900 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <h2 className="text-sm font-bold uppercase tracking-wide flex items-center gap-2">
-                  <BookOpen className="w-4 h-4 text-sky-400" /> Materias Registradas ({materiasFiltradasAdmin.length})
-                </h2>
-                <div className="flex flex-wrap items-center gap-2">
-                  <input
-                    type="text"
-                    placeholder="Buscar nombre, ID o código..."
-                    value={busquedaAdminMateria}
-                    onChange={(e) => setBusquedaAdminMateria(e.target.value)}
-                    className="bg-slate-800 border border-slate-700 text-white text-xs rounded-xl px-3 py-1.5 outline-none"
-                  />
-                  <select
-                    value={filtroAdminPlan}
-                    onChange={(e) => setFiltroAdminPlan(e.target.value)}
-                    className="bg-slate-800 border border-slate-700 text-white text-xs font-semibold rounded-xl px-2.5 py-1.5 outline-none"
-                  >
-                    <option value="todos">Todos los planes</option>
-                    <option value="2023">Plan 2023</option>
-                    <option value="1985">Plan 1985</option>
-                  </select>
-                  <select
-                    value={filtroAdminBloque}
-                    onChange={(e) => setFiltroAdminBloque(e.target.value)}
-                    className="bg-slate-800 border border-slate-700 text-white text-xs font-semibold rounded-xl px-2.5 py-1.5 outline-none"
-                  >
-                    <option value="todos">Todos los bloques</option>
-                    <option value="cbc">CBC</option>
-                    <option value="cfg">CFG</option>
-                    <option value="cfo">CFO / CFE</option>
-                    <option value="electivas">Electivas</option>
-                    <option value="tesis">Tesis</option>
-                    <option value="idiomas">Idiomas</option>
-                  </select>
-                </div>
-              </div>
-
-              {loadingMaterias ? (
-                <div className="p-8 text-center text-xs text-slate-500 flex items-center justify-center gap-2">
-                  <Loader2 className="w-4 h-4 animate-spin text-sky-600" /> Cargando materias...
-                </div>
-              ) : materiasFiltradasAdmin.length === 0 ? (
-                <div className="p-8 text-center text-xs text-slate-400">
-                  No hay materias cargadas que coincidan con el filtro actual.
-                </div>
-              ) : (
-                <div className="divide-y divide-slate-100">
-                  {materiasFiltradasAdmin.map((m) => (
-                    <div key={m.id} className="p-4 hover:bg-slate-50 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-100 text-sky-900">Plan {m.plan}</span>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-800 uppercase">{m.bloque}</span>
-                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">{m.orientacion}</span>
-                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">{m.duracion}</span>
-                          {m.horas !== null && m.horas !== undefined && (
-                            <span className="text-[10px] font-bold text-slate-600">{m.horas} hs</span>
-                          )}
-                          {m.codigo && (
-                            <span className="text-[10px] font-bold text-slate-500">Cód: {m.codigo}</span>
-                          )}
-                          {m.activa === false && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-red-100 text-red-800">Inactiva</span>
-                          )}
-                        </div>
-                        <p className="text-sm font-bold text-slate-800">{m.nombre}</p>
-                        <p className="text-[10px] text-slate-400">ID: {m.id}{m.etapa ? ` · ${m.etapa}` : ''}</p>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => handleIniciarEdicionMateriaAdmin(m)}
-                          title="Editar materia"
-                          className="p-2 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-xl transition"
-                        >
-                          <Pencil className="w-4 h-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleEliminarMateriaAdmin(m)}
-                          title="Eliminar materia"
-                          className="p-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-xl transition"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
+            <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
+              <button
+                type="button"
+                onClick={() => setVistaAdmin('materias')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${
+                  vistaAdmin === 'materias'
+                    ? 'bg-slate-900 text-white shadow-sm'
+                    : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                <BookOpen className="w-4 h-4 text-sky-400" /> Materias ({materiasCatalogo.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setVistaAdmin('seminarios')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${
+                  vistaAdmin === 'seminarios'
+                    ? 'bg-slate-900 text-white shadow-sm'
+                    : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                <Bookmark className="w-4 h-4 text-sky-400" /> Catálogo de Seminarios ({seminariosOferta.length})
+              </button>
             </div>
+
+            {vistaAdmin === 'materias' ? (
+              <>
+                <form onSubmit={handleGuardarMateriaAdmin} className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+                  <div className="flex items-center justify-between border-b pb-3">
+                    <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
+                      <ShieldCheck className="w-5 h-5 text-sky-600" />
+                      {editandoMateriaId ? `Editar Materia (${editandoMateriaId})` : 'Agregar Nueva Materia al Catálogo'}
+                    </h2>
+                    {editandoMateriaId && (
+                      <button
+                        type="button"
+                        onClick={limpiarFormularioMateriaAdmin}
+                        className="text-xs font-bold text-slate-600 hover:text-slate-900 underline"
+                      >
+                        Cancelar edición
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div>
+                      <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">ID Materia *</label>
+                      <input
+                        type="text"
+                        required
+                        disabled={Boolean(editandoMateriaId)}
+                        placeholder="Ej: cfg-2023-epistemologia"
+                        value={matFormId}
+                        onChange={(e) => setMatFormId(e.target.value)}
+                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold disabled:bg-slate-100"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Código</label>
+                      <input
+                        type="text"
+                        placeholder="Ej: 0401"
+                        value={matFormCodigo}
+                        onChange={(e) => setMatFormCodigo(e.target.value)}
+                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Plan *</label>
+                      <select
+                        required
+                        value={matFormPlan}
+                        onChange={(e) => setMatFormPlan(e.target.value)}
+                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold"
+                      >
+                        <option value="2023">Plan 2023</option>
+                        <option value="1985">Plan 1985</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Orientación</label>
+                      <select
+                        value={matFormOrientacion}
+                        onChange={(e) => setMatFormOrientacion(e.target.value)}
+                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold"
+                      >
+                        <option value="comun">Común</option>
+                        <option value="sociocultural">Sociocultural</option>
+                        <option value="arqueologia">Arqueología</option>
+                        <option value="profesorado">Profesorado</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div>
+                      <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Bloque *</label>
+                      <select
+                        required
+                        value={matFormBloque}
+                        onChange={(e) => setMatFormBloque(e.target.value)}
+                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold"
+                      >
+                        <option value="cbc">CBC</option>
+                        <option value="cfg">CFG</option>
+                        <option value="cfo">CFO / CFE</option>
+                        <option value="electivas">Electivas</option>
+                        <option value="tesis">Tesis</option>
+                        <option value="idiomas">Idiomas</option>
+                      </select>
+                    </div>
+                    <div className="lg:col-span-2">
+                      <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Nombre de la Materia *</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="Nombre oficial de la materia"
+                        value={matFormNombre}
+                        onChange={(e) => setMatFormNombre(e.target.value)}
+                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Etapa</label>
+                      <input
+                        type="text"
+                        placeholder="Ej: CFG · Obligatoria"
+                        value={matFormEtapa}
+                        onChange={(e) => setMatFormEtapa(e.target.value)}
+                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div>
+                      <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Duración</label>
+                      <select
+                        value={matFormDuracion}
+                        onChange={(e) => setMatFormDuracion(e.target.value)}
+                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold"
+                      >
+                        <option value="cuatrimestral">Cuatrimestral</option>
+                        <option value="anual">Anual</option>
+                        <option value="verano">Verano</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Horas</label>
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.5"
+                        placeholder="96"
+                        value={matFormHoras}
+                        onChange={(e) => setMatFormHoras(e.target.value)}
+                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Régimen Predeterminado</label>
+                      <select
+                        value={matFormRegimen}
+                        onChange={(e) => setMatFormRegimen(e.target.value)}
+                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold"
+                      >
+                        <option value="promocion">Promocional</option>
+                        <option value="final">Examen Final</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Orden</label>
+                      <input
+                        type="number"
+                        value={matFormOrden}
+                        onChange={(e) => setMatFormOrden(e.target.value)}
+                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                    <div className="flex items-center gap-5">
+                      <label className="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={matFormObligatoria}
+                          onChange={(e) => setMatFormObligatoria(e.target.checked)}
+                          className="w-4 h-4 rounded border-slate-400"
+                        />
+                        Obligatoria
+                      </label>
+                      <label className="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={matFormActiva}
+                          onChange={(e) => setMatFormActiva(e.target.checked)}
+                          className="w-4 h-4 rounded border-slate-400"
+                        />
+                        Activa
+                      </label>
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={guardandoMateria}
+                      className="flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow-sm transition"
+                    >
+                      {guardandoMateria ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4 text-sky-400" />}
+                      {editandoMateriaId ? 'Guardar Cambios' : 'Guardar Materia'}
+                    </button>
+                  </div>
+                </form>
+
+                <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                  <div className="bg-slate-900 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <h2 className="text-sm font-bold uppercase tracking-wide flex items-center gap-2">
+                      <BookOpen className="w-4 h-4 text-sky-400" /> Materias Registradas ({materiasFiltradasAdmin.length})
+                    </h2>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        type="text"
+                        placeholder="Buscar nombre, ID o código..."
+                        value={busquedaAdminMateria}
+                        onChange={(e) => setBusquedaAdminMateria(e.target.value)}
+                        className="bg-slate-800 border border-slate-700 text-white text-xs rounded-xl px-3 py-1.5 outline-none"
+                      />
+                      <select
+                        value={filtroAdminPlan}
+                        onChange={(e) => setFiltroAdminPlan(e.target.value)}
+                        className="bg-slate-800 border border-slate-700 text-white text-xs font-semibold rounded-xl px-2.5 py-1.5 outline-none"
+                      >
+                        <option value="todos">Todos los planes</option>
+                        <option value="2023">Plan 2023</option>
+                        <option value="1985">Plan 1985</option>
+                      </select>
+                      <select
+                        value={filtroAdminBloque}
+                        onChange={(e) => setFiltroAdminBloque(e.target.value)}
+                        className="bg-slate-800 border border-slate-700 text-white text-xs font-semibold rounded-xl px-2.5 py-1.5 outline-none"
+                      >
+                        <option value="todos">Todos los bloques</option>
+                        <option value="cbc">CBC</option>
+                        <option value="cfg">CFG</option>
+                        <option value="cfo">CFO / CFE</option>
+                        <option value="electivas">Electivas</option>
+                        <option value="tesis">Tesis</option>
+                        <option value="idiomas">Idiomas</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {loadingMaterias ? (
+                    <div className="p-8 text-center text-xs text-slate-500 flex items-center justify-center gap-2">
+                      <Loader2 className="w-4 h-4 animate-spin text-sky-600" /> Cargando materias...
+                    </div>
+                  ) : materiasFiltradasAdmin.length === 0 ? (
+                    <div className="p-8 text-center text-xs text-slate-400">
+                      No hay materias cargadas que coincidan con el filtro actual.
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-slate-100">
+                      {materiasFiltradasAdmin.map((m) => (
+                        <div key={m.id} className="p-4 hover:bg-slate-50 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                          <div className="space-y-1">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-100 text-sky-900">Plan {m.plan}</span>
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-800 uppercase">{m.bloque}</span>
+                              <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">{m.orientacion}</span>
+                              <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">{m.duracion}</span>
+                              {m.horas !== null && m.horas !== undefined && (
+                                <span className="text-[10px] font-bold text-slate-600">{m.horas} hs</span>
+                              )}
+                              {m.codigo && (
+                                <span className="text-[10px] font-bold text-slate-500">Cód: {m.codigo}</span>
+                              )}
+                              {m.activa === false && (
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-red-100 text-red-800">Inactiva</span>
+                              )}
+                            </div>
+                            <p className="text-sm font-bold text-slate-800">{m.nombre}</p>
+                            <p className="text-[10px] text-slate-400">ID: {m.id}{m.etapa ? ` · ${m.etapa}` : ''}</p>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => handleIniciarEdicionMateriaAdmin(m)}
+                              title="Editar materia"
+                              className="p-2 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-xl transition"
+                            >
+                              <Pencil className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleEliminarMateriaAdmin(m)}
+                              title="Eliminar materia"
+                              className="p-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-xl transition"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </>
+            ) : (
+              <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+                <div className="flex items-center justify-between border-b pb-3">
+                  <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
+                    <Bookmark className="w-5 h-5 text-sky-600" /> Administración del Catálogo de Seminarios
+                  </h2>
+                </div>
+
+                <form onSubmit={handleAgregarSeminarioManualACatalogo} className="bg-sky-50 border border-sky-200 rounded-xl p-4 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-bold uppercase text-sky-900">
+                      {editandoSemId ? 'Editando seminario del catálogo' : 'Agregar seminario al catálogo'}
+                    </p>
+                    {editandoSemId && (
+                      <button
+                        type="button"
+                        onClick={limpiarFormularioSeminario}
+                        className="text-[11px] font-bold text-slate-600 hover:text-slate-900 underline"
+                      >
+                        Cancelar edición
+                      </button>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                    <input
+                      type="text"
+                      required
+                      placeholder="Nombre del seminario *"
+                      value={nuevoSemNombre}
+                      onChange={(e) => setNuevoSemNombre(e.target.value)}
+                      className="sm:col-span-2 bg-white border border-sky-300 rounded-lg px-3 py-2 text-xs font-semibold"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Código (opcional)"
+                      value={nuevoSemCodigo}
+                      onChange={(e) => setNuevoSemCodigo(e.target.value)}
+                      className="bg-white border border-sky-300 rounded-lg px-3 py-2 text-xs"
+                    />
+                    <select
+                      required
+                      value={nuevoSemTipo}
+                      onChange={(e) => setNuevoSemTipo(e.target.value)}
+                      className="bg-white border border-sky-300 rounded-lg px-2.5 py-2 text-xs font-semibold"
+                    >
+                      <option value="sociocultural">Sociocultural</option>
+                      <option value="arqueologia">Arqueología</option>
+                      <option value="ambas">Ambas</option>
+                    </select>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <select
+                      required
+                      value={nuevoSemAnio}
+                      onChange={(e) => setNuevoSemAnio(e.target.value)}
+                      className="bg-white border border-sky-300 rounded-lg px-2.5 py-2 text-xs font-semibold"
+                    >
+                      {ANIOS_OPCIONES.map((yr) => (
+                        <option key={yr} value={yr}>{yr}</option>
+                      ))}
+                    </select>
+                    <select
+                      required
+                      value={nuevoSemCuatrimestre}
+                      onChange={(e) => setNuevoSemCuatrimestre(e.target.value)}
+                      className="bg-white border border-sky-300 rounded-lg px-2.5 py-2 text-xs font-semibold"
+                    >
+                      <option value="1° Cuatrimestre">1° Cuatrimestre</option>
+                      <option value="2° Cuatrimestre">2° Cuatrimestre</option>
+                      <option value="Anual">Anual</option>
+                      <option value="Verano">Verano</option>
+                    </select>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <input
+                      type="text"
+                      required
+                      placeholder="Docente / Cátedra 1 *"
+                      value={nuevoSemDocente1}
+                      onChange={(e) => setNuevoSemDocente1(e.target.value)}
+                      className="bg-white border border-sky-300 rounded-lg px-3 py-2 text-xs"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Docente / Cátedra 2 (opcional)"
+                      value={nuevoSemDocente2}
+                      onChange={(e) => setNuevoSemDocente2(e.target.value)}
+                      className="bg-white border border-sky-300 rounded-lg px-3 py-2 text-xs"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Docente / Cátedra 3 (opcional)"
+                      value={nuevoSemDocente3}
+                      onChange={(e) => setNuevoSemDocente3(e.target.value)}
+                      className="bg-white border border-sky-300 rounded-lg px-3 py-2 text-xs"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <label className="flex items-center gap-2 text-xs font-bold text-sky-950 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={nuevoSemEsPst}
+                        onChange={(e) => setNuevoSemEsPst(e.target.checked)}
+                        className="w-4 h-4 rounded border-sky-400 text-sky-700 focus:ring-sky-500"
+                      />
+                      Es un PST (Práctica Socioeducativa Territorializada)
+                    </label>
+                    <div className="flex items-center gap-2">
+                      {editandoSemId && (
+                        <button
+                          type="button"
+                          onClick={limpiarFormularioSeminario}
+                          className="bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold px-3.5 py-2 rounded-lg transition"
+                        >
+                          Cancelar
+                        </button>
+                      )}
+                      <button
+                        type="submit"
+                        className="flex items-center justify-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-lg transition shrink-0"
+                      >
+                        {editandoSemId ? <><Check className="w-4 h-4" /> Guardar Cambios</> : <><Plus className="w-4 h-4" /> Guardar en Catálogo</>}
+                      </button>
+                    </div>
+                  </div>
+                </form>
+
+                <div className="space-y-2.5 bg-slate-100 p-3 rounded-xl border border-slate-200">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[10px] font-bold uppercase text-slate-600">Año:</span>
+                    {['2026', '2025', '2024'].map((yr) => {
+                      const activo = !filtroSemAnioInput.trim() && filtroSemAnio === yr;
+                      return (
+                        <button
+                          key={yr}
+                          type="button"
+                          onClick={() => {
+                            setFiltroSemAnioInput('');
+                            setFiltroSemAnio(activo ? 'todos' : yr);
+                          }}
+                          className={`px-3 py-1 rounded-lg text-xs font-bold border transition ${
+                            activo
+                              ? 'bg-sky-700 text-white border-sky-800 shadow-2xs'
+                              : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                          }`}
+                        >
+                          {yr}
+                        </button>
+                      );
+                    })}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFiltroSemAnioInput('');
+                        setFiltroSemAnio('todos');
+                      }}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
+                        !filtroSemAnioInput.trim() && filtroSemAnio === 'todos'
+                          ? 'bg-slate-900 text-white border-slate-900'
+                          : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'
+                      }`}
+                    >
+                      Todos
+                    </button>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="Otro año..."
+                      value={filtroSemAnioInput}
+                      onChange={(e) => {
+                        setFiltroSemAnioInput(e.target.value);
+                        if (e.target.value.trim()) setFiltroSemAnio('todos');
+                      }}
+                      className="w-28 bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-semibold outline-none focus:ring-2 focus:ring-sky-500"
+                    />
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[10px] font-bold uppercase text-slate-600 mr-1">Cuatrimestre:</span>
+                    {[
+                      { value: 'todos', label: 'Todos' },
+                      { value: '1° Cuatrimestre', label: '1er cuatrimestre' },
+                      { value: '2° Cuatrimestre', label: '2do cuatrimestre' },
+                      { value: 'Anual', label: 'Anual' },
+                      { value: 'Verano', label: 'Verano' }
+                    ].map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setFiltroSemCuatrimestre(opt.value)}
+                        className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
+                          filtroSemCuatrimestre === opt.value
+                            ? 'bg-slate-900 text-white border-slate-900'
+                            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  {seminariosFiltrados.length === 0 ? (
+                    <div className="p-8 text-center text-xs text-slate-400">
+                      No hay seminarios que coincidan con el filtro actual.
+                    </div>
+                  ) : (
+                    seminariosFiltrados.map((s) => (
+                      <div key={s.id} className={`flex flex-col sm:flex-row sm:items-center justify-between p-3.5 rounded-xl border gap-3 ${editandoSemId === s.id ? 'bg-sky-50 border-sky-400' : 'bg-slate-50 border-slate-200'}`}>
+                        <div className="space-y-1 flex-1">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className={`text-[9px] uppercase font-bold px-2 py-0.5 rounded ${getClaseEtiquetaOrientacion(s.tipo)}`}>
+                              {getEtiquetaOrientacion(s.tipo)}
+                            </span>
+                            {esSeminarioPst(s) && (
+                              <span className="text-[9px] uppercase font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-emerald-200">
+                                PST
+                              </span>
+                            )}
+                            {s.codigo && <span className="text-[9px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">Cód: {s.codigo}</span>}
+                            {(s.anio || s.cuatrimestre) && (
+                              <span className="text-[9px] font-semibold text-slate-500">
+                                {[s.anio, s.cuatrimestre].filter(Boolean).join(' · ')}
+                              </span>
+                            )}
+                          </div>
+                          <p className="font-bold text-slate-800 text-xs mt-1">{s.nombre}</p>
+                          <p className="text-[11px] text-slate-500">{s.docente}</p>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button type="button" onClick={() => handleIniciarEdicionSeminario(s)} title="Editar seminario" className="p-2 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-xl transition">
+                            <Pencil className="w-4 h-4" />
+                          </button>
+                          <button type="button" onClick={() => handleEliminarSeminarioCatalogo(s)} title="Eliminar del catálogo" className="p-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-xl transition">
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
           </main>
         </div>
 
@@ -2201,14 +2486,6 @@ export default function App() {
       </div>
     );
   }
-
-  const anioFiltroActivo = filtroSemAnioInput.trim() || (filtroSemAnio === 'todos' ? '' : filtroSemAnio);
-
-  const seminariosFiltrados = seminariosOferta.filter((s) => {
-    const matchAnio = !anioFiltroActivo || (s.anio || '').trim().toLowerCase() === anioFiltroActivo.toLowerCase();
-    const matchCuatri = filtroSemCuatrimestre === 'todos' || (s.cuatrimestre || '') === filtroSemCuatrimestre;
-    return matchAnio && matchCuatri;
-  });
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 pb-16 flex flex-col justify-between">
