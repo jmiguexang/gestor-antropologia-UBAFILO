@@ -1694,7 +1694,7 @@ export default function App() {
             <span className="text-[10px] uppercase font-black tracking-widest text-sky-900 bg-sky-100 px-3 py-1 rounded-full border border-sky-300">UBA · FFyL · Memoria Puaner</span>
             <h1 className="text-2xl font-black text-slate-900 tracking-tight">Ciencias Antropológicas</h1>
             <p className="text-xs text-slate-500">
-              {isAdminLogin ? 'Acceso exclusivo para administración de materias y seminarios.' : 'Ingrese su correo registrado para acceder a sus datos.'}
+              {isAdminLogin ? 'Acceso exclusivo para administración de catálogos.' : 'Ingrese su correo registrado para acceder a sus datos.'}
             </p>
           </div>
 
@@ -1908,7 +1908,7 @@ export default function App() {
                     </span>
                   </div>
                   <h1 className="text-lg font-black tracking-tight">
-                    {vistaAdmin === 'materias' ? 'Gestión de Materias' : 'Catálogo de Seminarios'}
+                    {vistaAdmin === 'materias' ? 'Catálogo de Materias' : 'Catálogo de Seminarios'}
                   </h1>
                 </div>
               </div>
@@ -1936,7 +1936,7 @@ export default function App() {
                     : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
                 }`}
               >
-                <BookOpen className="w-4 h-4 text-sky-400" /> Materias ({materiasCatalogo.length})
+                <BookOpen className="w-4 h-4 text-sky-400" /> Catálogo de Materias ({materiasCatalogo.length})
               </button>
               <button
                 type="button"
@@ -2481,7 +2481,7 @@ export default function App() {
         </div>
 
         <footer className="max-w-7xl mx-auto px-4 mt-12 pt-6 border-t border-slate-200 text-xs text-slate-500">
-          Panel de administración de catálogo · Ciencias Antropológicas · FFyL UBA.
+          Panel de administración de catálogos · Ciencias Antropológicas · FFyL UBA.
         </footer>
       </div>
     );
