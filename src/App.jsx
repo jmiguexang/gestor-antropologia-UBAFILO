@@ -3358,6 +3358,7 @@ export default function App() {
                         ? '🔄'
                         : '🧭';
                 const tituloMateriaPrincipal = esMateriaCBC && st.materiaElectivaCBC ? st.materiaElectivaCBC : m.name;
+                const horasMateriaCard = getHorasMateria(m);
 
                 return (
                   <div key={m.id} className="p-4 sm:p-5 hover:bg-slate-50 transition flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -3378,6 +3379,12 @@ export default function App() {
                             {esPromocional ? '✨ Promocional' : '📝 Examen Final Obligatorio'}
                           </span>
                         )}
+                        <span
+                          title={`Carga horaria: ${horasMateriaCard} hs`}
+                          className="w-7 h-7 rounded-full bg-sky-100 text-sky-900 border border-sky-300 text-[10px] font-black flex items-center justify-center shrink-0 leading-none"
+                        >
+                          {horasMateriaCard}h
+                        </span>
                       </div>
                       <div className="flex items-start gap-2.5">
                         <button type="button" onClick={() => handleUpdateMateria(m.id, 'favorita', !esFavorita)} className="p-1 rounded-lg hover:bg-amber-50 transition mt-0.5">
