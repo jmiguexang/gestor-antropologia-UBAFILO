@@ -156,6 +156,16 @@ const normalizarEtiquetaCatedra = (valor = '') => {
   return `Cátedra ${limpio}`;
 };
 
+const parsearListaCatedras = (valor = '') => {
+  const partes = Array.isArray(valor)
+    ? valor
+    : String(valor || '').split(/\s*(?:\/|,)\s*/);
+  const normalizadas = partes
+    .map((c) => normalizarEtiquetaCatedra(c))
+    .filter(Boolean);
+  return Array.from(new Set(normalizadas));
+};
+
 const normalizarTextoBusqueda = (txt = '') =>
   txt
     .toLowerCase()
@@ -167,60 +177,6 @@ const normalizarTextoBusqueda = (txt = '') =>
 const esEtiquetaElectivaGenerica = (nombre = '') => {
   const norm = normalizarTextoBusqueda(nombre);
   return /^materia electiva(\s*\d+)?$/.test(norm) || /^electiva(\s*\d+)?$/.test(norm);
-};
-
-const CODIGOS_MATERIAS_CBC = {
-  'antropologia': 'CBC-ANT',
-  'antropología': 'CBC-ANT',
-  'semiologia': 'CBC-SEM',
-  'semiología': 'CBC-SEM',
-  'sociologia': 'CBC-SOC',
-  'sociología': 'CBC-SOC',
-  'economia': 'CBC-ECO',
-  'economía': 'CBC-ECO',
-  'psicologia': 'CBC-PSI',
-  'psicología': 'CBC-PSI',
-  'filosofia': 'CBC-FIL',
-  'filosofía': 'CBC-FIL',
-  'sociedad y estado': 'CBC-ICSE',
-  'pensamiento cientifico': 'CBC-IPC',
-  'pensamiento científico': 'CBC-IPC'
-};
-
-const buscarCodigoCBC = (nombreMateria = '', codigoActual = '') => {
-  const codLimpio = String(codigoActual || '').trim();
-  if (codLimpio) return codLimpio;
-  const norm = normalizarTextoBusqueda(nombreMateria);
-  if (!norm) return '';
-  for (const [clave, cod] of Object.entries(CODIGOS_MATERIAS_CBC)) {
-    if (norm.includes(normalizarTextoBusqueda(clave))) {
-      return cod;
-    }
-  }
-  return '';
-};
-
-const resolverCodigoElectiva = (nombreMateria = '', codigoActual = '', catedra = '', esCbc = false) => {
-  const codLimpio = String(codigoActual || '').trim();
-  if (codLimpio) return codLimpio;
-  const nomLimpio = String(nombreMateria || '').trim();
-  if (!nomLimpio) return '';
-  if (esCbc) {
-    const codCbc = buscarCodigoCBC(nomLimpio, '');
-    if (codCbc) return codCbc;
-  }
-  return buscarCodigoPorNombreYCatedra(nomLimpio, catedra) || buscarCodigoCBC(nomLimpio, '') || '';
-};
-
-const esEtiquetaCatedraSeleccionada = (valor = '', opcionesDisponibles = []) => {
-  const lim = String(valor || '').trim();
-  if (!lim) return false;
-  if (/^c[áa]tedra\b/i.test(lim)) return true;
-  const normLim = normalizarTextoBusqueda(lim);
-  return opcionesDisponibles.some((op) => {
-    const normOp = normalizarTextoBusqueda(normalizarEtiquetaCatedra(op) || op);
-    return normOp && normOp === normLim;
-  });
 };
 
 const esCasilleroElectivoCBC = (nombre = '') => {
@@ -672,7 +628,6 @@ export default function App() {
   const [matFormRegimen, setMatFormRegimen] = useState('promocion');
   const [matFormObligatoria, setMatFormObligatoria] = useState(true);
   const [matFormActiva, setMatFormActiva] = useState(true);
-  const [matFormOrden, setMatFormOrden] = useState('0');
   const [filtroAdminPlan, setFiltroAdminPlan] = useState('todos');
   const [filtroAdminBloque, setFiltroAdminBloque] = useState('todos');
   const [busquedaAdminMateria, setBusquedaAdminMateria] = useState('');
@@ -735,7 +690,7 @@ export default function App() {
       const { data, error } = await supabase
         .from('materias')
         .select('*')
-        .order('orden', { ascending: true });
+        .order('nombre', { ascending: true });
 
       if (error) {
         console.error("Error consultando materias:", error);
@@ -766,7 +721,6 @@ export default function App() {
     setMatFormRegimen('promocion');
     setMatFormObligatoria(true);
     setMatFormActiva(true);
-    setMatFormOrden('0');
   };
 
   const handleIniciarEdicionMateriaAdmin = (mat) => {
@@ -795,7 +749,6 @@ export default function App() {
     setMatFormRegimen(mat.regimen_default || 'promocion');
     setMatFormObligatoria(mat.es_obligatoria !== false);
     setMatFormActiva(mat.activa !== false);
-    setMatFormOrden(mat.orden !== null && mat.orden !== undefined ? String(mat.orden) : '0');
   };
 
   const handleGuardarMateriaAdmin = async (e) => {
@@ -817,10 +770,7 @@ export default function App() {
     const catedraRaw =
       matFormCatedra.trim() ||
       buscarCatedraPorCodigoONombre(codigoResuelto, nombreLimpio);
-    const listaCatedras = catedraRaw
-      .split('/')
-      .map((c) => normalizarEtiquetaCatedra(c))
-      .filter(Boolean);
+    const listaCatedras = parsearListaCatedras(catedraRaw);
     const catedraLimpia = listaCatedras.join(' / ');
 
     const idAUsar = editandoMateriaId || generarIdMateriaAutomatico({
@@ -834,9 +784,8 @@ export default function App() {
     setGuardandoMateria(true);
     try {
       const horasNum = matFormHoras.trim() === '' ? null : Number(matFormHoras);
-      const ordenNum = matFormOrden.trim() === '' ? 0 : parseInt(matFormOrden, 10) || 0;
 
-      const { error } = await supabase.rpc('admin_guardar_materia', {
+      const { data: rpcData, error } = await supabase.rpc('admin_guardar_materia', {
         p_usuario: session.usuario,
         p_password: session.password,
         p_id: idAUsar,
@@ -851,7 +800,6 @@ export default function App() {
         p_regimen_default: matFormRegimen || 'promocion',
         p_es_obligatoria: Boolean(matFormObligatoria),
         p_activa: Boolean(matFormActiva),
-        p_orden: ordenNum,
         p_metadata: {
           catedra: catedraLimpia,
           catedras: listaCatedras,
@@ -862,6 +810,18 @@ export default function App() {
       if (error) {
         console.error("Error guardando materia:", error);
         alert(`No se pudo guardar la materia: ${error.message}`);
+        return;
+      }
+
+      const rpcRechazado =
+        rpcData === false ||
+        (rpcData && typeof rpcData === 'object' && (rpcData.ok === false || rpcData.success === false || rpcData.error));
+      if (rpcRechazado) {
+        const motivo =
+          (rpcData && typeof rpcData === 'object' && (rpcData.message || rpcData.error)) ||
+          "Operación rechazada por la función del servidor (verificá credenciales o permisos).";
+        console.error("RPC admin_guardar_materia rechazó la operación:", rpcData);
+        alert(`No se pudo guardar la materia: ${motivo}`);
         return;
       }
 
@@ -1372,8 +1332,7 @@ export default function App() {
       isTesis: Boolean(meta.isTesis) || bloqueLower === 'tesis',
       esElectivaProfesoradoCFG: Boolean(meta.esElectivaProfesoradoCFG),
       esElectivaCsEducacionCFE: Boolean(meta.esElectivaCsEducacionCFE),
-      desdeCatalogoMaterias: true,
-      orden: matDb?.orden ?? 9999
+      desdeCatalogoMaterias: true
     };
   };
 
@@ -1381,10 +1340,9 @@ export default function App() {
     if (!m) return m;
     const bloqueResuelto = (m.bloque || bloqueFallback || '').toLowerCase();
     const codigoAuto =
-      m.codigo ||
-      (selectedPlan === '2023'
-        ? (buscarCodigoPorNombreYCatedra(m.name || '', m.catedra || m.etapa || '') || (bloqueResuelto === 'cbc' ? buscarCodigoCBC(m.name || '', '') : ''))
-        : (bloqueResuelto === 'cbc' ? buscarCodigoCBC(m.name || '', '') : ''));
+      selectedPlan === '2023'
+        ? (m.codigo || buscarCodigoPorNombreYCatedra(m.name || '', m.catedra || m.etapa || ''))
+        : (m.codigo || '');
     const catedraAuto =
       selectedPlan === '2023'
         ? normalizarEtiquetaCatedra(m.catedra || buscarCatedraPorCodigoONombre(codigoAuto, m.name || ''))
@@ -1436,13 +1394,12 @@ export default function App() {
         const unicas = Array.from(new Set(combinadas));
         base.catedras = unicas;
         base.catedra = unicas.join(' / ');
-        if ((item.orden ?? 9999) < (base.orden ?? 9999)) {
-          base.orden = item.orden;
-        }
       }
     });
 
-    return Array.from(grupos.values());
+    return Array.from(grupos.values()).sort((a, b) =>
+      String(a.name || '').localeCompare(String(b.name || ''), 'es', { sensitivity: 'base' })
+    );
   };
 
   const resolverFuenteBloque = (listaRespaldo, block) => {
@@ -1454,8 +1411,9 @@ export default function App() {
     }
 
     const dbNoElectivas = desdeDb.filter((item) => !esEtiquetaElectivaGenerica(item.name));
+    const dbConsumidosIds = new Set();
 
-    return baseEnriquecida.map((slot) => {
+    const slotsActualizados = baseEnriquecida.map((slot) => {
       if (block === 'cbc' && esCasilleroElectivoCBC(slot.name)) {
         return slot;
       }
@@ -1480,9 +1438,12 @@ export default function App() {
       const matchDb = coincidenciaExacta || coincidenciaNombre;
       if (!matchDb) return slot;
 
-      const catedrasCombinadas = Array.from(
-        new Set([...(slot.catedras || []), ...(matchDb.catedras || [])].map(normalizarEtiquetaCatedra).filter(Boolean))
-      );
+      dbConsumidosIds.add(matchDb.id);
+
+      const catedrasCombinadas = parsearListaCatedras([
+        ...(slot.catedras || []),
+        ...(matchDb.catedras || [])
+      ]);
 
       return {
         ...slot,
@@ -1494,6 +1455,43 @@ export default function App() {
         desdeCatalogoMaterias: true
       };
     });
+
+    const materiasNuevasDb = dbNoElectivas.filter((item) => !dbConsumidosIds.has(item.id));
+    if (materiasNuevasDb.length === 0) {
+      return slotsActualizados;
+    }
+
+    const resultado = [...slotsActualizados];
+    materiasNuevasDb.forEach((nuevaMat) => {
+      if (block === 'cbc') {
+        const idxElectivaLibre = resultado.findIndex(
+          (s) => esCasilleroElectivoCBC(s.name) && !s.desdeCatalogoMaterias
+        );
+        if (idxElectivaLibre !== -1) {
+          resultado[idxElectivaLibre] = {
+            ...resultado[idxElectivaLibre],
+            id: nuevaMat.id || resultado[idxElectivaLibre].id,
+            name: nuevaMat.name,
+            codigo: nuevaMat.codigo || resultado[idxElectivaLibre].codigo,
+            catedra: nuevaMat.catedra || resultado[idxElectivaLibre].catedra,
+            catedras: nuevaMat.catedras?.length ? nuevaMat.catedras : resultado[idxElectivaLibre].catedras,
+            horasCatalogo: nuevaMat.horasCatalogo ?? resultado[idxElectivaLibre].horasCatalogo,
+            regimen: nuevaMat.regimen || resultado[idxElectivaLibre].regimen,
+            desdeCatalogoMaterias: true
+          };
+          return;
+        }
+      }
+
+      resultado.push({
+        ...nuevaMat,
+        desdeCatalogoMaterias: true
+      });
+    });
+
+    return resultado.sort((a, b) =>
+      String(a.name || '').localeCompare(String(b.name || ''), 'es', { sensitivity: 'base' })
+    );
   };
 
   const getOpcionesElectivasCBC = () => {
@@ -1597,22 +1595,6 @@ export default function App() {
       };
 
       let updatedMat = { ...matState, [field]: value };
-
-      if (field === 'materiaElectivaCBC') {
-        const codAutoCbc = resolverCodigoElectiva(value, '', '', true);
-        updatedMat.codigoOptativa = codAutoCbc;
-      }
-
-      if (field === 'customName') {
-        const valStr = String(value || '').trim();
-        const esCatedra = /^c[áa]tedra\b/i.test(valStr);
-        if (!esCatedra && valStr) {
-          const codAuto = resolverCodigoElectiva(valStr, updatedMat.codigoOptativa || '', '');
-          if (codAuto) {
-            updatedMat.codigoOptativa = codAuto;
-          }
-        }
-      }
 
       const cbcIds = new Set(resolverFuenteBloque(PLANS_DATA[selectedPlan]?.cbc || [], 'cbc').map(c => c.id));
       const cfgIds = new Set(getCfgMateriasActuales().map(c => c.id));
@@ -2650,7 +2632,7 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                       <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Duración</label>
                       <select
@@ -2685,15 +2667,6 @@ export default function App() {
                         <option value="promocion">Promocional</option>
                         <option value="final">Examen Final</option>
                       </select>
-                    </div>
-                    <div>
-                      <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Orden</label>
-                      <input
-                        type="number"
-                        value={matFormOrden}
-                        onChange={(e) => setMatFormOrden(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold"
-                      />
                     </div>
                   </div>
 
@@ -3338,22 +3311,18 @@ export default function App() {
                 const esPromocional = regimenActual === 'promocion';
                 const esFavorita = Boolean(st.favorita);
                 const esMateriaCBC = cbcIdsSet.has(m.id);
-                const opcionesCatedraCard = Array.isArray(m.catedras) && m.catedras.length > 0
-                  ? m.catedras.map(normalizarEtiquetaCatedra).filter(Boolean)
-                  : (m.catedra ? String(m.catedra).split('/').map(normalizarEtiquetaCatedra).filter(Boolean) : []);
-
-                const customNameTrim = String(st.customName || '').trim();
-                const catedraElegidaEnLibreta = esEtiquetaCatedraSeleccionada(customNameTrim, opcionesCatedraCard)
-                  ? (normalizarEtiquetaCatedra(customNameTrim) || customNameTrim)
-                  : '';
-
-                const nombreEfectivoParaCodigo =
-                  (esMateriaCBC && st.materiaElectivaCBC)
-                    ? st.materiaElectivaCBC
-                    : (!catedraElegidaEnLibreta && customNameTrim && !esEtiquetaElectivaGenerica(customNameTrim))
-                      ? customNameTrim
-                      : (m.name || '');
-
+                const codigoMateria = (
+                  m.codigo ||
+                  st.codigoOptativa ||
+                  (selectedPlan === '2023' ? buscarCodigoPorNombreYCatedra(m.name || '', st.customName || m.catedra || '') : '')
+                ).trim();
+                const catedraDesdeBD = normalizarEtiquetaCatedra(m.catedra || '');
+                const catedraRespaldo =
+                  catedraDesdeBD ||
+                  normalizarEtiquetaCatedra(st.customName || '') ||
+                  (selectedPlan === '2023'
+                    ? normalizarEtiquetaCatedra(buscarCatedraPorCodigoONombre(codigoMateria, m.name || ''))
+                    : '');
                 const nombreMatCardLower = (m.name || '').toLowerCase();
                 const esSeminarioCard =
                   Boolean(m.esCustomSeminario) ||
@@ -3369,24 +3338,6 @@ export default function App() {
                   (cfgIdsSet.has(m.id) ? 'cfg' : '') ||
                   (cfoIdsSet.has(m.id) ? 'cfo' : '') ||
                   (onlyFavorites ? activeBlock : '');
-
-                const codigoMateria = (
-                  (esMateriaCBC && st.materiaElectivaCBC
-                    ? (buscarCodigoCBC(st.materiaElectivaCBC, st.codigoOptativa) || st.codigoOptativa || buscarCodigoPorNombreYCatedra(st.materiaElectivaCBC, catedraElegidaEnLibreta || ''))
-                    : (st.codigoOptativa || m.codigo || '')) ||
-                  (selectedPlan === '2023'
-                    ? buscarCodigoPorNombreYCatedra(nombreEfectivoParaCodigo, catedraElegidaEnLibreta || m.catedra || '')
-                    : '') ||
-                  (bloqueInferidoCard === 'cbc' ? buscarCodigoCBC(nombreEfectivoParaCodigo, '') : '')
-                ).trim();
-
-                const catedraDesdeBD = normalizarEtiquetaCatedra(m.catedra || '');
-                const catedraRespaldo =
-                  catedraElegidaEnLibreta ||
-                  catedraDesdeBD ||
-                  (selectedPlan === '2023'
-                    ? normalizarEtiquetaCatedra(buscarCatedraPorCodigoONombre(codigoMateria, m.name || ''))
-                    : '');
 
                 const tipoBadgeCodigo = esSeminarioCard ? 'seminario' : bloqueInferidoCard;
 
@@ -3406,12 +3357,7 @@ export default function App() {
                       : st.modalidadCursada === 'Híbrido'
                         ? '🔄'
                         : '🧭';
-                const tituloMateriaPrincipal =
-                  esMateriaCBC && st.materiaElectivaCBC
-                    ? st.materiaElectivaCBC
-                    : (!catedraElegidaEnLibreta && customNameTrim && !esEtiquetaElectivaGenerica(customNameTrim) && !m.esCustomSeminario)
-                      ? customNameTrim
-                      : m.name;
+                const tituloMateriaPrincipal = esMateriaCBC && st.materiaElectivaCBC ? st.materiaElectivaCBC : m.name;
 
                 return (
                   <div key={m.id} className="p-4 sm:p-5 hover:bg-slate-50 transition flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -3422,9 +3368,6 @@ export default function App() {
                             CÓD. {codigoMateria}
                           </span>
                         )}
-                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded bg-sky-50 text-sky-900 border border-sky-200">
-                          {getHorasMateria(m)} hs
-                        </span>
                         {etapaParaMostrar && <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">{etapaParaMostrar}</span>}
                         {esSeminarioCard64 ? (
                           <span className="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full border bg-sky-50 text-sky-800 border-sky-200">
