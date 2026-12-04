@@ -12,7 +12,7 @@ import {
 
 const MP_ALIAS = 'juan.miguel.ch';
 
-// Respaldo inicial si la tabla seminarios_catalogo no responde
+// Respaldo inicial si la tabla seminarios_catalogo no responde o está vacía
 const SEMINARIOS_OFERTA_2C_2026 = [
   { id: 'sem-1', tipo: 'sociocultural', codigo: '', nombre: 'SEMINARIO DE ANTROPOLOGIA SOCIAL (ANTROPOLOGIA RURAL Y ANTROPOLOGIA SOCIAL) - SOLO PLAN 1985', docente: 'PROF. VALVERDE, Sebastián', anio: '2026', cuatrimestre: '2° Cuatrimestre', es_pst: false },
   { id: 'sem-2', tipo: 'sociocultural', codigo: '', nombre: 'REPRODUCCIÓN SOCIAL, DESIGUALDADES Y DIGITALIZACIÓN EN EL MUNDO DEL TRABAJO', docente: 'PROF. Hernán PALERMO y PROF. Verónica CASAS', anio: '2026', cuatrimestre: '2° Cuatrimestre', es_pst: false },
@@ -127,6 +127,18 @@ const formatearListaDocentes = (lista) =>
     .map((d) => formatearNombreDocente(d))
     .filter(Boolean)
     .join(' / ');
+
+const generarIdMateriaAutomatico = ({ plan, bloque, nombre }) => {
+  const slugNombre = (nombre || 'materia')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 28);
+  const sufijo = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+  return `${plan || 'gen'}-${bloque || 'mat'}-${slugNombre || 'item'}-${sufijo}`;
+};
 
 const esSeminarioPst = (sem) => {
   if (typeof sem?.es_pst === 'boolean') return sem.es_pst;
@@ -364,7 +376,6 @@ export default function App() {
   const [loadingMaterias, setLoadingMaterias] = useState(false);
   const [guardandoMateria, setGuardandoMateria] = useState(false);
   const [editandoMateriaId, setEditandoMateriaId] = useState(null);
-  const [matFormId, setMatFormId] = useState('');
   const [matFormCodigo, setMatFormCodigo] = useState('');
   const [matFormPlan, setMatFormPlan] = useState('2023');
   const [matFormOrientacion, setMatFormOrientacion] = useState('comun');
@@ -458,7 +469,6 @@ export default function App() {
 
   const limpiarFormularioMateriaAdmin = () => {
     setEditandoMateriaId(null);
-    setMatFormId('');
     setMatFormCodigo('');
     setMatFormPlan('2023');
     setMatFormOrientacion('comun');
@@ -475,7 +485,6 @@ export default function App() {
 
   const handleIniciarEdicionMateriaAdmin = (mat) => {
     setEditandoMateriaId(mat.id);
-    setMatFormId(mat.id || '');
     setMatFormCodigo(mat.codigo || '');
     setMatFormPlan(mat.plan || '2023');
     setMatFormOrientacion(mat.orientacion || 'comun');
@@ -497,12 +506,17 @@ export default function App() {
       return;
     }
 
-    const idLimpio = (editandoMateriaId || matFormId).trim();
     const nombreLimpio = matFormNombre.trim();
-    if (!idLimpio || !nombreLimpio || !matFormPlan || !matFormBloque) {
-      alert("Completá ID, nombre, plan y bloque de la materia.");
+    if (!nombreLimpio || !matFormPlan || !matFormBloque) {
+      alert("Completá nombre, plan y bloque de la materia.");
       return;
     }
+
+    const idAUsar = editandoMateriaId || generarIdMateriaAutomatico({
+      plan: matFormPlan.trim(),
+      bloque: matFormBloque.trim(),
+      nombre: nombreLimpio
+    });
 
     setGuardandoMateria(true);
     try {
@@ -512,7 +526,7 @@ export default function App() {
       const { error } = await supabase.rpc('admin_guardar_materia', {
         p_usuario: session.usuario,
         p_password: session.password,
-        p_id: idLimpio,
+        p_id: idAUsar,
         p_codigo: matFormCodigo.trim() || null,
         p_plan: matFormPlan.trim(),
         p_orientacion: matFormOrientacion.trim() || 'comun',
@@ -537,7 +551,7 @@ export default function App() {
       await cargarMateriasDesdeSupabase();
       const eraEdicion = Boolean(editandoMateriaId);
       limpiarFormularioMateriaAdmin();
-      setToastMessage(eraEdicion ? "¡Materia actualizada en la tabla materias!" : "¡Materia agregada a la tabla materias!");
+      setToastMessage(eraEdicion ? "¡Materia actualizada en la base de datos!" : "¡Materia agregada a la base de datos!");
       setTimeout(() => setToastMessage(null), 3500);
     } catch (err) {
       console.error("Error al guardar materia:", err);
@@ -553,7 +567,7 @@ export default function App() {
       return;
     }
 
-    const confirmar = window.confirm(`¿Eliminar "${mat.nombre}" (${mat.id}) de la tabla materias?`);
+    const confirmar = window.confirm(`¿Eliminar "${mat.nombre}" de la base de datos?`);
     if (!confirmar) return;
 
     setGuardandoMateria(true);
@@ -574,7 +588,7 @@ export default function App() {
         limpiarFormularioMateriaAdmin();
       }
       setMateriasCatalogo((prev) => prev.filter((item) => item.id !== mat.id));
-      setToastMessage("Materia eliminada de la tabla materias.");
+      setToastMessage("Materia eliminada de la base de datos.");
       setTimeout(() => setToastMessage(null), 3000);
     } catch (err) {
       console.error("Error al eliminar materia:", err);
@@ -597,8 +611,10 @@ export default function App() {
         return;
       }
 
-      if (Array.isArray(data)) {
+      if (Array.isArray(data) && data.length > 0) {
         setSeminariosOferta(data);
+      } else {
+        setSeminariosOferta(SEMINARIOS_OFERTA_2C_2026);
       }
     } catch (err) {
       console.error("Error al cargar seminarios_catalogo:", err);
@@ -608,12 +624,6 @@ export default function App() {
 
   useEffect(() => {
     if (!session) return;
-
-    if (session.tipo === 'admin') {
-      cargarMateriasDesdeSupabase();
-      cargarCatalogoSeminarios();
-      return;
-    }
 
     cargarMateriasDesdeSupabase();
     cargarCatalogoSeminarios();
@@ -1012,11 +1022,12 @@ export default function App() {
     const meta = matDb?.metadata && typeof matDb.metadata === 'object' ? matDb.metadata : {};
     const horasNum = matDb?.horas !== null && matDb?.horas !== undefined ? Number(matDb.horas) : null;
     const duracionLower = (matDb?.duracion || '').toLowerCase();
+    const bloqueUpper = (matDb?.bloque || '').toUpperCase();
 
     return {
       id: matDb.id,
       name: matDb.nombre,
-      etapa: matDb.etapa || (matDb.bloque ? matDb.bloque.toUpperCase() : ''),
+      etapa: matDb.etapa || bloqueUpper,
       regimen: matDb.regimen_default || 'promocion',
       codigo: matDb.codigo || '',
       horasCatalogo: horasNum !== null && !Number.isNaN(horasNum) ? horasNum : undefined,
@@ -1045,24 +1056,27 @@ export default function App() {
       .map(adaptarMateriaCatalogoAUI);
   };
 
-  const combinarListaConCatalogo = (listaBase, block) => {
-    const extraCatalogo = getMateriasCatalogoParaBloque(block);
-    const idsBase = new Set(listaBase.map((item) => item.id));
-    const nuevos = extraCatalogo.filter((item) => !idsBase.has(item.id));
-    if (nuevos.length === 0) return listaBase;
-    return [...listaBase, ...nuevos].sort((a, b) => (a.orden ?? 5000) - (b.orden ?? 5000));
+  // Prioriza la base de datos y usa la lista local como respaldo si la DB viene vacía para ese bloque
+  const resolverFuenteBloque = (listaRespaldo, block) => {
+    const desdeDb = getMateriasCatalogoParaBloque(block);
+    if (desdeDb.length > 0) {
+      return [...desdeDb].sort((a, b) => (a.orden ?? 5000) - (b.orden ?? 5000));
+    }
+    return listaRespaldo;
   };
 
   const getCfgMateriasActuales = () => {
     const baseCfg = esProfesorado2023 ? CFG_PROFESORADO_2023_MATERIAS : (planObj.cfg || []);
-    return combinarListaConCatalogo(baseCfg, 'cfg');
+    return resolverFuenteBloque(baseCfg, 'cfg');
   };
 
   const getCfoArqueologia1985Ajustado = () => {
     if (esProfesorado2023) {
-      return combinarListaConCatalogo(CFE_PROFESORADO_2023_MATERIAS, 'cfo');
+      return resolverFuenteBloque(CFE_PROFESORADO_2023_MATERIAS, 'cfo');
     }
     const baseCfo = (orientationObj.cfo || []).filter(m => !esMateriaTesis(m));
+    let respaldoFormateado = baseCfo;
+
     if (selectedPlan === '1985' && selectedOrientation === 'arqueologia') {
       const resultado = [];
       let optativaProcesada = false;
@@ -1094,9 +1108,10 @@ export default function App() {
         resultado.push({ ...m, id: m.id || `cfo-1985-arq-${idx}` });
       });
 
-      return combinarListaConCatalogo(resultado, 'cfo');
+      respaldoFormateado = resultado;
     }
-    return combinarListaConCatalogo(baseCfo, 'cfo');
+
+    return resolverFuenteBloque(respaldoFormateado, 'cfo');
   };
 
   const getTesisMaterias = () => {
@@ -1113,7 +1128,7 @@ export default function App() {
         if (fromPlanCfo.length > 0) baseTesis = [fromPlanCfo[0]];
       }
     }
-    return combinarListaConCatalogo(baseTesis, 'tesis');
+    return resolverFuenteBloque(baseTesis, 'tesis');
   };
 
   const handleUpdateMateria = (id, field, value) => {
@@ -1134,7 +1149,7 @@ export default function App() {
 
       let updatedMat = { ...matState, [field]: value };
 
-      const cbcIds = new Set(combinarListaConCatalogo(PLANS_DATA[selectedPlan]?.cbc || [], 'cbc').map(c => c.id));
+      const cbcIds = new Set(resolverFuenteBloque(PLANS_DATA[selectedPlan]?.cbc || [], 'cbc').map(c => c.id));
       const cfgIds = new Set(getCfgMateriasActuales().map(c => c.id));
       const esMateriaCBC = cbcIds.has(id);
       const esMateriaCFG = cfgIds.has(id);
@@ -1241,11 +1256,11 @@ export default function App() {
     }
   }, [session]);
 
-  const currentCbcList = combinarListaConCatalogo(planObj.cbc || [], 'cbc');
+  const currentCbcList = resolverFuenteBloque(planObj.cbc || [], 'cbc');
   const currentCfoList = getCfoArqueologia1985Ajustado();
   const currentCfgList = getCfgMateriasActuales();
-  const currentIdiomasList = combinarListaConCatalogo(planObj.idiomas || [], 'idiomas');
-  const currentElectivasBase = combinarListaConCatalogo(orientationObj.electivas || planObj.electivas || [], 'electivas');
+  const currentIdiomasList = resolverFuenteBloque(planObj.idiomas || [], 'idiomas');
+  const currentElectivasBase = resolverFuenteBloque(orientationObj.electivas || planObj.electivas || [], 'electivas');
 
   const getBlockMaterias = (block) => {
     switch (block) {
@@ -1257,7 +1272,7 @@ export default function App() {
       case 'idiomas': return currentIdiomasList;
       case 'profesorado':
         const profObj = planObj.orientaciones['profesorado'];
-        return profObj ? combinarListaConCatalogo(profObj.cfo, 'cfo') : [];
+        return profObj ? resolverFuenteBloque(profObj.cfo, 'cfo') : [];
       default: return [];
     }
   };
@@ -1277,12 +1292,28 @@ export default function App() {
       }
     });
 
+    if (Array.isArray(seminariosOferta)) {
+      seminariosOferta.forEach((s) => {
+        const semId = `catalogo-sem-${s.id}`;
+        if (!list.some((item) => item.id === semId)) {
+          list.push({
+            id: semId,
+            name: s.nombre,
+            etapa: esSeminarioPst(s) ? 'Seminario · PST' : 'Seminario',
+            correlativa: '',
+            esSeminarioCatalogo: true,
+            seminarioData: s
+          });
+        }
+      });
+    }
+
     list = [...list, ...getTesisMaterias()];
     if (currentIdiomasList) list = [...list, ...currentIdiomasList];
 
     if (selectedPlan === '2023' && includeProfesorado && selectedOrientation !== 'profesorado') {
       const profObj = planObj.orientaciones['profesorado'];
-      if (profObj) list = [...list, ...combinarListaConCatalogo(profObj.cfo, 'cfo')];
+      if (profObj) list = [...list, ...resolverFuenteBloque(profObj.cfo, 'cfo')];
     }
     return list;
   };
@@ -1305,7 +1336,17 @@ export default function App() {
           });
         }
       });
-      return [...base, ...customSeminarios];
+
+      const catalogoSeminarios = (Array.isArray(seminariosOferta) ? seminariosOferta : []).map((s) => ({
+        id: `catalogo-sem-${s.id}`,
+        name: s.nombre,
+        etapa: esSeminarioPst(s) ? 'Seminario · PST' : 'Seminario',
+        correlativa: '',
+        esSeminarioCatalogo: true,
+        seminarioData: s
+      }));
+
+      return [...base, ...customSeminarios, ...catalogoSeminarios];
     }
     return base;
   };
@@ -1937,8 +1978,8 @@ export default function App() {
       const matchTexto =
         !q ||
         (m.nombre || '').toLowerCase().includes(q) ||
-        (m.id || '').toLowerCase().includes(q) ||
-        (m.codigo || '').toLowerCase().includes(q);
+        (m.codigo || '').toLowerCase().includes(q) ||
+        (m.etapa || '').toLowerCase().includes(q);
       return matchPlan && matchBloque && matchTexto;
     });
 
@@ -2012,7 +2053,7 @@ export default function App() {
                   <div className="flex items-center justify-between border-b pb-3">
                     <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
                       <ShieldCheck className="w-5 h-5 text-sky-600" />
-                      {editandoMateriaId ? `Editar Materia (${editandoMateriaId})` : 'Agregar Nueva Materia al Catálogo'}
+                      {editandoMateriaId ? 'Editar Materia' : 'Agregar Nueva Materia al Catálogo'}
                     </h2>
                     {editandoMateriaId && (
                       <button
@@ -2027,25 +2068,13 @@ export default function App() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     <div>
-                      <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">ID Materia *</label>
+                      <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Código Oficial (opcional)</label>
                       <input
                         type="text"
-                        required
-                        disabled={Boolean(editandoMateriaId)}
-                        placeholder="Ej: cfg-2023-epistemologia"
-                        value={matFormId}
-                        onChange={(e) => setMatFormId(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold disabled:bg-slate-100"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Código</label>
-                      <input
-                        type="text"
-                        placeholder="Ej: 0401"
+                        placeholder="Ej: 0401 o código de cátedra/seminario"
                         value={matFormCodigo}
                         onChange={(e) => setMatFormCodigo(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs"
+                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold"
                       />
                     </div>
                     <div>
@@ -2073,9 +2102,6 @@ export default function App() {
                         <option value="profesorado">Profesorado</option>
                       </select>
                     </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     <div>
                       <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Bloque *</label>
                       <select
@@ -2092,22 +2118,27 @@ export default function App() {
                         <option value="idiomas">Idiomas</option>
                       </select>
                     </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     <div className="lg:col-span-2">
                       <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Nombre de la Materia *</label>
                       <input
                         type="text"
                         required
-                        placeholder="Nombre oficial de la materia"
+                        placeholder="Nombre oficial de la materia o seminario"
                         value={matFormNombre}
                         onChange={(e) => setMatFormNombre(e.target.value)}
                         className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold"
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Etapa</label>
+                      <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1" title="Etiqueta del tramo o tipo de cursada que se muestra en la tarjeta">
+                        Etapa (etiqueta de cursada)
+                      </label>
                       <input
                         type="text"
-                        placeholder="Ej: CFG · Obligatoria"
+                        placeholder="Ej: CFG · Obligatoria, Seminario, Electiva"
                         value={matFormEtapa}
                         onChange={(e) => setMatFormEtapa(e.target.value)}
                         className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs"
@@ -2203,7 +2234,7 @@ export default function App() {
                     <div className="flex flex-wrap items-center gap-2">
                       <input
                         type="text"
-                        placeholder="Buscar nombre, ID o código..."
+                        placeholder="Buscar nombre, código o etapa..."
                         value={busquedaAdminMateria}
                         onChange={(e) => setBusquedaAdminMateria(e.target.value)}
                         className="bg-slate-800 border border-slate-700 text-white text-xs rounded-xl px-3 py-1.5 outline-none"
@@ -2262,7 +2293,7 @@ export default function App() {
                               )}
                             </div>
                             <p className="text-sm font-bold text-slate-800">{m.nombre}</p>
-                            <p className="text-[10px] text-slate-400">ID: {m.id}{m.etapa ? ` · ${m.etapa}` : ''}</p>
+                            {m.etapa && <p className="text-[10px] text-slate-500">Etapa: {m.etapa}</p>}
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
                             <button
@@ -2817,6 +2848,9 @@ export default function App() {
                         ) : (
                           <div>
                             <h3 className="font-bold text-slate-800 text-base">{m.name}</h3>
+                            {m.seminarioData?.docente && (
+                              <p className="text-xs text-slate-500 mt-0.5">{m.seminarioData.docente}</p>
+                            )}
                             {st.customName && (
                               <p className="text-xs font-semibold text-sky-700 mt-0.5">({st.customName})</p>
                             )}
