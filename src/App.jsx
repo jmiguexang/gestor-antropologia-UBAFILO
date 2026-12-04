@@ -940,6 +940,7 @@ export default function App() {
             aplazos: '0',
             regimen: 'promocion',
             customName: tituloLimpio,
+            docenteResumen: sem.docente || '',
             desdeCatalogoSeminarios: true,
             docente1: docentesPartes[0] || '',
             docente2: docentesPartes[1] || '',
@@ -1262,6 +1263,25 @@ export default function App() {
   const currentIdiomasList = resolverFuenteBloque(planObj.idiomas || [], 'idiomas');
   const currentElectivasBase = resolverFuenteBloque(orientationObj.electivas || planObj.electivas || [], 'electivas');
 
+  const getSeminariosAgregadosAlBloqueElectivas = () => {
+    const planState = studentData[selectedPlan] || {};
+    const agregados = [];
+    Object.keys(planState).forEach((k) => {
+      if (k.startsWith('electiva-sem-')) {
+        const stSem = planState[k] || {};
+        agregados.push({
+          id: k,
+          name: stSem.customName || 'Seminario / Electiva',
+          docenteAgregado: stSem.docenteResumen || '',
+          etapa: 'Electiva / Seminario',
+          correlativa: '',
+          esCustomSeminario: true
+        });
+      }
+    });
+    return agregados;
+  };
+
   const getBlockMaterias = (block) => {
     switch (block) {
       case 'cbc': return currentCbcList;
@@ -1285,28 +1305,12 @@ export default function App() {
     ];
     if (currentElectivasBase) list = [...list, ...currentElectivasBase];
 
-    const planState = studentData[selectedPlan] || {};
-    Object.keys(planState).forEach(k => {
-      if (k.startsWith('electiva-sem-')) {
-        list.push({ id: k, name: 'Seminario / Electiva', etapa: 'Electiva', correlativa: '' });
+    const seminariosAgregados = getSeminariosAgregadosAlBloqueElectivas();
+    seminariosAgregados.forEach((semItem) => {
+      if (!list.some((item) => item.id === semItem.id)) {
+        list.push(semItem);
       }
     });
-
-    if (Array.isArray(seminariosOferta)) {
-      seminariosOferta.forEach((s) => {
-        const semId = `catalogo-sem-${s.id}`;
-        if (!list.some((item) => item.id === semId)) {
-          list.push({
-            id: semId,
-            name: s.nombre,
-            etapa: esSeminarioPst(s) ? 'Seminario · PST' : 'Seminario',
-            correlativa: '',
-            esSeminarioCatalogo: true,
-            seminarioData: s
-          });
-        }
-      });
-    }
 
     list = [...list, ...getTesisMaterias()];
     if (currentIdiomasList) list = [...list, ...currentIdiomasList];
@@ -1323,30 +1327,7 @@ export default function App() {
   const getBlockMateriasExtended = (block) => {
     let base = getBlockMaterias(block);
     if (block === 'electivas') {
-      const planState = studentData[selectedPlan] || {};
-      const customSeminarios = [];
-      Object.keys(planState).forEach(k => {
-        if (k.startsWith('electiva-sem-')) {
-          customSeminarios.push({
-            id: k,
-            name: 'Seminario / Electiva (Oferta 2C 2026)',
-            etapa: 'Electiva / PST',
-            correlativa: '',
-            esCustomSeminario: true
-          });
-        }
-      });
-
-      const catalogoSeminarios = (Array.isArray(seminariosOferta) ? seminariosOferta : []).map((s) => ({
-        id: `catalogo-sem-${s.id}`,
-        name: s.nombre,
-        etapa: esSeminarioPst(s) ? 'Seminario · PST' : 'Seminario',
-        correlativa: '',
-        esSeminarioCatalogo: true,
-        seminarioData: s
-      }));
-
-      return [...base, ...customSeminarios, ...catalogoSeminarios];
+      return [...base, ...getSeminariosAgregadosAlBloqueElectivas()];
     }
     return base;
   };
@@ -2847,11 +2828,11 @@ export default function App() {
                           </div>
                         ) : (
                           <div>
-                            <h3 className="font-bold text-slate-800 text-base">{m.name}</h3>
-                            {m.seminarioData?.docente && (
-                              <p className="text-xs text-slate-500 mt-0.5">{m.seminarioData.docente}</p>
+                            <h3 className="font-bold text-slate-800 text-base">{st.customName || m.name}</h3>
+                            {m.docenteAgregado && (
+                              <p className="text-xs text-slate-500 mt-0.5">{m.docenteAgregado}</p>
                             )}
-                            {st.customName && (
+                            {st.customName && !m.esCustomSeminario && (
                               <p className="text-xs font-semibold text-sky-700 mt-0.5">({st.customName})</p>
                             )}
                           </div>
@@ -3638,7 +3619,7 @@ export default function App() {
                 </div>
               )}
 
-              {esElectiva && !esElectivaSociocultural && (
+              {esElectiva && !esElectivaSociocultural && !mat.esCustomSeminario && (
                 <div className="space-y-3 bg-sky-50 p-4 rounded-xl border border-sky-200">
                   <div>
                     <label className="text-xs font-bold uppercase text-sky-900 block mb-1">Facultad:</label>
