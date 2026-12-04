@@ -3381,7 +3381,8 @@ export default function App() {
                         )}
                         <span
                           title={`Carga horaria: ${horasMateriaCard} hs`}
-                          className="w-7 h-7 rounded-full bg-sky-100 text-sky-900 border border-sky-300 text-[10px] font-black flex items-center justify-center shrink-0 leading-none"
+                          style={{ backgroundColor: '#e0f2fe', color: '#0c4a6e', borderColor: '#7dd3fc' }}
+                          className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full border text-[10px] font-black shrink-0 leading-none"
                         >
                           {horasMateriaCard}h
                         </span>
