@@ -169,12 +169,47 @@ const esEtiquetaElectivaGenerica = (nombre = '') => {
   return /^materia electiva(\s*\d+)?$/.test(norm) || /^electiva(\s*\d+)?$/.test(norm);
 };
 
-const resolverCodigoElectiva = (nombreMateria = '', codigoActual = '', catedra = '') => {
+const CODIGOS_MATERIAS_CBC = {
+  'antropologia': 'CBC-ANT',
+  'antropología': 'CBC-ANT',
+  'semiologia': 'CBC-SEM',
+  'semiología': 'CBC-SEM',
+  'sociologia': 'CBC-SOC',
+  'sociología': 'CBC-SOC',
+  'economia': 'CBC-ECO',
+  'economía': 'CBC-ECO',
+  'psicologia': 'CBC-PSI',
+  'psicología': 'CBC-PSI',
+  'filosofia': 'CBC-FIL',
+  'filosofía': 'CBC-FIL',
+  'sociedad y estado': 'CBC-ICSE',
+  'pensamiento cientifico': 'CBC-IPC',
+  'pensamiento científico': 'CBC-IPC'
+};
+
+const buscarCodigoCBC = (nombreMateria = '', codigoActual = '') => {
+  const codLimpio = String(codigoActual || '').trim();
+  if (codLimpio) return codLimpio;
+  const norm = normalizarTextoBusqueda(nombreMateria);
+  if (!norm) return '';
+  for (const [clave, cod] of Object.entries(CODIGOS_MATERIAS_CBC)) {
+    if (norm.includes(normalizarTextoBusqueda(clave))) {
+      return cod;
+    }
+  }
+  return '';
+};
+
+const resolverCodigoElectiva = (nombreMateria = '', codigoActual = '', catedra = '', esCbc = false) => {
   const codLimpio = String(codigoActual || '').trim();
   if (codLimpio) return codLimpio;
   const nomLimpio = String(nombreMateria || '').trim();
   if (!nomLimpio) return '';
-  return buscarCodigoPorNombreYCatedra(nomLimpio, catedra) || '';
+  if (esCbc) {
+    const codCbc = buscarCodigoCBC(nomLimpio, '');
+    if (codCbc) return codCbc;
+  }
+  return buscarCodigoPorNombreYCatedra(nomLimpio, catedra) || buscarCodigoCBC(nomLimpio, '') || '';
 };
 
 const esEtiquetaCatedraSeleccionada = (valor = '', opcionesDisponibles = []) => {
@@ -1346,9 +1381,10 @@ export default function App() {
     if (!m) return m;
     const bloqueResuelto = (m.bloque || bloqueFallback || '').toLowerCase();
     const codigoAuto =
-      selectedPlan === '2023'
-        ? (m.codigo || buscarCodigoPorNombreYCatedra(m.name || '', m.catedra || m.etapa || ''))
-        : (m.codigo || '');
+      m.codigo ||
+      (selectedPlan === '2023'
+        ? (buscarCodigoPorNombreYCatedra(m.name || '', m.catedra || m.etapa || '') || (bloqueResuelto === 'cbc' ? buscarCodigoCBC(m.name || '', '') : ''))
+        : (bloqueResuelto === 'cbc' ? buscarCodigoCBC(m.name || '', '') : ''));
     const catedraAuto =
       selectedPlan === '2023'
         ? normalizarEtiquetaCatedra(m.catedra || buscarCatedraPorCodigoONombre(codigoAuto, m.name || ''))
@@ -1563,7 +1599,7 @@ export default function App() {
       let updatedMat = { ...matState, [field]: value };
 
       if (field === 'materiaElectivaCBC') {
-        const codAutoCbc = resolverCodigoElectiva(value, '', '');
+        const codAutoCbc = resolverCodigoElectiva(value, '', '', true);
         updatedMat.codigoOptativa = codAutoCbc;
       }
 
@@ -3319,11 +3355,13 @@ export default function App() {
                       : (m.name || '');
 
                 const codigoMateria = (
-                  st.codigoOptativa ||
-                  m.codigo ||
+                  (esMateriaCBC && st.materiaElectivaCBC
+                    ? (buscarCodigoCBC(st.materiaElectivaCBC, st.codigoOptativa) || st.codigoOptativa || buscarCodigoPorNombreYCatedra(st.materiaElectivaCBC, catedraElegidaEnLibreta || ''))
+                    : (st.codigoOptativa || m.codigo || '')) ||
                   (selectedPlan === '2023'
                     ? buscarCodigoPorNombreYCatedra(nombreEfectivoParaCodigo, catedraElegidaEnLibreta || m.catedra || '')
-                    : '')
+                    : '') ||
+                  (bloqueInferidoCard === 'cbc' ? buscarCodigoCBC(nombreEfectivoParaCodigo, '') : '')
                 ).trim();
 
                 const catedraDesdeBD = normalizarEtiquetaCatedra(m.catedra || '');
@@ -3383,6 +3421,9 @@ export default function App() {
                             CÓD. {codigoMateria}
                           </span>
                         )}
+                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded bg-sky-50 text-sky-900 border border-sky-200">
+                          {getHorasMateria(m)} hs
+                        </span>
                         {etapaParaMostrar && <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">{etapaParaMostrar}</span>}
                         {esSeminarioCard64 ? (
                           <span className="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full border bg-sky-50 text-sky-800 border-sky-200">
