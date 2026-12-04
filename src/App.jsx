@@ -38,6 +38,28 @@ const PARTICULAS_APELLIDO = new Set([
   'de', 'del', 'la', 'las', 'los', 'van', 'von', 'san', 'santa', 'mac', 'mc', 'da', 'do', 'dos'
 ]);
 
+const PALETA_CUADROS_CODIGO = [
+  'bg-indigo-100 text-indigo-900 border-indigo-300',
+  'bg-violet-100 text-violet-900 border-violet-300',
+  'bg-fuchsia-100 text-fuchsia-900 border-fuchsia-300',
+  'bg-rose-100 text-rose-900 border-rose-300',
+  'bg-orange-100 text-orange-900 border-orange-300',
+  'bg-amber-100 text-amber-900 border-amber-300',
+  'bg-emerald-100 text-emerald-900 border-emerald-300',
+  'bg-teal-100 text-teal-900 border-teal-300',
+  'bg-cyan-100 text-cyan-900 border-cyan-300',
+  'bg-blue-100 text-blue-900 border-blue-300'
+];
+
+const getBadgeCodigoStyle = (codigo, fallbackKey = '') => {
+  const clave = `${codigo || ''}::${fallbackKey}`;
+  let hash = 0;
+  for (let i = 0; i < clave.length; i++) {
+    hash = (hash * 31 + clave.charCodeAt(i)) >>> 0;
+  }
+  return PALETA_CUADROS_CODIGO[hash % PALETA_CUADROS_CODIGO.length];
+};
+
 const capitalizarPalabra = (pal) => {
   if (!pal) return '';
   const lower = pal.toLowerCase();
@@ -2258,15 +2280,17 @@ export default function App() {
                         <div key={m.id} className="p-4 hover:bg-slate-50 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                           <div className="space-y-1">
                             <div className="flex items-center gap-1.5 flex-wrap">
+                              {m.codigo && (
+                                <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-md border ${getBadgeCodigoStyle(m.codigo, m.id)}`}>
+                                  CÓD. {m.codigo}
+                                </span>
+                              )}
                               <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-100 text-sky-900">Plan {m.plan}</span>
                               <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-800 uppercase">{m.bloque}</span>
                               <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">{m.orientacion}</span>
                               <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">{m.duracion}</span>
                               {m.horas !== null && m.horas !== undefined && (
                                 <span className="text-[10px] font-bold text-slate-600">{m.horas} hs</span>
-                              )}
-                              {m.codigo && (
-                                <span className="text-[10px] font-bold text-slate-500">Cód: {m.codigo}</span>
                               )}
                               {m.activa === false && (
                                 <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-red-100 text-red-800">Inactiva</span>
@@ -2519,7 +2543,11 @@ export default function App() {
                                 PST
                               </span>
                             )}
-                            {s.codigo && <span className="text-[9px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">Cód: {s.codigo}</span>}
+                            {s.codigo && (
+                              <span className={`text-[9px] font-black px-2 py-0.5 rounded-md border ${getBadgeCodigoStyle(s.codigo, s.id)}`}>
+                                CÓD. {s.codigo}
+                              </span>
+                            )}
                             {(s.anio || s.cuatrimestre) && (
                               <span className="text-[9px] font-semibold text-slate-500">
                                 {[s.anio, s.cuatrimestre].filter(Boolean).join(' · ')}
@@ -2786,6 +2814,7 @@ export default function App() {
                 const esPromocional = regimenActual === 'promocion';
                 const esFavorita = Boolean(st.favorita);
                 const esMateriaCBC = cbcIdsSet.has(m.id);
+                const codigoMateria = (m.codigo || st.codigoOptativa || '').trim();
                 const nombreMatCardLower = (m.name || '').toLowerCase();
                 const esSeminarioCard64 =
                   getHorasMateria(m) === 64 &&
@@ -2804,6 +2833,11 @@ export default function App() {
                   <div key={m.id} className="p-4 sm:p-5 hover:bg-slate-50 transition flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="space-y-1.5 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
+                        {codigoMateria && (
+                          <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-md border ${getBadgeCodigoStyle(codigoMateria, m.id)}`}>
+                            CÓD. {codigoMateria}
+                          </span>
+                        )}
                         {m.etapa && <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">{m.etapa}</span>}
                         {esSeminarioCard64 ? (
                           <span className="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full border bg-sky-50 text-sky-800 border-sky-200">
@@ -4311,7 +4345,11 @@ export default function App() {
                           PST
                         </span>
                       )}
-                      {s.codigo && <span className="text-[9px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">Cód: {s.codigo}</span>}
+                      {s.codigo && (
+                        <span className={`text-[9px] font-black px-2 py-0.5 rounded-md border ${getBadgeCodigoStyle(s.codigo, s.id)}`}>
+                          CÓD. {s.codigo}
+                        </span>
+                      )}
                       {(s.anio || s.cuatrimestre) && (
                         <span className="text-[9px] font-semibold text-slate-500">
                           {[s.anio, s.cuatrimestre].filter(Boolean).join(' · ')}
