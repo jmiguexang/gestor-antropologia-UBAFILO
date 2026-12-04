@@ -615,6 +615,7 @@ export default function App() {
       return;
     }
 
+    cargarMateriasDesdeSupabase();
     cargarCatalogoSeminarios();
 
     if (session.tipo === 'registrado') {
@@ -1007,11 +1008,112 @@ export default function App() {
   const esProfesorado2023 = selectedPlan === '2023' && selectedOrientation === 'profesorado';
   const etiquetaBloqueEspecifico = esProfesorado2023 ? 'CFE' : 'CFO';
 
+  const adaptarMateriaCatalogoAUI = (matDb) => {
+    const meta = matDb?.metadata && typeof matDb.metadata === 'object' ? matDb.metadata : {};
+    const horasNum = matDb?.horas !== null && matDb?.horas !== undefined ? Number(matDb.horas) : null;
+    const duracionLower = (matDb?.duracion || '').toLowerCase();
+
+    return {
+      id: matDb.id,
+      name: matDb.nombre,
+      etapa: matDb.etapa || (matDb.bloque ? matDb.bloque.toUpperCase() : ''),
+      regimen: matDb.regimen_default || 'promocion',
+      codigo: matDb.codigo || '',
+      horasCatalogo: horasNum !== null && !Number.isNaN(horasNum) ? horasNum : undefined,
+      isAnnual: Boolean(meta.isAnnual) || duracionLower === 'anual',
+      isTesis: Boolean(meta.isTesis) || (matDb?.bloque || '').toLowerCase() === 'tesis',
+      esElectivaProfesoradoCFG: Boolean(meta.esElectivaProfesoradoCFG),
+      esElectivaCsEducacionCFE: Boolean(meta.esElectivaCsEducacionCFE),
+      desdeCatalogoMaterias: true,
+      orden: matDb?.orden ?? 9999
+    };
+  };
+
+  const getMateriasCatalogoParaBloque = (block) => {
+    if (!Array.isArray(materiasCatalogo) || materiasCatalogo.length === 0) return [];
+
+    return materiasCatalogo
+      .filter((matDb) => {
+        if (matDb?.activa === false) return false;
+        if ((matDb?.plan || '') !== selectedPlan) return false;
+        if ((matDb?.bloque || '').toLowerCase() !== block.toLowerCase()) return false;
+
+        const oriDb = (matDb?.orientacion || 'comun').toLowerCase();
+        if (oriDb === 'comun' || oriDb === 'todas') return true;
+        return oriDb === (selectedOrientation || '').toLowerCase();
+      })
+      .map(adaptarMateriaCatalogoAUI);
+  };
+
+  const combinarListaConCatalogo = (listaBase, block) => {
+    const extraCatalogo = getMateriasCatalogoParaBloque(block);
+    const idsBase = new Set(listaBase.map((item) => item.id));
+    const nuevos = extraCatalogo.filter((item) => !idsBase.has(item.id));
+    if (nuevos.length === 0) return listaBase;
+    return [...listaBase, ...nuevos].sort((a, b) => (a.orden ?? 5000) - (b.orden ?? 5000));
+  };
+
   const getCfgMateriasActuales = () => {
+    const baseCfg = esProfesorado2023 ? CFG_PROFESORADO_2023_MATERIAS : (planObj.cfg || []);
+    return combinarListaConCatalogo(baseCfg, 'cfg');
+  };
+
+  const getCfoArqueologia1985Ajustado = () => {
     if (esProfesorado2023) {
-      return CFG_PROFESORADO_2023_MATERIAS;
+      return combinarListaConCatalogo(CFE_PROFESORADO_2023_MATERIAS, 'cfo');
     }
-    return planObj.cfg || [];
+    const baseCfo = (orientationObj.cfo || []).filter(m => !esMateriaTesis(m));
+    if (selectedPlan === '1985' && selectedOrientation === 'arqueologia') {
+      const resultado = [];
+      let optativaProcesada = false;
+      let seminariosProcesados = false;
+
+      baseCfo.forEach((m, idx) => {
+        const n = (m.name || '').toLowerCase();
+        const esOpt = n.includes('optativa');
+        const esSem = n.includes('seminario');
+
+        if (esOpt) {
+          if (!optativaProcesada) {
+            optativaProcesada = true;
+            resultado.push({ ...m, id: `${m.id}-1`, name: 'Materia Optativa 1' });
+            resultado.push({ ...m, id: `${m.id}-2`, name: 'Materia Optativa 2' });
+          }
+          return;
+        }
+
+        if (esSem) {
+          if (!seminariosProcesados) {
+            seminariosProcesados = true;
+            resultado.push({ ...m, id: `${m.id}-arq-1`, name: 'Seminario de Investigación en Arqueología I' });
+            resultado.push({ ...m, id: `${m.id}-arq-2`, name: 'Seminario de Investigación en Arqueología II' });
+          }
+          return;
+        }
+
+        resultado.push({ ...m, id: m.id || `cfo-1985-arq-${idx}` });
+      });
+
+      return combinarListaConCatalogo(resultado, 'cfo');
+    }
+    return combinarListaConCatalogo(baseCfo, 'cfo');
+  };
+
+  const getTesisMaterias = () => {
+    let baseTesis = [];
+    if (Array.isArray(planObj.tesis)) baseTesis = planObj.tesis;
+    else if (Array.isArray(orientationObj.tesis)) baseTesis = orientationObj.tesis;
+    else {
+      const fromCfo = (orientationObj.cfo || []).filter(esMateriaTesis);
+      if (fromCfo.length > 0) baseTesis = fromCfo;
+      else {
+        const fromPlanCfo = Object.values(planObj.orientaciones || {})
+          .flatMap(o => o?.cfo || [])
+          .filter(esMateriaTesis);
+        if (fromPlanCfo.length > 0) baseTesis = [fromPlanCfo[0]];
+      }
+    }
+    return combinarListaConCatalogo(baseTesis, 'tesis');
   };
 
   const handleUpdateMateria = (id, field, value) => {
@@ -1032,7 +1134,7 @@ export default function App() {
 
       let updatedMat = { ...matState, [field]: value };
 
-      const cbcIds = new Set((PLANS_DATA[selectedPlan]?.cbc || []).map(c => c.id));
+      const cbcIds = new Set(combinarListaConCatalogo(PLANS_DATA[selectedPlan]?.cbc || [], 'cbc').map(c => c.id));
       const cfgIds = new Set(getCfgMateriasActuales().map(c => c.id));
       const esMateriaCBC = cbcIds.has(id);
       const esMateriaCFG = cfgIds.has(id);
@@ -1139,85 +1241,34 @@ export default function App() {
     }
   }, [session]);
 
-  const getCfoArqueologia1985Ajustado = () => {
-    if (esProfesorado2023) {
-      return CFE_PROFESORADO_2023_MATERIAS;
-    }
-    const baseCfo = (orientationObj.cfo || []).filter(m => !esMateriaTesis(m));
-    if (selectedPlan === '1985' && selectedOrientation === 'arqueologia') {
-      const resultado = [];
-      let optativaProcesada = false;
-      let seminariosProcesados = false;
-
-      baseCfo.forEach((m, idx) => {
-        const n = (m.name || '').toLowerCase();
-        const esOpt = n.includes('optativa');
-        const esSem = n.includes('seminario');
-
-        if (esOpt) {
-          if (!optativaProcesada) {
-            optativaProcesada = true;
-            resultado.push({ ...m, id: `${m.id}-1`, name: 'Materia Optativa 1' });
-            resultado.push({ ...m, id: `${m.id}-2`, name: 'Materia Optativa 2' });
-          }
-          return;
-        }
-
-        if (esSem) {
-          if (!seminariosProcesados) {
-            seminariosProcesados = true;
-            resultado.push({ ...m, id: `${m.id}-arq-1`, name: 'Seminario de Investigación en Arqueología I' });
-            resultado.push({ ...m, id: `${m.id}-arq-2`, name: 'Seminario de Investigación en Arqueología II' });
-          }
-          return;
-        }
-
-        resultado.push({ ...m, id: m.id || `cfo-1985-arq-${idx}` });
-      });
-
-      return resultado;
-    }
-    return baseCfo;
-  };
-
+  const currentCbcList = combinarListaConCatalogo(planObj.cbc || [], 'cbc');
   const currentCfoList = getCfoArqueologia1985Ajustado();
   const currentCfgList = getCfgMateriasActuales();
-
-  const getTesisMaterias = () => {
-    if (Array.isArray(planObj.tesis)) return planObj.tesis;
-    if (Array.isArray(orientationObj.tesis)) return orientationObj.tesis;
-    const fromCfo = (orientationObj.cfo || []).filter(esMateriaTesis);
-    if (fromCfo.length > 0) return fromCfo;
-    const fromPlanCfo = Object.values(planObj.orientaciones || {})
-      .flatMap(o => o?.cfo || [])
-      .filter(esMateriaTesis);
-    if (fromPlanCfo.length > 0) return [fromPlanCfo[0]];
-    return [];
-  };
+  const currentIdiomasList = combinarListaConCatalogo(planObj.idiomas || [], 'idiomas');
+  const currentElectivasBase = combinarListaConCatalogo(orientationObj.electivas || planObj.electivas || [], 'electivas');
 
   const getBlockMaterias = (block) => {
     switch (block) {
-      case 'cbc': return planObj.cbc || [];
+      case 'cbc': return currentCbcList;
       case 'cfg': return currentCfgList;
       case 'cfo': return currentCfoList;
-      case 'electivas': return orientationObj.electivas || planObj.electivas || [];
+      case 'electivas': return currentElectivasBase;
       case 'tesis': return getTesisMaterias();
-      case 'idiomas': return planObj.idiomas || [];
+      case 'idiomas': return currentIdiomasList;
       case 'profesorado':
         const profObj = planObj.orientaciones['profesorado'];
-        return profObj ? profObj.cfo : [];
+        return profObj ? combinarListaConCatalogo(profObj.cfo, 'cfo') : [];
       default: return [];
     }
   };
 
   const getAllMaterias = () => {
     let list = [
-      ...(planObj.cbc || []),
+      ...currentCbcList,
       ...currentCfgList,
       ...currentCfoList
     ];
-    const electivasList = orientationObj.electivas || planObj.electivas || [];
-    if (electivasList) list = [...list, ...electivasList];
+    if (currentElectivasBase) list = [...list, ...currentElectivasBase];
 
     const planState = studentData[selectedPlan] || {};
     Object.keys(planState).forEach(k => {
@@ -1227,11 +1278,11 @@ export default function App() {
     });
 
     list = [...list, ...getTesisMaterias()];
-    if (planObj.idiomas) list = [...list, ...planObj.idiomas];
+    if (currentIdiomasList) list = [...list, ...currentIdiomasList];
 
     if (selectedPlan === '2023' && includeProfesorado && selectedOrientation !== 'profesorado') {
       const profObj = planObj.orientaciones['profesorado'];
-      if (profObj) list = [...list, ...profObj.cfo];
+      if (profObj) list = [...list, ...combinarListaConCatalogo(profObj.cfo, 'cfo')];
     }
     return list;
   };
@@ -1280,8 +1331,8 @@ export default function App() {
   let countNotasCFO = 0;
   let notasAprobadasList = [];
 
-  const idiomasIds = new Set((planObj.idiomas || []).map(i => i.id));
-  const cbcIdsSet = new Set((planObj.cbc || []).map(c => c.id));
+  const idiomasIds = new Set(currentIdiomasList.map(i => i.id));
+  const cbcIdsSet = new Set(currentCbcList.map(c => c.id));
   const cfgIdsSet = new Set(currentCfgList.map(c => c.id));
   const cfoIdsSet = new Set(currentCfoList.map(c => c.id));
 
@@ -1391,6 +1442,10 @@ export default function App() {
   const totalMaterias = currentMateriasAll.length;
 
   const getHorasMateria = (m) => {
+    if (typeof m?.horasCatalogo === 'number' && !Number.isNaN(m.horasCatalogo)) {
+      return m.horasCatalogo;
+    }
+
     const idLower = (m.id || '').toLowerCase();
     const nameLower = (m.name || '').toLowerCase();
     const etapaLower = (m.etapa || '').toLowerCase();
@@ -2737,7 +2792,7 @@ export default function App() {
                   <div key={m.id} className="p-4 sm:p-5 hover:bg-slate-50 transition flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="space-y-1.5 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">{m.etapa}</span>
+                        {m.etapa && <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">{m.etapa}</span>}
                         {esSeminarioCard64 ? (
                           <span className="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full border bg-sky-50 text-sky-800 border-sky-200">
                             {st.modalidadCursada ? `${iconoModalidadCard} Modalidad: ${st.modalidadCursada}` : `${iconoModalidadCard} Modalidad sin elegir`}
