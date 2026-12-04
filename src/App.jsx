@@ -2773,7 +2773,20 @@ export default function App() {
                                     CÓD. {codigoMostrado}
                                   </span>
                                 )}
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-100 text-sky-900">Plan {m.plan}</span>
+                                <span
+                                  style={
+                                    String(m.plan) === '1985'
+                                      ? { backgroundColor: '#fde68a', color: '#78350f', borderColor: '#f59e0b' }
+                                      : { backgroundColor: '#bae6fd', color: '#0c4a6e', borderColor: '#38bdf8' }
+                                  }
+                                  className={`text-[10px] font-black px-2 py-0.5 rounded border ${
+                                    String(m.plan) === '1985'
+                                      ? 'bg-amber-200 text-amber-950 border-amber-400'
+                                      : 'bg-sky-200 text-sky-950 border-sky-400'
+                                  }`}
+                                >
+                                  Plan {m.plan}
+                                </span>
                                 <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-800 uppercase">{m.bloque}</span>
                                 <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">{m.orientacion}</span>
                                 <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">{m.duracion}</span>
