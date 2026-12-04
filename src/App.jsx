@@ -169,6 +169,25 @@ const esEtiquetaElectivaGenerica = (nombre = '') => {
   return /^materia electiva(\s*\d+)?$/.test(norm) || /^electiva(\s*\d+)?$/.test(norm);
 };
 
+const resolverCodigoElectiva = (nombreMateria = '', codigoActual = '', catedra = '') => {
+  const codLimpio = String(codigoActual || '').trim();
+  if (codLimpio) return codLimpio;
+  const nomLimpio = String(nombreMateria || '').trim();
+  if (!nomLimpio) return '';
+  return buscarCodigoPorNombreYCatedra(nomLimpio, catedra) || '';
+};
+
+const esEtiquetaCatedraSeleccionada = (valor = '', opcionesDisponibles = []) => {
+  const lim = String(valor || '').trim();
+  if (!lim) return false;
+  if (/^c[áa]tedra\b/i.test(lim)) return true;
+  const normLim = normalizarTextoBusqueda(lim);
+  return opcionesDisponibles.some((op) => {
+    const normOp = normalizarTextoBusqueda(normalizarEtiquetaCatedra(op) || op);
+    return normOp && normOp === normLim;
+  });
+};
+
 const esCasilleroElectivoCBC = (nombre = '') => {
   const norm = normalizarTextoBusqueda(nombre);
   return (
@@ -1542,6 +1561,22 @@ export default function App() {
       };
 
       let updatedMat = { ...matState, [field]: value };
+
+      if (field === 'materiaElectivaCBC') {
+        const codAutoCbc = resolverCodigoElectiva(value, '', '');
+        updatedMat.codigoOptativa = codAutoCbc;
+      }
+
+      if (field === 'customName') {
+        const valStr = String(value || '').trim();
+        const esCatedra = /^c[áa]tedra\b/i.test(valStr);
+        if (!esCatedra && valStr) {
+          const codAuto = resolverCodigoElectiva(valStr, updatedMat.codigoOptativa || '', '');
+          if (codAuto) {
+            updatedMat.codigoOptativa = codAuto;
+          }
+        }
+      }
 
       const cbcIds = new Set(resolverFuenteBloque(PLANS_DATA[selectedPlan]?.cbc || [], 'cbc').map(c => c.id));
       const cfgIds = new Set(getCfgMateriasActuales().map(c => c.id));
@@ -3267,15 +3302,34 @@ export default function App() {
                 const esPromocional = regimenActual === 'promocion';
                 const esFavorita = Boolean(st.favorita);
                 const esMateriaCBC = cbcIdsSet.has(m.id);
+                const opcionesCatedraCard = Array.isArray(m.catedras) && m.catedras.length > 0
+                  ? m.catedras.map(normalizarEtiquetaCatedra).filter(Boolean)
+                  : (m.catedra ? String(m.catedra).split('/').map(normalizarEtiquetaCatedra).filter(Boolean) : []);
+
+                const customNameTrim = String(st.customName || '').trim();
+                const catedraElegidaEnLibreta = esEtiquetaCatedraSeleccionada(customNameTrim, opcionesCatedraCard)
+                  ? (normalizarEtiquetaCatedra(customNameTrim) || customNameTrim)
+                  : '';
+
+                const nombreEfectivoParaCodigo =
+                  (esMateriaCBC && st.materiaElectivaCBC)
+                    ? st.materiaElectivaCBC
+                    : (!catedraElegidaEnLibreta && customNameTrim && !esEtiquetaElectivaGenerica(customNameTrim))
+                      ? customNameTrim
+                      : (m.name || '');
+
                 const codigoMateria = (
-                  m.codigo ||
                   st.codigoOptativa ||
-                  (selectedPlan === '2023' ? buscarCodigoPorNombreYCatedra(m.name || '', st.customName || m.catedra || '') : '')
+                  m.codigo ||
+                  (selectedPlan === '2023'
+                    ? buscarCodigoPorNombreYCatedra(nombreEfectivoParaCodigo, catedraElegidaEnLibreta || m.catedra || '')
+                    : '')
                 ).trim();
+
                 const catedraDesdeBD = normalizarEtiquetaCatedra(m.catedra || '');
                 const catedraRespaldo =
+                  catedraElegidaEnLibreta ||
                   catedraDesdeBD ||
-                  normalizarEtiquetaCatedra(st.customName || '') ||
                   (selectedPlan === '2023'
                     ? normalizarEtiquetaCatedra(buscarCatedraPorCodigoONombre(codigoMateria, m.name || ''))
                     : '');
@@ -3313,7 +3367,12 @@ export default function App() {
                       : st.modalidadCursada === 'Híbrido'
                         ? '🔄'
                         : '🧭';
-                const tituloMateriaPrincipal = esMateriaCBC && st.materiaElectivaCBC ? st.materiaElectivaCBC : m.name;
+                const tituloMateriaPrincipal =
+                  esMateriaCBC && st.materiaElectivaCBC
+                    ? st.materiaElectivaCBC
+                    : (!catedraElegidaEnLibreta && customNameTrim && !esEtiquetaElectivaGenerica(customNameTrim) && !m.esCustomSeminario)
+                      ? customNameTrim
+                      : m.name;
 
                 return (
                   <div key={m.id} className="p-4 sm:p-5 hover:bg-slate-50 transition flex flex-col md:flex-row md:items-center justify-between gap-4">
