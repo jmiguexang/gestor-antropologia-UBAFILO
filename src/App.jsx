@@ -3354,6 +3354,22 @@ export default function App() {
                       ? customNameTrim
                       : (m.name || '');
 
+                const nombreMatCardLower = (m.name || '').toLowerCase();
+                const esSeminarioCard =
+                  Boolean(m.esCustomSeminario) ||
+                  Boolean(st.desdeCatalogoSeminarios) ||
+                  nombreMatCardLower.includes('seminario');
+                const esSeminarioCard64 =
+                  getHorasMateria(m) === 64 &&
+                  (esSlotPstCFO(nombreMatCardLower) || esSlotSeminarioOrientacionCFO(nombreMatCardLower));
+
+                const bloqueInferidoCard =
+                  (m.bloque || '').toLowerCase() ||
+                  (esMateriaCBC ? 'cbc' : '') ||
+                  (cfgIdsSet.has(m.id) ? 'cfg' : '') ||
+                  (cfoIdsSet.has(m.id) ? 'cfo' : '') ||
+                  (onlyFavorites ? activeBlock : '');
+
                 const codigoMateria = (
                   (esMateriaCBC && st.materiaElectivaCBC
                     ? (buscarCodigoCBC(st.materiaElectivaCBC, st.codigoOptativa) || st.codigoOptativa || buscarCodigoPorNombreYCatedra(st.materiaElectivaCBC, catedraElegidaEnLibreta || ''))
@@ -3371,21 +3387,6 @@ export default function App() {
                   (selectedPlan === '2023'
                     ? normalizarEtiquetaCatedra(buscarCatedraPorCodigoONombre(codigoMateria, m.name || ''))
                     : '');
-                const nombreMatCardLower = (m.name || '').toLowerCase();
-                const esSeminarioCard =
-                  Boolean(m.esCustomSeminario) ||
-                  Boolean(st.desdeCatalogoSeminarios) ||
-                  nombreMatCardLower.includes('seminario');
-                const esSeminarioCard64 =
-                  getHorasMateria(m) === 64 &&
-                  (esSlotPstCFO(nombreMatCardLower) || esSlotSeminarioOrientacionCFO(nombreMatCardLower));
-
-                const bloqueInferidoCard =
-                  (m.bloque || '').toLowerCase() ||
-                  (esMateriaCBC ? 'cbc' : '') ||
-                  (cfgIdsSet.has(m.id) ? 'cfg' : '') ||
-                  (cfoIdsSet.has(m.id) ? 'cfo' : '') ||
-                  (onlyFavorites ? activeBlock : '');
 
                 const tipoBadgeCodigo = esSeminarioCard ? 'seminario' : bloqueInferidoCard;
 
