@@ -38,18 +38,7 @@ const PARTICULAS_APELLIDO = new Set([
   'de', 'del', 'la', 'las', 'los', 'van', 'von', 'san', 'santa', 'mac', 'mc', 'da', 'do', 'dos'
 ]);
 
-const PALETA_CUADROS_CODIGO = [
-  'bg-indigo-100 text-indigo-900 border-indigo-300',
-  'bg-violet-100 text-violet-900 border-violet-300',
-  'bg-fuchsia-100 text-fuchsia-900 border-fuchsia-300',
-  'bg-rose-100 text-rose-900 border-rose-300',
-  'bg-orange-100 text-orange-900 border-orange-300',
-  'bg-amber-100 text-amber-900 border-amber-300',
-  'bg-emerald-100 text-emerald-900 border-emerald-300',
-  'bg-teal-100 text-teal-900 border-teal-300',
-  'bg-cyan-100 text-cyan-900 border-cyan-300',
-  'bg-blue-100 text-blue-900 border-blue-300'
-];
+const ESTILO_CODIGO_UNICO = 'bg-sky-100 text-sky-900 border-sky-300';
 
 const CODIGOS_MATERIAS_2023 = [
   { codigo: '17001', keywords: ['epistemologia de las ciencias sociales'] },
@@ -99,51 +88,59 @@ const CODIGOS_MATERIAS_2023 = [
 ];
 
 const CATEDRAS_PROGRAMACION_2026 = [
-  { codigo: '17001', keywords: ['epistemologia de las ciencias sociales'], catedra: 'PROF. HERNÁNDEZ, Valeria' },
-  { codigo: '17002', keywords: ['historia y teoria de la antropologia i', 'historia y teoría de la antropología 1'], catedra: 'PROF. ROCA, Alejandra' },
-  { codigo: '17003', keywords: ['historia y teoria de la antropologia ii', 'historia y teoría de la antropología 2'], catedra: 'PROF. BRAC, Marcela / PROF. GARAÑO, Santiago' },
-  { codigo: '17004 A', keywords: ['problemas de antropologia social y politica', 'novaro', 'manzano'], catedra: 'PROF. NOVARO, Gabriela / PROF. MANZANO, Virginia' },
-  { codigo: '17004 B', keywords: ['problemas de antropologia social y politica', 'balbi'], catedra: 'PROF. BALBI, Fernando' },
-  { codigo: '17004 D', keywords: ['problemas de antropologia social y politica', 'pita'], catedra: 'PROF. PITA, María' },
-  { codigo: '17005', keywords: ['problemas de antropologia economica', 'scaglia', 'petz'], catedra: 'PROF. SCAGLIA, María Cecilia / PROF. PETZ, Ivanna' },
-  { codigo: '17006', keywords: ['problemas de antropologia simbolica', 'wright'], catedra: 'PROF. WRIGHT, Pablo' },
-  { codigo: '17007', keywords: ['antropologia biologica', 'antropología biológica', 'avena'], catedra: 'PROF. AVENA, Sergio' },
-  { codigo: '17008', keywords: ['introduccion a la arqueologia', 'introducción a la arqueología', 'lanza'], catedra: 'PROF. LANZA, Matilde' },
-  { codigo: '17009', keywords: ['arqueologia, legislacion y comunidad', 'arqueología, legislación y comunidad', 'salerno'], catedra: 'PROF. SALERNO, Virginia' },
-  { codigo: '17010', keywords: ['sociedades, culturas, y estados en america prehispanica y colonial', 'sociedades, culturas y estados en américa prehispánica y colonial', 'zanolli'], catedra: 'PROF. ZANOLLI, Carlos / PROF. ESTRUCH, Dolores / PROF. RODRIGUEZ, Lorena' },
-  { codigo: '17011', keywords: ['pueblos indigenas americanos', 'pueblos indígenas americanos', 'lenton'], catedra: 'PROF. LENTON, Diana Isabel' },
-  { codigo: '17012', keywords: ['procesos culturales, folklore y practicas subalternas', 'procesos culturales, folklore y prácticas subalternas', 'crespo'], catedra: 'PROF. CRESPO, Carolina / PROF. FISCHMAN, Fernando' },
-  { codigo: '17013', keywords: ['antropologia linguistica', 'antropología lingüística', 'skura', 'hecht'], catedra: 'PROF. SKURA, Susana / PROF. HECHT, Ana Carolina' },
-  { codigo: '17014', keywords: ['teoria social', 'teoría social', 'cabrera', 'murgida'], catedra: 'PROF. CABRERA, Paula / PROF. MURGIDA, Ana' },
-  { codigo: '17015', keywords: ['teorias de la subjetividad', 'teorías de la subjetividad', 'varela', 'orellano'], catedra: 'PROF. VARELA, Cecilia Inés / PROF. ORELLANO, Miguel' },
-  { codigo: '17016', keywords: ['metodologia e investigacion antropologica', 'metodología e investigación antropológica', 'padawer'], catedra: 'PROF. PADAWER, Ana' },
-  { codigo: '17017', keywords: ['enfoque cuantitativo de investigacion en antropologia sociocultural', 'enfoque cuantitativo de investigación en antropología sociocultural', 'cassiodoro'], catedra: 'PROF. CASSIODORO, Gisela' },
-  { codigo: '17018', keywords: ['ejercicio profesional de la antropologia sociocultural', 'morey'], catedra: 'PROF. MOREY, María Eugenia' },
-  { codigo: '17020', keywords: ['pueblos indigenas y estado', 'pueblos indígenas y estado'], catedra: 'PROF. RODRIGUEZ, Mariela Eva' },
-  { codigo: '17022', keywords: ['america en contexto', 'américa en contexto', 'literas'], catedra: 'PROF. LITERAS, Luciano' },
-  { codigo: '17024', keywords: ['configuraciones socioambientales y territoriales', 'valverde'], catedra: 'PROF. VALVERDE, Sebastián' },
-  { codigo: '17025', keywords: ['relaciones de genero y organizacion social de los cuidados', 'relaciones de género y organización social de los cuidados', 'daich'], catedra: 'PROF. DAICH, Deborah' },
-  { codigo: '17027', keywords: ['sujetos sociales y politicos en perspectiva antropologica', 'sujetos sociales y políticos en perspectiva antropológica', 'isacovich'], catedra: 'PROF. ISACOVICH, Paula' },
-  { codigo: '17028', keywords: ['abordajes antropologicos y las biociencias', 'abordajes antropológicos y las biociencias'], catedra: 'PROF. GARCÍA, María Guadalupe' },
-  { codigo: '17030', keywords: ['dinamicas contemporaneas del campo de la cultura', 'dinámicas contemporáneas del campo de la cultura', 'morel', 'benedetti'], catedra: 'PROF. MOREL, Hernán / PROF. BENEDETTI, Cecilia' },
-  { codigo: '17031', keywords: ['discurso, imagen y alteridad'], catedra: 'PROF. HECHT, Ana Carolina' },
-  { codigo: '17032', keywords: ['religiones, rituales y mitos en la modernidad'], catedra: 'PROF. LÓPEZ, Alejandro Martín' },
-  { codigo: '17033', keywords: ['seminario de investigacion en antropologia sociocultural', 'miceli'], catedra: 'PROF. MICELI, Jorge / PROF. DE JONG, Ingrid / PROF. ZANOLLI, Carlos / PROF. FERNÁNDEZ ÁLVAREZ, María Inés' },
-  { codigo: '17034', keywords: ['arqueologia de africa, eurasia y oceania', 'arqueología de áfrica, eurasia y oceanía', 'franco'], catedra: 'PROF. FRANCO, Nora' },
-  { codigo: '17035', keywords: ['arqueologia americana y argentina i', 'arqueología americana y argentina i', 'mondini'], catedra: 'PROF. MONDINI, Mariana' },
-  { codigo: '17036', keywords: ['arqueologia americana y argentina ii', 'arqueología americana y argentina ii', 'williams'], catedra: 'PROF. WILLIAMS, Verónica' },
-  { codigo: '17037', keywords: ['arqueologia argentina', 'arqueología argentina', 'scheinsohn'], catedra: 'PROF. SCHEINSOHN, Vivian' },
-  { codigo: '17038', keywords: ['materiales arqueologicos y sus tecnologias', 'materiales arqueológicos y sus tecnologías', 'sacchi', 'borrazo'], catedra: 'PROF. SACCHI, Mariana / PROF. BORRAZO, Karen' },
-  { codigo: '17039', keywords: ['geologia para arqueologos', 'geología para arqueólogos', 'favier dubois'], catedra: 'PROF. FAVIER DUBOIS, Cristian' },
-  { codigo: '17040', keywords: ['teorias arqueologicas contemporaneas', 'teorías arqueológicas contemporáneas', 'goni', 'goñi'], catedra: 'PROF. GOÑI, Rafael' },
-  { codigo: '17041', keywords: ['modelos y metodos de analisis en arqueologia', 'modelos y métodos de análisis en arqueología', 'manzi'], catedra: 'PROF. FRANCO, Nora / PROF. MANZI, Liliana' },
-  { codigo: '17042', keywords: ['metodologias y tecnicas de la investigacion arqueologica', 'metodologías y técnicas de la investigación arqueológica', 'carballido'], catedra: 'PROF. CARBALLIDO, Mariana' },
-  { codigo: '17043', keywords: ['metodos cuantitativos en arqueologia', 'métodos cuantitativos en arqueología'], catedra: 'PROF. CASSIODORO, Gisela' },
-  { codigo: '17045', keywords: ['materiales biologicos en arqueologia', 'materiales biológicos en arqueología', 'miyano'], catedra: 'PROF. MIYANO, Juan Pablo' },
-  { codigo: '17048 A', keywords: ['seminario de investigacion anual en arqueologia', 'pablo fernandez'], catedra: 'PROF. FERNÁNDEZ, Pablo' },
-  { codigo: '17048 B', keywords: ['seminario de investigacion anual en arqueologia', 'de jong'], catedra: 'PROF. DE JONG, Ingrid / PROF. ZANOLLI, Carlos' },
-  { codigo: '17050', keywords: ['antropologia y conocimiento', 'garcia palacios'], catedra: 'PROF. GARCIA PALACIOS, Mariana' }
+  { codigo: '17001', keywords: ['epistemologia de las ciencias sociales'], catedra: 'Cátedra Hernández', catedras: ['Cátedra Hernández'] },
+  { codigo: '17002', keywords: ['historia y teoria de la antropologia i', 'historia y teoría de la antropología 1'], catedra: 'Cátedra Roca', catedras: ['Cátedra Roca'] },
+  { codigo: '17003', keywords: ['historia y teoria de la antropologia ii', 'historia y teoría de la antropología 2'], catedra: 'Cátedra Brac / Cátedra Garaño', catedras: ['Cátedra Brac', 'Cátedra Garaño'] },
+  { codigo: '17004 A', keywords: ['problemas de antropologia social y politica', 'novaro', 'manzano'], catedra: 'Cátedra Novaro - Manzano', catedras: ['Cátedra Novaro - Manzano'] },
+  { codigo: '17004 B', keywords: ['problemas de antropologia social y politica', 'balbi'], catedra: 'Cátedra Balbi', catedras: ['Cátedra Balbi'] },
+  { codigo: '17004 D', keywords: ['problemas de antropologia social y politica', 'pita'], catedra: 'Cátedra Pita', catedras: ['Cátedra Pita'] },
+  { codigo: '17005', keywords: ['problemas de antropologia economica', 'scaglia', 'petz'], catedra: 'Cátedra Scaglia - Petz', catedras: ['Cátedra Scaglia - Petz'] },
+  { codigo: '17006', keywords: ['problemas de antropologia simbolica', 'wright'], catedra: 'Cátedra Wright', catedras: ['Cátedra Wright'] },
+  { codigo: '17007', keywords: ['antropologia biologica', 'antropología biológica', 'avena'], catedra: 'Cátedra Avena', catedras: ['Cátedra Avena'] },
+  { codigo: '17008', keywords: ['introduccion a la arqueologia', 'introducción a la arqueología', 'lanza'], catedra: 'Cátedra Lanza', catedras: ['Cátedra Lanza'] },
+  { codigo: '17009', keywords: ['arqueologia, legislacion y comunidad', 'arqueología, legislación y comunidad', 'salerno'], catedra: 'Cátedra Salerno', catedras: ['Cátedra Salerno'] },
+  { codigo: '17010', keywords: ['sociedades, culturas, y estados en america prehispanica y colonial', 'sociedades, culturas y estados en américa prehispánica y colonial', 'zanolli'], catedra: 'Cátedra Zanolli / Cátedra Estruch - Rodríguez', catedras: ['Cátedra Zanolli', 'Cátedra Estruch - Rodríguez'] },
+  { codigo: '17011', keywords: ['pueblos indigenas americanos', 'pueblos indígenas americanos', 'lenton'], catedra: 'Cátedra Lenton', catedras: ['Cátedra Lenton'] },
+  { codigo: '17012', keywords: ['procesos culturales, folklore y practicas subalternas', 'procesos culturales, folklore y prácticas subalternas', 'crespo'], catedra: 'Cátedra Crespo / Cátedra Fischman', catedras: ['Cátedra Crespo', 'Cátedra Fischman'] },
+  { codigo: '17013', keywords: ['antropologia linguistica', 'antropología lingüística', 'skura', 'hecht'], catedra: 'Cátedra Skura - Hecht', catedras: ['Cátedra Skura - Hecht'] },
+  { codigo: '17014', keywords: ['teoria social', 'teoría social', 'cabrera', 'murgida'], catedra: 'Cátedra Cabrera - Murgida', catedras: ['Cátedra Cabrera - Murgida'] },
+  { codigo: '17015', keywords: ['teorias de la subjetividad', 'teorías de la subjetividad', 'varela', 'orellano'], catedra: 'Cátedra Varela - Orellano', catedras: ['Cátedra Varela - Orellano'] },
+  { codigo: '17016', keywords: ['metodologia e investigacion antropologica', 'metodología e investigación antropológica', 'padawer'], catedra: 'Cátedra Padawer', catedras: ['Cátedra Padawer'] },
+  { codigo: '17017', keywords: ['enfoque cuantitativo de investigacion en antropologia sociocultural', 'enfoque cuantitativo de investigación en antropología sociocultural', 'cassiodoro'], catedra: 'Cátedra Cassiodoro', catedras: ['Cátedra Cassiodoro'] },
+  { codigo: '17018', keywords: ['ejercicio profesional de la antropologia sociocultural', 'morey'], catedra: 'Cátedra Morey', catedras: ['Cátedra Morey'] },
+  { codigo: '17020', keywords: ['pueblos indigenas y estado', 'pueblos indígenas y estado'], catedra: 'Cátedra Rodríguez', catedras: ['Cátedra Rodríguez'] },
+  { codigo: '17022', keywords: ['america en contexto', 'américa en contexto', 'literas'], catedra: 'Cátedra Literas', catedras: ['Cátedra Literas'] },
+  { codigo: '17024', keywords: ['configuraciones socioambientales y territoriales', 'valverde'], catedra: 'Cátedra Valverde', catedras: ['Cátedra Valverde'] },
+  { codigo: '17025', keywords: ['relaciones de genero y organizacion social de los cuidados', 'relaciones de género y organización social de los cuidados', 'daich'], catedra: 'Cátedra Daich', catedras: ['Cátedra Daich'] },
+  { codigo: '17027', keywords: ['sujetos sociales y politicos en perspectiva antropologica', 'sujetos sociales y políticos en perspectiva antropológica', 'isacovich'], catedra: 'Cátedra Isacovich', catedras: ['Cátedra Isacovich'] },
+  { codigo: '17028', keywords: ['abordajes antropologicos y las biociencias', 'abordajes antropológicos y las biociencias'], catedra: 'Cátedra García', catedras: ['Cátedra García'] },
+  { codigo: '17030', keywords: ['dinamicas contemporaneas del campo de la cultura', 'dinámicas contemporáneas del campo de la cultura', 'morel', 'benedetti'], catedra: 'Cátedra Morel - Benedetti', catedras: ['Cátedra Morel - Benedetti'] },
+  { codigo: '17031', keywords: ['discurso, imagen y alteridad'], catedra: 'Cátedra Hecht', catedras: ['Cátedra Hecht'] },
+  { codigo: '17032', keywords: ['religiones, rituales y mitos en la modernidad'], catedra: 'Cátedra López', catedras: ['Cátedra López'] },
+  { codigo: '17033', keywords: ['seminario de investigacion en antropologia sociocultural', 'miceli'], catedra: 'Cátedra Miceli / Cátedra De Jong - Zanolli / Cátedra Fernández Álvarez', catedras: ['Cátedra Miceli', 'Cátedra De Jong - Zanolli', 'Cátedra Fernández Álvarez'] },
+  { codigo: '17034', keywords: ['arqueologia de africa, eurasia y oceania', 'arqueología de áfrica, eurasia y oceanía', 'franco'], catedra: 'Cátedra Franco', catedras: ['Cátedra Franco'] },
+  { codigo: '17035', keywords: ['arqueologia americana y argentina i', 'arqueología americana y argentina i', 'mondini'], catedra: 'Cátedra Mondini', catedras: ['Cátedra Mondini'] },
+  { codigo: '17036', keywords: ['arqueologia americana y argentina ii', 'arqueología americana y argentina ii', 'williams'], catedra: 'Cátedra Williams', catedras: ['Cátedra Williams'] },
+  { codigo: '17037', keywords: ['arqueologia argentina', 'arqueología argentina', 'scheinsohn'], catedra: 'Cátedra Scheinsohn', catedras: ['Cátedra Scheinsohn'] },
+  { codigo: '17038', keywords: ['materiales arqueologicos y sus tecnologias', 'materiales arqueológicos y sus tecnologías', 'sacchi', 'borrazo'], catedra: 'Cátedra Sacchi - Borrazo', catedras: ['Cátedra Sacchi - Borrazo'] },
+  { codigo: '17039', keywords: ['geologia para arqueologos', 'geología para arqueólogos', 'favier dubois'], catedra: 'Cátedra Favier Dubois', catedras: ['Cátedra Favier Dubois'] },
+  { codigo: '17040', keywords: ['teorias arqueologicas contemporaneas', 'teorías arqueológicas contemporáneas', 'goni', 'goñi'], catedra: 'Cátedra Goñi', catedras: ['Cátedra Goñi'] },
+  { codigo: '17041', keywords: ['modelos y metodos de analisis en arqueologia', 'modelos y métodos de análisis en arqueología', 'manzi'], catedra: 'Cátedra Franco - Manzi', catedras: ['Cátedra Franco - Manzi'] },
+  { codigo: '17042', keywords: ['metodologias y tecnicas de la investigacion arqueologica', 'metodologías y técnicas de la investigación arqueológica', 'carballido'], catedra: 'Cátedra Carballido', catedras: ['Cátedra Carballido'] },
+  { codigo: '17043', keywords: ['metodos cuantitativos en arqueologia', 'métodos cuantitativos en arqueología'], catedra: 'Cátedra Cassiodoro', catedras: ['Cátedra Cassiodoro'] },
+  { codigo: '17045', keywords: ['materiales biologicos en arqueologia', 'materiales biológicos en arqueología', 'miyano'], catedra: 'Cátedra Miyano', catedras: ['Cátedra Miyano'] },
+  { codigo: '17048 A', keywords: ['seminario de investigacion anual en arqueologia', 'pablo fernandez'], catedra: 'Cátedra Fernández', catedras: ['Cátedra Fernández'] },
+  { codigo: '17048 B', keywords: ['seminario de investigacion anual en arqueologia', 'de jong'], catedra: 'Cátedra De Jong - Zanolli', catedras: ['Cátedra De Jong - Zanolli'] },
+  { codigo: '17050', keywords: ['antropologia y conocimiento', 'garcia palacios'], catedra: 'Cátedra García Palacios', catedras: ['Cátedra García Palacios'] }
 ];
+
+const normalizarEtiquetaCatedra = (valor = '') => {
+  const limpio = String(valor || '')
+    .replace(/^(\s*c[áa]tedra\s+)+/i, '')
+    .trim();
+  if (!limpio) return '';
+  return `Cátedra ${limpio}`;
+};
 
 const normalizarTextoBusqueda = (txt = '') =>
   txt
@@ -186,7 +183,7 @@ const buscarCatedraPorCodigoONombre = (codigo = '', nombre = '') => {
     const porCodigo = CATEDRAS_PROGRAMACION_2026.find(
       (item) => normalizarTextoBusqueda(item.codigo) === codNorm
     );
-    if (porCodigo?.catedra) return porCodigo.catedra;
+    if (porCodigo?.catedra) return normalizarEtiquetaCatedra(porCodigo.catedra);
   }
 
   const nomNorm = normalizarTextoBusqueda(nombre);
@@ -208,21 +205,14 @@ const buscarCatedraPorCodigoONombre = (codigo = '', nombre = '') => {
 
     if (score > mejorScore) {
       mejorScore = score;
-      mejorCatedra = entry.catedra;
+      mejorCatedra = normalizarEtiquetaCatedra(entry.catedra);
     }
   });
 
   return mejorCatedra;
 };
 
-const getBadgeCodigoStyle = (codigo, fallbackKey = '') => {
-  const clave = `${codigo || ''}::${fallbackKey}`;
-  let hash = 0;
-  for (let i = 0; i < clave.length; i++) {
-    hash = (hash * 31 + clave.charCodeAt(i)) >>> 0;
-  }
-  return PALETA_CUADROS_CODIGO[hash % PALETA_CUADROS_CODIGO.length];
-};
+const getBadgeCodigoStyle = () => ESTILO_CODIGO_UNICO;
 
 const capitalizarPalabra = (pal) => {
   if (!pal) return '';
@@ -677,11 +667,12 @@ export default function App() {
       mat.codigo ||
       ((mat.plan || '2023') === '2023' ? buscarCodigoPorNombreYCatedra(mat.nombre, meta.catedra || mat.etapa || '') : '') ||
       '';
-    const catedraResuelta =
+    const catedraResuelta = normalizarEtiquetaCatedra(
       meta.catedra ||
       mat.etapa ||
       buscarCatedraPorCodigoONombre(codigoResuelto, mat.nombre) ||
-      '';
+      ''
+    );
 
     setEditandoMateriaId(mat.id);
     setMatFormCodigo(codigoResuelto);
@@ -715,9 +706,14 @@ export default function App() {
     const codigoResuelto =
       matFormCodigo.trim() ||
       (matFormPlan.trim() === '2023' ? buscarCodigoPorNombreYCatedra(nombreLimpio, matFormCatedra.trim()) : '');
-    const catedraLimpia =
+    const catedraRaw =
       matFormCatedra.trim() ||
       buscarCatedraPorCodigoONombre(codigoResuelto, nombreLimpio);
+    const listaCatedras = catedraRaw
+      .split('/')
+      .map((c) => normalizarEtiquetaCatedra(c))
+      .filter(Boolean);
+    const catedraLimpia = listaCatedras.join(' / ');
 
     const idAUsar = editandoMateriaId || generarIdMateriaAutomatico({
       plan: matFormPlan.trim(),
@@ -748,6 +744,7 @@ export default function App() {
         p_orden: ordenNum,
         p_metadata: {
           catedra: catedraLimpia,
+          catedras: listaCatedras,
           etapa: matFormEtapaInterna.trim()
         }
       });
@@ -1237,16 +1234,24 @@ export default function App() {
     const codigoResuelto =
       (matDb?.codigo || '').trim() ||
       ((matDb?.plan || '') === '2023' ? buscarCodigoPorNombreYCatedra(matDb?.nombre, meta.catedra || matDb?.etapa || '') : '');
-    const catedraTexto =
+    const catedraRawDb =
       meta.catedra ||
       matDb?.etapa ||
       ((matDb?.plan || '') === '2023' ? buscarCatedraPorCodigoONombre(codigoResuelto, matDb?.nombre) : '') ||
       '';
+    const catedraTexto = normalizarEtiquetaCatedra(catedraRawDb);
+    const catedrasListaDb = Array.isArray(meta.catedras) && meta.catedras.length > 0
+      ? meta.catedras.map(normalizarEtiquetaCatedra).filter(Boolean)
+      : catedraTexto
+        .split('/')
+        .map((c) => normalizarEtiquetaCatedra(c))
+        .filter(Boolean);
 
     return {
       id: matDb.id,
       name: matDb.nombre,
       catedra: catedraTexto,
+      catedras: catedrasListaDb,
       etapa: meta.etapa || bloqueUpper,
       regimen: matDb.regimen_default || 'promocion',
       codigo: codigoResuelto,
@@ -1263,11 +1268,16 @@ export default function App() {
   const enriquecerMateriaRespaldo = (m) => {
     if (!m || selectedPlan !== '2023') return m;
     const codigoAuto = m.codigo || buscarCodigoPorNombreYCatedra(m.name || '', m.catedra || m.etapa || '');
-    const catedraAuto = m.catedra || buscarCatedraPorCodigoONombre(codigoAuto, m.name || '');
+    const catedraAuto = normalizarEtiquetaCatedra(m.catedra || buscarCatedraPorCodigoONombre(codigoAuto, m.name || ''));
+    const catedrasAuto = Array.isArray(m.catedras) && m.catedras.length > 0
+      ? m.catedras.map(normalizarEtiquetaCatedra).filter(Boolean)
+      : catedraAuto.split('/').map((c) => normalizarEtiquetaCatedra(c)).filter(Boolean);
+
     return {
       ...m,
       codigo: codigoAuto || m.codigo,
-      catedra: catedraAuto || m.catedra
+      catedra: catedraAuto || m.catedra,
+      catedras: catedrasAuto
     };
   };
 
@@ -2189,9 +2199,11 @@ export default function App() {
       const codigoItem =
         m.codigo ||
         ((m.plan || '') === '2023' ? buscarCodigoPorNombreYCatedra(m.nombre, m.etapa || '') : '');
-      const catedraItem =
+      const catedraItem = normalizarEtiquetaCatedra(
         m.etapa ||
-        ((m.plan || '') === '2023' ? buscarCatedraPorCodigoONombre(codigoItem, m.nombre) : '');
+        ((m.plan || '') === '2023' ? buscarCatedraPorCodigoONombre(codigoItem, m.nombre) : '') ||
+        ''
+      );
       const matchTexto =
         !q ||
         (m.nombre || '').toLowerCase().includes(q) ||
@@ -2373,7 +2385,7 @@ export default function App() {
                       </label>
                       <input
                         type="text"
-                        placeholder="Ej: PROF. HERNÁNDEZ, Valeria"
+                        placeholder="Ej: Cátedra Hernández"
                         value={matFormCatedra}
                         onChange={(e) => setMatFormCatedra(e.target.value)}
                         className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold"
@@ -2514,18 +2526,19 @@ export default function App() {
                         const codigoMostrado =
                           (m.codigo || '').trim() ||
                           ((m.plan || '') === '2023' ? buscarCodigoPorNombreYCatedra(m.nombre, meta.catedra || m.etapa || '') : '');
-                        const catedraMostrada =
+                        const catedraMostrada = normalizarEtiquetaCatedra(
                           meta.catedra ||
                           m.etapa ||
                           ((m.plan || '') === '2023' ? buscarCatedraPorCodigoONombre(codigoMostrado, m.nombre) : '') ||
-                          '';
+                          ''
+                        );
 
                         return (
                           <div key={m.id} className="p-4 hover:bg-slate-50 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div className="space-y-1">
                               <div className="flex items-center gap-1.5 flex-wrap">
                                 {codigoMostrado && (
-                                  <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-md border ${getBadgeCodigoStyle(codigoMostrado, m.id)}`}>
+                                  <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-md border ${getBadgeCodigoStyle()}`}>
                                     CÓD. {codigoMostrado}
                                   </span>
                                 )}
@@ -2541,7 +2554,7 @@ export default function App() {
                                 )}
                               </div>
                               <p className="text-sm font-bold text-slate-800">{m.nombre}</p>
-                              {catedraMostrada && <p className="text-[11px] font-semibold text-sky-800">Cátedra: {catedraMostrada}</p>}
+                              {catedraMostrada && <p className="text-[11px] font-semibold text-sky-800">{catedraMostrada}</p>}
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
                               <button
@@ -2791,7 +2804,7 @@ export default function App() {
                                 </span>
                               )}
                               {codigoSemAdmin && (
-                                <span className={`text-[9px] font-black px-2 py-0.5 rounded-md border ${getBadgeCodigoStyle(codigoSemAdmin, s.id)}`}>
+                                <span className={`text-[9px] font-black px-2 py-0.5 rounded-md border ${getBadgeCodigoStyle()}`}>
                                   CÓD. {codigoSemAdmin}
                                 </span>
                               )}
@@ -3067,11 +3080,13 @@ export default function App() {
                   st.codigoOptativa ||
                   (selectedPlan === '2023' ? buscarCodigoPorNombreYCatedra(m.name || '', st.customName || m.catedra || '') : '')
                 ).trim();
+                const catedraDesdeBD = normalizarEtiquetaCatedra(m.catedra || '');
                 const catedraRespaldo =
-                  st.customName ||
-                  m.catedra ||
-                  (selectedPlan === '2023' ? buscarCatedraPorCodigoONombre(codigoMateria, m.name || '') : '') ||
-                  '';
+                  catedraDesdeBD ||
+                  normalizarEtiquetaCatedra(st.customName || '') ||
+                  (selectedPlan === '2023'
+                    ? normalizarEtiquetaCatedra(buscarCatedraPorCodigoONombre(codigoMateria, m.name || ''))
+                    : '');
                 const nombreMatCardLower = (m.name || '').toLowerCase();
                 const esSeminarioCard64 =
                   getHorasMateria(m) === 64 &&
@@ -3091,7 +3106,7 @@ export default function App() {
                     <div className="space-y-1.5 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         {codigoMateria && (
-                          <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-md border ${getBadgeCodigoStyle(codigoMateria, m.id)}`}>
+                          <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-md border ${getBadgeCodigoStyle()}`}>
                             CÓD. {codigoMateria}
                           </span>
                         )}
@@ -3243,6 +3258,11 @@ export default function App() {
         const esElectiva = activeBlock === 'electivas';
         const horasMateriaDetalle = getHorasMateria(mat);
 
+        const catedraMateriaBD = normalizarEtiquetaCatedra(mat.catedra || '');
+        const opcionesCatedraBD = Array.isArray(mat.catedras) && mat.catedras.length > 0
+          ? mat.catedras.map(normalizarEtiquetaCatedra).filter(Boolean)
+          : (catedraMateriaBD ? [catedraMateriaBD] : []);
+
         const esElectivaProfCFG = Boolean(esProfesorado2023 && esCFG && mat.esElectivaProfesoradoCFG);
         const orientacionElectivaProfCFG = st.orientacionElectivaCFG || '';
         const opcionesMateriasElectivasProfCFG = ELECTIVAS_CFG_PROFESORADO_2023[orientacionElectivaProfCFG] || [];
@@ -3389,8 +3409,10 @@ export default function App() {
               <div className="flex items-center justify-between border-b pb-3">
                 <div>
                   <h3 className="text-base font-black text-slate-900">{mat.name}</h3>
-                  {(st.customName || mat.catedra) && (
-                    <p className="text-xs font-bold text-sky-700 mt-0.5">{st.customName || mat.catedra}</p>
+                  {(catedraMateriaBD || normalizarEtiquetaCatedra(st.customName || '')) && (
+                    <p className="text-xs font-bold text-sky-700 mt-0.5">
+                      {catedraMateriaBD || normalizarEtiquetaCatedra(st.customName || '')}
+                    </p>
                   )}
                   <p className="text-[10px] text-slate-500">Configuración, selección de cátedra y notas</p>
                   <p className="text-[11px] font-bold text-sky-800 mt-0.5">Carga horaria asignada: {horasMateriaDetalle} hs</p>
@@ -3514,6 +3536,8 @@ export default function App() {
                   opcionesCatedras = ['Cátedra Denkberg', 'Cátedra Pedrosa'];
                 }
 
+                const opcionesCbcFinales = opcionesCatedraBD.length > 0 ? opcionesCatedraBD : opcionesCatedras;
+
                 return (
                   <div className="space-y-3 bg-sky-50 p-4 rounded-xl border border-sky-200">
                     {esEleccionCBC && (
@@ -3539,14 +3563,15 @@ export default function App() {
                     <div>
                       <label className="text-xs font-bold uppercase text-sky-900 block mb-1">Seleccione la Cátedra del CBC:</label>
                       <select
-                        value={st.customName || ''}
-                        onChange={(e) => handleUpdateMateria(mat.id, 'customName', e.target.value)}
+                        value={normalizarEtiquetaCatedra(st.customName || '') || (st.customName || '')}
+                        onChange={(e) => handleUpdateMateria(mat.id, 'customName', normalizarEtiquetaCatedra(e.target.value))}
                         className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs font-semibold"
                       >
                         <option value="">-- Seleccionar cátedra --</option>
-                        {opcionesCatedras.map((cat, idx) => (
-                          <option key={idx} value={cat}>{cat}</option>
-                        ))}
+                        {opcionesCbcFinales.map((cat, idx) => {
+                          const etiqueta = normalizarEtiquetaCatedra(cat) || cat;
+                          return <option key={idx} value={etiqueta}>{etiqueta}</option>;
+                        })}
                       </select>
                     </div>
                   </div>
@@ -3597,39 +3622,42 @@ export default function App() {
                 let opcionesCatedrasCFG = [];
 
                 if (nombreMat.includes('epistemología') || idMat.includes('epistemologia')) {
-                  opcionesCatedrasCFG = ['Cátedra Glavich', 'Cátedra Hernández', 'PROF. HERNÁNDEZ, Valeria'];
+                  opcionesCatedrasCFG = ['Cátedra Glavich', 'Cátedra Hernández'];
                 } else if (nombreMat.includes('historia y teoría de la antropología 1') || nombreMat.includes('historia y teoria de la antropología 1') || idMat.includes('antropologia-1') || idMat.includes('historia-1')) {
-                  opcionesCatedrasCFG = ['Cátedra Roca', 'PROF. ROCA, Alejandra'];
+                  opcionesCatedrasCFG = ['Cátedra Roca'];
                 } else if (nombreMat.includes('historia y teoría de la antropología 2') || nombreMat.includes('historia y teoria de la antropología 2') || idMat.includes('antropologia-2') || idMat.includes('historia-2')) {
-                  opcionesCatedrasCFG = ['Cátedra Brac', 'Cátedra Garaño', 'PROF. BRAC, Marcela', 'PROF. GARAÑO, Santiago'];
+                  opcionesCatedrasCFG = ['Cátedra Brac', 'Cátedra Garaño'];
                 } else if (nombreMat.includes('problemas de antropología económica') || idMat.includes('economica')) {
-                  opcionesCatedrasCFG = ['Cátedra Petz-Scaglia', 'PROF. SCAGLIA, María Cecilia / PROF. PETZ, Ivanna'];
+                  opcionesCatedrasCFG = ['Cátedra Petz - Scaglia'];
                 } else if (nombreMat.includes('problemas de antropología simbólica') || idMat.includes('simbolica')) {
-                  opcionesCatedrasCFG = ['Cátedra Wright', 'PROF. WRIGHT, Pablo'];
+                  opcionesCatedrasCFG = ['Cátedra Wright'];
                 } else if (nombreMat.includes('antropología biológica') || idMat.includes('biologica')) {
-                  opcionesCatedrasCFG = ['Cátedra Avena', 'PROF. AVENA, Sergio'];
+                  opcionesCatedrasCFG = ['Cátedra Avena'];
                 } else if (nombreMat.includes('introducción a la arqueología') || idMat.includes('arqueologia')) {
-                  opcionesCatedrasCFG = ['Cátedra Lanza', 'PROF. LANZA, Matilde'];
+                  opcionesCatedrasCFG = ['Cátedra Lanza'];
                 } else if (nombreMat.includes('arqueología, legislación y comunidad') || idMat.includes('legislacion')) {
-                  opcionesCatedrasCFG = ['Cátedra Salerno', 'PROF. SALERNO, Virginia'];
+                  opcionesCatedrasCFG = ['Cátedra Salerno'];
                 } else if (nombreMat.includes('problemas de antropología social y política') || idMat.includes('social-y-politica')) {
-                  opcionesCatedrasCFG = ['Cátedra Novaro', 'Cátedra Balbi', 'Cátedra Fernández', 'Cátedra Pita', 'PROF. NOVARO, Gabriela / PROF. MANZANO, Virginia', 'PROF. BALBI, Fernando', 'PROF. PITA, María'];
+                  opcionesCatedrasCFG = ['Cátedra Novaro - Manzano', 'Cátedra Balbi', 'Cátedra Pita'];
                 } else {
                   opcionesCatedrasCFG = ['Cátedra por confirmar'];
                 }
+
+                const opcionesCfgFinales = opcionesCatedraBD.length > 0 ? opcionesCatedraBD : opcionesCatedrasCFG;
 
                 return (
                   <div className="space-y-2 bg-sky-50 p-4 rounded-xl border border-sky-200">
                     <label className="text-xs font-bold uppercase text-sky-900 block">Seleccione la Cátedra del CFG:</label>
                     <select
-                      value={st.customName || ''}
-                      onChange={(e) => handleUpdateMateria(mat.id, 'customName', e.target.value)}
+                      value={normalizarEtiquetaCatedra(st.customName || '') || (st.customName || '')}
+                      onChange={(e) => handleUpdateMateria(mat.id, 'customName', normalizarEtiquetaCatedra(e.target.value))}
                       className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs font-semibold"
                     >
                       <option value="">-- Seleccionar cátedra --</option>
-                      {opcionesCatedrasCFG.map((cat, idx) => (
-                        <option key={idx} value={cat}>{cat}</option>
-                      ))}
+                      {opcionesCfgFinales.map((cat, idx) => {
+                        const etiqueta = normalizarEtiquetaCatedra(cat) || cat;
+                        return <option key={idx} value={etiqueta}>{etiqueta}</option>;
+                      })}
                     </select>
                   </div>
                 );
@@ -3760,53 +3788,56 @@ export default function App() {
                 let opcionesCatedrasCFO = [];
 
                 if (nombreMat.includes('sociedades, culturas y estados') || idMat.includes('soc-1')) {
-                  opcionesCatedrasCFO = ['Cátedra Estruch - Rodríguez', 'PROF. ZANOLLI, Carlos', 'PROF. ESTRUCH, Dolores / PROF. RODRIGUEZ, Lorena'];
+                  opcionesCatedrasCFO = ['Cátedra Estruch - Rodríguez', 'Cátedra Zanolli'];
                 } else if (nombreMat.includes('pueblos indígenas americanos') || idMat.includes('soc-2') || idMat.includes('arq-2')) {
-                  opcionesCatedrasCFO = ['Cátedra Lenton', 'PROF. LENTON, Diana Isabel'];
+                  opcionesCatedrasCFO = ['Cátedra Lenton'];
                 } else if (nombreMat.includes('procesos culturales, folklore') || idMat.includes('soc-3')) {
-                  opcionesCatedrasCFO = ['Cátedra Fischman', 'PROF. CRESPO, Carolina', 'PROF. FISCHMAN, Fernando'];
+                  opcionesCatedrasCFO = ['Cátedra Fischman', 'Cátedra Crespo'];
                 } else if (nombreMat.includes('antropología lingüística') || idMat.includes('soc-4')) {
-                  opcionesCatedrasCFO = ['Cátedra Skura - Hecht', 'PROF. SKURA, Susana / PROF. HECHT, Ana Carolina'];
+                  opcionesCatedrasCFO = ['Cátedra Skura - Hecht'];
                 } else if (nombreMat.includes('teoría social') || idMat.includes('soc-5')) {
-                  opcionesCatedrasCFO = ['Cátedra Cabrera - Murgida', 'PROF. CABRERA, Paula / PROF. MURGIDA, Ana'];
+                  opcionesCatedrasCFO = ['Cátedra Cabrera - Murgida'];
                 } else if (nombreMat.includes('teorías de la subjetividad') || idMat.includes('soc-6')) {
-                  opcionesCatedrasCFO = ['Cátedra Varela - Orellano', 'PROF. VARELA, Cecilia Inés / PROF. ORELLANO, Miguel'];
+                  opcionesCatedrasCFO = ['Cátedra Varela - Orellano'];
                 } 
                 else if (nombreMat.includes('arqueología de áfrica') || idMat.includes('arq-1')) {
-                  opcionesCatedrasCFO = ['Cátedra Arqueología', 'PROF. FRANCO, Nora'];
+                  opcionesCatedrasCFO = ['Cátedra Franco'];
                 } else if (nombreMat.includes('arqueología americana y argentina i') || idMat.includes('arq-2')) {
-                  opcionesCatedrasCFO = ['Cátedra Arqueología Americana I', 'PROF. MONDINI, Mariana'];
+                  opcionesCatedrasCFO = ['Cátedra Mondini'];
                 } else if (nombreMat.includes('arqueología americana y argentina ii') || idMat.includes('arq-3')) {
-                  opcionesCatedrasCFO = ['Cátedra Williams', 'PROF. WILLIAMS, Verónica'];
+                  opcionesCatedrasCFO = ['Cátedra Williams'];
                 } else if (nombreMat.includes('arqueología argentina') || idMat.includes('arq-4')) {
-                  opcionesCatedrasCFO = ['Cátedra Scheinsohn', 'PROF. SCHEINSOHN, Vivian'];
+                  opcionesCatedrasCFO = ['Cátedra Scheinsohn'];
                 } else if (nombreMat.includes('materiales arqueológicos') || idMat.includes('arq-5')) {
-                  opcionesCatedrasCFO = ['Cátedra Sacchi - Borrazo', 'PROF. SACCHI, Mariana / PROF. BORRAZO, Karen'];
+                  opcionesCatedrasCFO = ['Cátedra Sacchi - Borrazo'];
                 } else if (nombreMat.includes('geología para arqueólogos') || idMat.includes('arq-6')) {
-                  opcionesCatedrasCFO = ['Cátedra Favier Dubois', 'PROF. FAVIER DUBOIS, Cristian'];
+                  opcionesCatedrasCFO = ['Cátedra Favier Dubois'];
                 } else if (nombreMat.includes('teorías arqueológicas contemporáneas') || idMat.includes('arq-7')) {
-                  opcionesCatedrasCFO = ['Cátedra Arqueología Contemporánea', 'PROF. GOÑI, Rafael'];
+                  opcionesCatedrasCFO = ['Cátedra Goñi'];
                 } else if (nombreMat.includes('modelos y métodos de análisis en arqueología') || idMat.includes('arq-8')) {
-                  opcionesCatedrasCFO = ['Cátedra Franco - Manzi', 'PROF. FRANCO, Nora / PROF. MANZI, Liliana'];
+                  opcionesCatedrasCFO = ['Cátedra Franco - Manzi'];
                 } else if (nombreMat.includes('metodología y técnicas de investigación arqueológica') || idMat.includes('arq-9')) {
-                  opcionesCatedrasCFO = ['Cátedra Metodología Arqueológica', 'PROF. CARBALLIDO, Mariana'];
+                  opcionesCatedrasCFO = ['Cátedra Carballido'];
                 } else if (nombreMat.includes('métodos cuantitativos en arqueología') || idMat.includes('arq-10')) {
-                  opcionesCatedrasCFO = ['Cátedra Cuantitativos Arqueología', 'PROF. CASSIODORO, Gisela'];
+                  opcionesCatedrasCFO = ['Cátedra Cassiodoro'];
                 }
 
-                if (opcionesCatedrasCFO.length > 0) {
+                const opcionesCfoFinales = opcionesCatedraBD.length > 0 ? opcionesCatedraBD : opcionesCatedrasCFO;
+
+                if (opcionesCfoFinales.length > 0) {
                   return (
                     <div className="space-y-2 bg-sky-50 p-4 rounded-xl border border-sky-200">
                       <label className="text-xs font-bold uppercase text-sky-900 block">Seleccione la Cátedra del {etiquetaBloqueEspecifico}:</label>
                       <select
-                        value={st.customName || ''}
-                        onChange={(e) => handleUpdateMateria(mat.id, 'customName', e.target.value)}
+                        value={normalizarEtiquetaCatedra(st.customName || '') || (st.customName || '')}
+                        onChange={(e) => handleUpdateMateria(mat.id, 'customName', normalizarEtiquetaCatedra(e.target.value))}
                         className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs font-semibold"
                       >
                         <option value="">-- Seleccionar cátedra --</option>
-                        {opcionesCatedrasCFO.map((cat, idx) => (
-                          <option key={idx} value={cat}>{cat}</option>
-                        ))}
+                        {opcionesCfoFinales.map((cat, idx) => {
+                          const etiqueta = normalizarEtiquetaCatedra(cat) || cat;
+                          return <option key={idx} value={etiqueta}>{etiqueta}</option>;
+                        })}
                       </select>
                     </div>
                   );
@@ -4238,29 +4269,30 @@ export default function App() {
                       </div>
                       {aplazosCBCList.length > 0 && (
                         <div className="grid grid-cols-3 gap-2">
-                          {aplazosCBCList.map((apVal, apIdx) => (
-                            <div key={apIdx} className="flex items-center gap-1 bg-white border border-rose-200 rounded-lg p-1.5">
+                          {aplazosCBCList.map((apVal, idxAp) => (
+                            <div key={idxAp} className="flex items-center gap-1">
                               <input
                                 type="number"
                                 min="0"
                                 max="3.99"
                                 step="0.01"
-                                placeholder={`Aplazo ${apIdx + 1}`}
+                                placeholder={`Aplazo ${idxAp + 1}`}
                                 value={apVal}
                                 onChange={(e) => {
-                                  const next = [...aplazosCBCList];
-                                  next[apIdx] = e.target.value;
-                                  handleUpdateMateria(mat.id, 'aplazosCBC', next);
+                                  const copia = [...aplazosCBCList];
+                                  copia[idxAp] = e.target.value;
+                                  handleUpdateMateria(mat.id, 'aplazosCBC', copia);
                                 }}
-                                className="w-full text-xs text-center font-bold text-rose-800 outline-none"
+                                className="w-full bg-white border border-rose-300 rounded-lg p-1.5 text-xs text-center font-bold text-rose-800"
                               />
                               <button
                                 type="button"
                                 onClick={() => {
-                                  const next = aplazosCBCList.filter((_, i) => i !== apIdx);
-                                  handleUpdateMateria(mat.id, 'aplazosCBC', next);
+                                  const copia = aplazosCBCList.filter((_, i) => i !== idxAp);
+                                  handleUpdateMateria(mat.id, 'aplazosCBC', copia);
                                 }}
-                                className="text-slate-400 hover:text-red-600 text-xs font-bold px-1"
+                                title="Quitar aplazo"
+                                className="text-slate-400 hover:text-rose-600 font-bold text-sm px-1"
                               >
                                 ×
                               </button>
@@ -4288,29 +4320,30 @@ export default function App() {
                       </div>
                       {aplazosCFGList.length > 0 && (
                         <div className="grid grid-cols-3 gap-2">
-                          {aplazosCFGList.map((apVal, apIdx) => (
-                            <div key={apIdx} className="flex items-center gap-1 bg-white border border-rose-200 rounded-lg p-1.5">
+                          {aplazosCFGList.map((apVal, idxAp) => (
+                            <div key={idxAp} className="flex items-center gap-1">
                               <input
                                 type="number"
                                 min="0"
                                 max="3.99"
                                 step="0.01"
-                                placeholder={`Aplazo ${apIdx + 1}`}
+                                placeholder={`Aplazo ${idxAp + 1}`}
                                 value={apVal}
                                 onChange={(e) => {
-                                  const next = [...aplazosCFGList];
-                                  next[apIdx] = e.target.value;
-                                  handleUpdateMateria(mat.id, 'aplazosCFG', next);
+                                  const copia = [...aplazosCFGList];
+                                  copia[idxAp] = e.target.value;
+                                  handleUpdateMateria(mat.id, 'aplazosCFG', copia);
                                 }}
-                                className="w-full text-xs text-center font-bold text-rose-800 outline-none"
+                                className="w-full bg-white border border-rose-300 rounded-lg p-1.5 text-xs text-center font-bold text-rose-800"
                               />
                               <button
                                 type="button"
                                 onClick={() => {
-                                  const next = aplazosCFGList.filter((_, i) => i !== apIdx);
-                                  handleUpdateMateria(mat.id, 'aplazosCFG', next);
+                                  const copia = aplazosCFGList.filter((_, i) => i !== idxAp);
+                                  handleUpdateMateria(mat.id, 'aplazosCFG', copia);
                                 }}
-                                className="text-slate-400 hover:text-red-600 text-xs font-bold px-1"
+                                title="Quitar aplazo"
+                                className="text-slate-400 hover:text-rose-600 font-bold text-sm px-1"
                               >
                                 ×
                               </button>
@@ -4338,29 +4371,30 @@ export default function App() {
                       </div>
                       {aplazosCFOList.length > 0 && (
                         <div className="grid grid-cols-3 gap-2">
-                          {aplazosCFOList.map((apVal, apIdx) => (
-                            <div key={apIdx} className="flex items-center gap-1 bg-white border border-rose-200 rounded-lg p-1.5">
+                          {aplazosCFOList.map((apVal, idxAp) => (
+                            <div key={idxAp} className="flex items-center gap-1">
                               <input
                                 type="number"
                                 min="0"
                                 max="3.99"
                                 step="0.01"
-                                placeholder={`Aplazo ${apIdx + 1}`}
+                                placeholder={`Aplazo ${idxAp + 1}`}
                                 value={apVal}
                                 onChange={(e) => {
-                                  const next = [...aplazosCFOList];
-                                  next[apIdx] = e.target.value;
-                                  handleUpdateMateria(mat.id, 'aplazosCFO', next);
+                                  const copia = [...aplazosCFOList];
+                                  copia[idxAp] = e.target.value;
+                                  handleUpdateMateria(mat.id, 'aplazosCFO', copia);
                                 }}
-                                className="w-full text-xs text-center font-bold text-rose-800 outline-none"
+                                className="w-full bg-white border border-rose-300 rounded-lg p-1.5 text-xs text-center font-bold text-rose-800"
                               />
                               <button
                                 type="button"
                                 onClick={() => {
-                                  const next = aplazosCFOList.filter((_, i) => i !== apIdx);
-                                  handleUpdateMateria(mat.id, 'aplazosCFO', next);
+                                  const copia = aplazosCFOList.filter((_, i) => i !== idxAp);
+                                  handleUpdateMateria(mat.id, 'aplazosCFO', copia);
                                 }}
-                                className="text-slate-400 hover:text-red-600 text-xs font-bold px-1"
+                                title="Quitar aplazo"
+                                className="text-slate-400 hover:text-rose-600 font-bold text-sm px-1"
                               >
                                 ×
                               </button>
@@ -4370,10 +4404,15 @@ export default function App() {
                       )}
                     </div>
                   )}
+
+                  <div className="flex items-center justify-between pt-2 border-t border-slate-200">
+                    <span className="text-xs font-bold text-slate-700">Nota Final / Promedio:</span>
+                    <input type="number" min="0" max="10" step="0.01" placeholder="Nota" value={st.nota || ''} onChange={(e) => handleUpdateMateria(mat.id, 'nota', e.target.value)} className="w-24 bg-white border rounded-lg p-2 text-xs text-center font-bold" />
+                  </div>
                 </div>
               )}
 
-              <button onClick={() => setActiveDetailMateria(null)} className="w-full bg-slate-900 text-white text-xs font-bold py-3 rounded-xl">Guardar y Cerrar</button>
+              <button onClick={() => setActiveDetailMateria(null)} className="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-3 rounded-xl transition">Guardar y Cerrar</button>
             </div>
           </div>
         );
@@ -4383,11 +4422,8 @@ export default function App() {
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 space-y-5 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b pb-3">
-              <div>
-                <h3 className="text-base font-black text-slate-900">Oferta de Seminarios (Plan 2023 / 1985)</h3>
-                <p className="text-xs text-slate-500">Agregá a tu cursada los seminarios del catálogo</p>
-              </div>
-              <button onClick={() => setShowSeminarioModal(false)} className="text-slate-400 font-bold text-xl">×</button>
+              <h3 className="text-base font-black text-slate-900 flex items-center gap-2"><Bookmark className="w-5 h-5 text-sky-600" /> Catálogo de Seminarios</h3>
+              <button onClick={() => { setShowSeminarioModal(false); limpiarFormularioSeminario(); }} className="text-slate-400 font-bold text-xl">×</button>
             </div>
 
             <div className="space-y-2.5 bg-slate-100 p-3 rounded-xl border border-slate-200">
@@ -4467,14 +4503,14 @@ export default function App() {
 
             <div className="space-y-3">
               {seminariosFiltrados.length === 0 ? (
-                <div className="p-6 text-center text-xs text-slate-400">
-                  No hay seminarios que coincidan con el filtro actual.
+                <div className="p-6 text-center text-xs text-slate-400 bg-slate-50 rounded-xl border border-slate-200">
+                  No hay seminarios que coincidan con los filtros seleccionados.
                 </div>
               ) : (
-                seminariosFiltrados.map((s) => {
+                seminariosFiltrados.map(s => {
                   const codigoSemModal = s.codigo || buscarCodigoPorNombreYCatedra(s.nombre, s.docente) || '';
                   return (
-                    <div key={s.id} className="flex items-center justify-between p-3.5 bg-slate-50 rounded-xl border border-slate-200 gap-3">
+                    <div key={s.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 bg-slate-50 rounded-xl border border-slate-200 gap-3">
                       <div className="space-y-1 flex-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span className={`text-[9px] uppercase font-bold px-2 py-0.5 rounded ${getClaseEtiquetaOrientacion(s.tipo)}`}>
@@ -4486,7 +4522,7 @@ export default function App() {
                             </span>
                           )}
                           {codigoSemModal && (
-                            <span className={`text-[9px] font-black px-2 py-0.5 rounded-md border ${getBadgeCodigoStyle(codigoSemModal, s.id)}`}>
+                            <span className={`text-[9px] font-black px-2 py-0.5 rounded-md border ${getBadgeCodigoStyle()}`}>
                               CÓD. {codigoSemModal}
                             </span>
                           )}
@@ -4499,7 +4535,9 @@ export default function App() {
                         <p className="font-bold text-slate-800 text-xs mt-1">{s.nombre}</p>
                         <p className="text-[11px] text-slate-500">{s.docente}</p>
                       </div>
-                      <button onClick={() => handleAgregarSeminarioACursada(s)} className="bg-sky-800 hover:bg-sky-900 text-white text-xs font-bold px-3 py-2 rounded-xl transition shrink-0">Agregar</button>
+                      <button onClick={() => handleAgregarSeminarioACursada(s)} className="bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition shrink-0">
+                        + Agregar
+                      </button>
                     </div>
                   );
                 })
