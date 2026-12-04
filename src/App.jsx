@@ -1057,7 +1057,6 @@ export default function App() {
       .map(adaptarMateriaCatalogoAUI);
   };
 
-  // Prioriza la base de datos y usa la lista local como respaldo si la DB viene vacía para ese bloque
   const resolverFuenteBloque = (listaRespaldo, block) => {
     const desdeDb = getMateriasCatalogoParaBloque(block);
     if (desdeDb.length > 0) {
@@ -1429,7 +1428,7 @@ export default function App() {
           countNotasCFO++;
         }
         const nombreMostrar = esCBCMat && st.materiaElectivaCBC ? st.materiaElectivaCBC : m.name;
-        notasAprobadasList.push({ name: st.customName ? `${nombreMostrar}: ${st.customName}` : nombreMostrar, nota: notaNum });
+        notasAprobadasList.push({ name: st.customName ? `${nombreMostrar} (${st.customName})` : nombreMostrar, nota: notaNum });
       }
 
       if (!esIdioma && !esCFGMat) {
@@ -2799,6 +2798,7 @@ export default function App() {
                       : st.modalidadCursada === 'Híbrido'
                         ? '🔄'
                         : '🧭';
+                const tituloMateriaPrincipal = esMateriaCBC && st.materiaElectivaCBC ? st.materiaElectivaCBC : m.name;
 
                 return (
                   <div key={m.id} className="p-4 sm:p-5 hover:bg-slate-50 transition flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -2819,24 +2819,15 @@ export default function App() {
                         <button type="button" onClick={() => handleUpdateMateria(m.id, 'favorita', !esFavorita)} className="p-1 rounded-lg hover:bg-amber-50 transition mt-0.5">
                           <Star className={`w-5 h-5 transition ${esFavorita ? 'fill-amber-400 text-amber-500 scale-110' : 'text-slate-300'}`} />
                         </button>
-                        {esMateriaCBC ? (
-                          <div>
-                            <h3 className="font-bold text-slate-800 text-base">{st.materiaElectivaCBC || m.name}</h3>
-                            {st.customName && (
-                              <p className="text-xs font-semibold text-sky-700 mt-0.5">({st.customName})</p>
-                            )}
-                          </div>
-                        ) : (
-                          <div>
-                            <h3 className="font-bold text-slate-800 text-base">{st.customName || m.name}</h3>
-                            {m.docenteAgregado && (
-                              <p className="text-xs text-slate-500 mt-0.5">{m.docenteAgregado}</p>
-                            )}
-                            {st.customName && !m.esCustomSeminario && (
-                              <p className="text-xs font-semibold text-sky-700 mt-0.5">({st.customName})</p>
-                            )}
-                          </div>
-                        )}
+                        <div>
+                          <h3 className="font-bold text-slate-800 text-base">{tituloMateriaPrincipal}</h3>
+                          {st.customName && (
+                            <p className="text-xs font-semibold text-sky-700 mt-0.5">{st.customName}</p>
+                          )}
+                          {m.docenteAgregado && (
+                            <p className="text-xs text-slate-500 mt-0.5">{m.docenteAgregado}</p>
+                          )}
+                        </div>
                       </div>
                     </div>
                     <div className="flex items-center gap-3 flex-wrap justify-end">
