@@ -3381,8 +3381,14 @@ export default function App() {
                         )}
                         <span
                           title={`Carga horaria: ${horasMateriaCard} hs`}
-                          style={{ backgroundColor: '#e0f2fe', color: '#0c4a6e', borderColor: '#7dd3fc' }}
-                          className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full border text-[10px] font-black shrink-0 leading-none"
+                          style={{
+                            backgroundColor: esMateriaCBC ? '#86efac' : '#bae6fd',
+                            color: esMateriaCBC ? '#052e16' : '#0c4a6e',
+                            borderColor: esMateriaCBC ? '#22c55e' : '#38bdf8'
+                          }}
+                          className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded-full border text-[10px] font-black shrink-0 leading-none ${
+                            esMateriaCBC ? 'bg-emerald-300 text-emerald-950 border-emerald-500' : 'bg-sky-200 text-sky-950 border-sky-400'
+                          }`}
                         >
                           {horasMateriaCard}h
                         </span>
