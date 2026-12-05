@@ -1461,28 +1461,15 @@ export default function App() {
       return slotsActualizados;
     }
 
+    // En el bloque CBC del estudiante siempre son exactamente 6 materias (4 obligatorias + 2 electivas = 384 hs):
+    // las materias adicionales cargadas en la BD alimentan el desplegable de opciones electivas del CBC,
+    // sin expandir ni reemplazar las 6 filas fijas de la libreta.
+    if (block === 'cbc') {
+      return slotsActualizados;
+    }
+
     const resultado = [...slotsActualizados];
     materiasNuevasDb.forEach((nuevaMat) => {
-      if (block === 'cbc') {
-        const idxElectivaLibre = resultado.findIndex(
-          (s) => esCasilleroElectivoCBC(s.name) && !s.desdeCatalogoMaterias
-        );
-        if (idxElectivaLibre !== -1) {
-          resultado[idxElectivaLibre] = {
-            ...resultado[idxElectivaLibre],
-            id: nuevaMat.id || resultado[idxElectivaLibre].id,
-            name: nuevaMat.name,
-            codigo: nuevaMat.codigo || resultado[idxElectivaLibre].codigo,
-            catedra: nuevaMat.catedra || resultado[idxElectivaLibre].catedra,
-            catedras: nuevaMat.catedras?.length ? nuevaMat.catedras : resultado[idxElectivaLibre].catedras,
-            horasCatalogo: nuevaMat.horasCatalogo ?? resultado[idxElectivaLibre].horasCatalogo,
-            regimen: nuevaMat.regimen || resultado[idxElectivaLibre].regimen,
-            desdeCatalogoMaterias: true
-          };
-          return;
-        }
-      }
-
       resultado.push({
         ...nuevaMat,
         desdeCatalogoMaterias: true
