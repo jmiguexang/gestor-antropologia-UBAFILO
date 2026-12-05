@@ -3316,13 +3316,17 @@ export default function App() {
                   st.codigoOptativa ||
                   (selectedPlan === '2023' ? buscarCodigoPorNombreYCatedra(m.name || '', st.customName || m.catedra || '') : '')
                 ).trim();
+                const catedraSeleccionadaEstudiante = normalizarEtiquetaCatedra(st.customName || '');
                 const catedraDesdeBD = normalizarEtiquetaCatedra(m.catedra || '');
-                const catedraRespaldo =
-                  catedraDesdeBD ||
-                  normalizarEtiquetaCatedra(st.customName || '') ||
-                  (selectedPlan === '2023'
-                    ? normalizarEtiquetaCatedra(buscarCatedraPorCodigoONombre(codigoMateria, m.name || ''))
-                    : '');
+                const catedraRespaldo = esMateriaCBC
+                  ? catedraSeleccionadaEstudiante
+                  : (
+                      catedraDesdeBD ||
+                      catedraSeleccionadaEstudiante ||
+                      (selectedPlan === '2023'
+                        ? normalizarEtiquetaCatedra(buscarCatedraPorCodigoONombre(codigoMateria, m.name || ''))
+                        : '')
+                    );
                 const nombreMatCardLower = (m.name || '').toLowerCase();
                 const esSeminarioCard =
                   Boolean(m.esCustomSeminario) ||
