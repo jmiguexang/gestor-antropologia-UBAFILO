@@ -1933,6 +1933,37 @@ export default function App() {
       return 96;
     }
 
+    // En Plan 2023 (Licenciatura) el CFO comprende 1568 hs distribuidas por orientación:
+    // - Sociocultural: 10x96 (960) + 1x192 anual (192) + Sem. Investigación (128) + Sem. (64) + PST (64) + Tesis (160) = 1568 hs
+    // - Arqueología: 12x96 (1152) + Sem. Investigación (128) + Sem. (64) + PST (64) + Tesis (160) = 1568 hs
+    if (selectedPlan === '2023' && !esProfesorado2023 && (cfoIdsSet.has(m.id) || etapaLower === 'cfo')) {
+      if (nameLower.includes('tesis') || idLower.includes('tesis')) return 160;
+      if (
+        nameLower.includes('seminario de investigación') ||
+        nameLower.includes('seminario de investigacion') ||
+        idLower.includes('sem-inv')
+      ) {
+        return 128;
+      }
+      const esSeminarioCfo =
+        m.esCustomSeminario ||
+        idLower.includes('sem') ||
+        idLower.includes('pst') ||
+        nameLower.includes('seminario') ||
+        nameLower.includes('pst') ||
+        etapaLower.includes('seminario');
+      if (esSeminarioCfo) return 64;
+
+      const esAnualCfo =
+        nameLower.includes('anual') ||
+        etapaLower.includes('anual') ||
+        nameLower.includes('2 cuatrimestres') ||
+        m.regimen === 'anual';
+      if (selectedOrientation === 'sociocultural' && esAnualCfo) return 192;
+
+      return 96;
+    }
+
     if (typeof m?.horasCatalogo === 'number' && !Number.isNaN(m.horasCatalogo)) {
       return m.horasCatalogo;
     }
@@ -2024,8 +2055,8 @@ export default function App() {
     } else if (activeBlock === 'cfg' && !esProfesorado2023) {
       horasTotalBloque = 864;
     } else if (activeBlock === 'cfo' && !esProfesorado2023) {
-      // CFO total es 1568 hs incluyendo las 160 hs de Tesis (1408 hs en asignaturas/seminarios + 160 hs Tesis)
-      horasTotalBloque = 1408;
+      // CFO total reglamentario en Plan 2023: 1568 hs
+      horasTotalBloque = 1568;
     }
   }
 
