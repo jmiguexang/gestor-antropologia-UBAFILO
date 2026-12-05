@@ -623,6 +623,7 @@ export default function App() {
   const [matFormNombre, setMatFormNombre] = useState('');
   const [matFormCatedra, setMatFormCatedra] = useState('');
   const [matFormEtapaInterna, setMatFormEtapaInterna] = useState('');
+  const [matFormAreaTematica, setMatFormAreaTematica] = useState('');
   const [matFormDuracion, setMatFormDuracion] = useState('cuatrimestral');
   const [matFormHoras, setMatFormHoras] = useState('96');
   const [matFormRegimen, setMatFormRegimen] = useState('promocion');
@@ -716,6 +717,7 @@ export default function App() {
     setMatFormNombre('');
     setMatFormCatedra('');
     setMatFormEtapaInterna('');
+    setMatFormAreaTematica('');
     setMatFormDuracion('cuatrimestral');
     setMatFormHoras('96');
     setMatFormRegimen('promocion');
@@ -744,6 +746,7 @@ export default function App() {
     setMatFormNombre(esEtiquetaElectivaGenerica(mat.nombre) ? '' : (mat.nombre || ''));
     setMatFormCatedra(catedraResuelta);
     setMatFormEtapaInterna(meta.etapa || '');
+    setMatFormAreaTematica(meta.areaTematica || meta.area_tematica || '');
     setMatFormDuracion(mat.duracion || 'cuatrimestral');
     setMatFormHoras(mat.horas !== null && mat.horas !== undefined ? String(mat.horas) : '');
     setMatFormRegimen(mat.regimen_default || 'promocion');
@@ -803,7 +806,9 @@ export default function App() {
         p_metadata: {
           catedra: catedraLimpia,
           catedras: listaCatedras,
-          etapa: matFormEtapaInterna.trim()
+          etapa: matFormEtapaInterna.trim(),
+          areaTematica: matFormAreaTematica.trim(),
+          area_tematica: matFormAreaTematica.trim()
         }
       });
 
@@ -1333,6 +1338,7 @@ export default function App() {
       esObligatoria: matDb.es_obligatoria !== false,
       esElectivaProfesoradoCFG: Boolean(meta.esElectivaProfesoradoCFG),
       esElectivaCsEducacionCFE: Boolean(meta.esElectivaCsEducacionCFE),
+      areaTematica: meta.areaTematica || meta.area_tematica || '',
       desdeCatalogoMaterias: true
     };
   };
@@ -2686,6 +2692,25 @@ export default function App() {
                     </div>
                   </div>
 
+                  <div>
+                    <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">
+                      Área temática
+                    </label>
+                    <input
+                      type="text"
+                      list="areas-tematicas-admin-lista"
+                      placeholder="Seleccioná o escribí un área temática (opcional)"
+                      value={matFormAreaTematica}
+                      onChange={(e) => setMatFormAreaTematica(e.target.value)}
+                      className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold"
+                    />
+                    <datalist id="areas-tematicas-admin-lista">
+                      {Object.keys(AREAS_TEMATICAS_SOCIOCULTURAL).map((area) => (
+                        <option key={area} value={area} />
+                      ))}
+                    </datalist>
+                  </div>
+
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                       <label className="text-[10px] font-bold uppercase text-slate-500 block mb-1">Duración</label>
@@ -2843,6 +2868,11 @@ export default function App() {
                                 </span>
                                 <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-800 uppercase">{m.bloque}</span>
                                 <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">{m.orientacion}</span>
+                                {(meta.areaTematica || meta.area_tematica) && (
+                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 border border-indigo-200">
+                                    Área: {meta.areaTematica || meta.area_tematica}
+                                  </span>
+                                )}
                                 <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">{m.duracion}</span>
                                 {m.horas !== null && m.horas !== undefined && (
                                   <span className="text-[10px] font-bold text-slate-600">{m.horas} hs</span>
