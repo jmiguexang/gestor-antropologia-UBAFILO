@@ -3353,16 +3353,12 @@ export default function App() {
                        (selectedPlan === '2023' ? buscarCodigoPorNombreYCatedra(m.name || '', st.customName || m.catedra || '') : '')))
                 ).trim();
                 const catedraSeleccionadaEstudiante = normalizarEtiquetaCatedra(st.customName || '');
-                const catedraDesdeBD = normalizarEtiquetaCatedra(m.catedra || '');
-                const catedraRespaldo = esMateriaCBC
-                  ? catedraSeleccionadaEstudiante
-                  : (
-                      catedraDesdeBD ||
-                      catedraSeleccionadaEstudiante ||
-                      (selectedPlan === '2023'
-                        ? normalizarEtiquetaCatedra(buscarCatedraPorCodigoONombre(codigoMateria, m.name || ''))
-                        : '')
-                    );
+                const catedrasDisponiblesMateria = Array.isArray(m.catedras) && m.catedras.length > 0
+                  ? m.catedras.map(normalizarEtiquetaCatedra).filter(Boolean)
+                  : parsearListaCatedras(m.catedra || '');
+                const catedraRespaldo =
+                  catedraSeleccionadaEstudiante ||
+                  (catedrasDisponiblesMateria.length === 1 ? catedrasDisponiblesMateria[0] : '');
                 const nombreMatCardLower = (m.name || '').toLowerCase();
                 const esSeminarioCard =
                   Boolean(m.esCustomSeminario) ||
@@ -3721,9 +3717,9 @@ export default function App() {
               <div className="flex items-center justify-between border-b pb-3">
                 <div>
                   <h3 className="text-base font-black text-slate-900">{esCBC && st.materiaElectivaCBC ? st.materiaElectivaCBC : mat.name}</h3>
-                  {(catedraMateriaBD || normalizarEtiquetaCatedra(st.customName || '')) && (
+                  {(normalizarEtiquetaCatedra(st.customName || '') || (opcionesCatedraBD.length === 1 ? opcionesCatedraBD[0] : '')) && (
                     <p className="text-xs font-bold text-sky-700 mt-0.5">
-                      {catedraMateriaBD || normalizarEtiquetaCatedra(st.customName || '')}
+                      {normalizarEtiquetaCatedra(st.customName || '') || (opcionesCatedraBD.length === 1 ? opcionesCatedraBD[0] : '')}
                     </p>
                   )}
                   <p className="text-[10px] text-slate-500">Configuración, selección de cátedra y notas</p>
