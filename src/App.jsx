@@ -1469,6 +1469,12 @@ export default function App() {
       return slotsActualizados;
     }
 
+    // En el CFG del Plan 2023 (Licenciatura) siempre son exactamente 9 asignaturas obligatorias (9 x 96 hs = 864 hs):
+    // si en la BD existen filas extra o duplicadas marcadas con bloque='cfg', no deben expandir las 9 filas fijas.
+    if (block === 'cfg' && selectedPlan === '2023' && !esProfesorado2023) {
+      return slotsActualizados;
+    }
+
     const resultado = [...slotsActualizados];
     materiasNuevasDb.forEach((nuevaMat) => {
       resultado.push({
@@ -1920,6 +1926,11 @@ export default function App() {
     // En Plan 2023 las 6 materias del CBC siempre valen 64 hs (6 x 64 = 384 hs reglamentarias)
     if (selectedPlan === '2023' && (cbcIdsSet.has(m.id) || etapaLower.includes('cbc'))) {
       return 64;
+    }
+
+    // En Plan 2023 (Licenciatura) las 9 asignaturas obligatorias del CFG siempre valen 96 hs (9 x 96 = 864 hs)
+    if (selectedPlan === '2023' && !esProfesorado2023 && (cfgIdsSet.has(m.id) || etapaLower === 'cfg')) {
+      return 96;
     }
 
     if (typeof m?.horasCatalogo === 'number' && !Number.isNaN(m.horasCatalogo)) {
