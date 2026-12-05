@@ -1330,6 +1330,7 @@ export default function App() {
       horasCatalogo: horasNum !== null && !Number.isNaN(horasNum) ? horasNum : undefined,
       isAnnual: Boolean(meta.isAnnual) || duracionLower === 'anual',
       isTesis: Boolean(meta.isTesis) || bloqueLower === 'tesis',
+      esObligatoria: matDb.es_obligatoria !== false,
       esElectivaProfesoradoCFG: Boolean(meta.esElectivaProfesoradoCFG),
       esElectivaCsEducacionCFE: Boolean(meta.esElectivaCsEducacionCFE),
       desdeCatalogoMaterias: true
@@ -1482,11 +1483,22 @@ export default function App() {
   };
 
   const getOpcionesElectivasCBC = () => {
-    const desdeDbCbc = getMateriasCatalogoParaBloque('cbc')
-      .map((m) => (m.name || '').trim())
-      .filter((nombre) => nombre && !esCasilleroElectivoCBC(nombre));
+    const obligatoriasBaseNorm = new Set(
+      (planObj.cbc || [])
+        .filter((slot) => !esCasilleroElectivoCBC(slot.name))
+        .map((slot) => normalizarTextoBusqueda(slot.name))
+    );
 
-    const combinadas = [...OPCIONES_ELECTIVAS_CBC_BASE, ...desdeDbCbc];
+    const desdeDbCbc = getMateriasCatalogoParaBloque('cbc')
+      .filter((m) => {
+        const nom = (m.name || '').trim();
+        if (!nom || esCasilleroElectivoCBC(nom)) return false;
+        if (m.esObligatoria === false) return true;
+        return !obligatoriasBaseNorm.has(normalizarTextoBusqueda(nom));
+      })
+      .map((m) => (m.name || '').trim());
+
+    const combinadas = desdeDbCbc.length > 0 ? desdeDbCbc : OPCIONES_ELECTIVAS_CBC_BASE;
     const unicas = [];
     const vistas = new Set();
     combinadas.forEach((op) => {
@@ -3311,10 +3323,23 @@ export default function App() {
                 const esPromocional = regimenActual === 'promocion';
                 const esFavorita = Boolean(st.favorita);
                 const esMateriaCBC = cbcIdsSet.has(m.id);
+                const esEleccionCBCCard = esMateriaCBC && esCasilleroElectivoCBC(m.name);
+                const nombreEfectivoCBCCard = esEleccionCBCCard && st.materiaElectivaCBC ? st.materiaElectivaCBC : '';
+                const matchCatalogoElectivaCBC = nombreEfectivoCBCCard
+                  ? getMateriasCatalogoParaBloque('cbc').find(
+                      (item) => normalizarTextoBusqueda(item.name) === normalizarTextoBusqueda(nombreEfectivoCBCCard)
+                    )
+                  : null;
                 const codigoMateria = (
-                  m.codigo ||
-                  st.codigoOptativa ||
-                  (selectedPlan === '2023' ? buscarCodigoPorNombreYCatedra(m.name || '', st.customName || m.catedra || '') : '')
+                  (esEleccionCBCCard
+                    ? (matchCatalogoElectivaCBC?.codigo ||
+                       st.codigoOptativa ||
+                       (selectedPlan === '2023' && nombreEfectivoCBCCard
+                         ? buscarCodigoPorNombreYCatedra(nombreEfectivoCBCCard, st.customName || '')
+                         : ''))
+                    : (m.codigo ||
+                       st.codigoOptativa ||
+                       (selectedPlan === '2023' ? buscarCodigoPorNombreYCatedra(m.name || '', st.customName || m.catedra || '') : '')))
                 ).trim();
                 const catedraSeleccionadaEstudiante = normalizarEtiquetaCatedra(st.customName || '');
                 const catedraDesdeBD = normalizarEtiquetaCatedra(m.catedra || '');
@@ -3811,7 +3836,18 @@ export default function App() {
                   opcionesCatedras = ['Cátedra Denkberg', 'Cátedra Pedrosa'];
                 }
 
-                const opcionesCbcFinales = opcionesCatedraBD.length > 0 ? opcionesCatedraBD : opcionesCatedras;
+                const materiaElectivaBdSeleccionada = esEleccionCBC && st.materiaElectivaCBC
+                  ? getMateriasCatalogoParaBloque('cbc').find(
+                      (item) => normalizarTextoBusqueda(item.name) === normalizarTextoBusqueda(st.materiaElectivaCBC)
+                    )
+                  : null;
+                const opcionesCatedraElectivaBD =
+                  materiaElectivaBdSeleccionada && Array.isArray(materiaElectivaBdSeleccionada.catedras)
+                    ? materiaElectivaBdSeleccionada.catedras.map(normalizarEtiquetaCatedra).filter(Boolean)
+                    : [];
+                const opcionesCbcFinales = esEleccionCBC
+                  ? (opcionesCatedraElectivaBD.length > 0 ? opcionesCatedraElectivaBD : opcionesCatedras)
+                  : (opcionesCatedraBD.length > 0 ? opcionesCatedraBD : opcionesCatedras);
                 const opcionesElectivasCbcDisponibles = getOpcionesElectivasCBC();
 
                 return (
