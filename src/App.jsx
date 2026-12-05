@@ -3459,17 +3459,30 @@ export default function App() {
                          st.codigoOptativa ||
                          (selectedPlan === '2023' ? buscarCodigoPorNombreYCatedra(m.name || '', st.customName || m.catedra || '') : '')))
                 ).trim();
-                const catedraSeleccionadaEstudiante = esSlotAreaTematicaCFO
-                  ? catedraAreaCFO
-                  : normalizarEtiquetaCatedra(st.customName || '');
-                const catedrasDisponiblesMateria = matchCatalogoAreaCFO?.catedras?.length > 0
-                  ? matchCatalogoAreaCFO.catedras.map(normalizarEtiquetaCatedra).filter(Boolean)
-                  : Array.isArray(m.catedras) && m.catedras.length > 0
-                    ? m.catedras.map(normalizarEtiquetaCatedra).filter(Boolean)
-                    : parsearListaCatedras(m.catedra || '');
-                const catedraRespaldo =
-                  catedraSeleccionadaEstudiante ||
-                  (catedrasDisponiblesMateria.length === 1 ? catedrasDisponiblesMateria[0] : '');
+                const esSlotPstCard =
+                  ((m.bloque || '').toLowerCase() === 'cfo' || cfoIdsSet.has(m.id) || activeBlock === 'cfo') &&
+                  esSlotPstCFO(m.name || '');
+                const esSeminarioPstCatalogoCard =
+                  esSlotPstCard && (Boolean(st.desdeCatalogoSeminarios) || Boolean(st.customName));
+                const docentesSeminarioPstCard = esSeminarioPstCatalogoCard
+                  ? ([st.docente1, st.docente2, st.docente3].map((d) => (d || '').trim()).filter(Boolean).join(' / ') || m.docenteAgregado || '')
+                  : '';
+                const catedraSeleccionadaEstudiante = esSeminarioPstCatalogoCard
+                  ? ''
+                  : esSlotAreaTematicaCFO
+                    ? catedraAreaCFO
+                    : normalizarEtiquetaCatedra(st.customName || '');
+                const catedrasDisponiblesMateria = esSeminarioPstCatalogoCard
+                  ? []
+                  : matchCatalogoAreaCFO?.catedras?.length > 0
+                    ? matchCatalogoAreaCFO.catedras.map(normalizarEtiquetaCatedra).filter(Boolean)
+                    : Array.isArray(m.catedras) && m.catedras.length > 0
+                      ? m.catedras.map(normalizarEtiquetaCatedra).filter(Boolean)
+                      : parsearListaCatedras(m.catedra || '');
+                const catedraRespaldo = esSeminarioPstCatalogoCard
+                  ? ''
+                  : (catedraSeleccionadaEstudiante ||
+                    (catedrasDisponiblesMateria.length === 1 ? catedrasDisponiblesMateria[0] : ''));
                 const esSeminarioCard =
                   Boolean(m.esCustomSeminario) ||
                   Boolean(st.desdeCatalogoSeminarios) ||
@@ -3557,11 +3570,19 @@ export default function App() {
                         </button>
                         <div>
                           <h3 className="font-bold text-slate-800 text-base">{tituloMateriaPrincipal}</h3>
-                          {catedraRespaldo && (
-                            <p className="text-xs font-semibold text-sky-700 mt-0.5">{catedraRespaldo}</p>
-                          )}
-                          {m.docenteAgregado && (
-                            <p className="text-xs text-slate-500 mt-0.5">{m.docenteAgregado}</p>
+                          {esSeminarioPstCatalogoCard ? (
+                            docentesSeminarioPstCard && (
+                              <p className="text-xs font-semibold text-sky-700 mt-0.5">{docentesSeminarioPstCard}</p>
+                            )
+                          ) : (
+                            <>
+                              {catedraRespaldo && (
+                                <p className="text-xs font-semibold text-sky-700 mt-0.5">{catedraRespaldo}</p>
+                              )}
+                              {m.docenteAgregado && (
+                                <p className="text-xs text-slate-500 mt-0.5">{m.docenteAgregado}</p>
+                              )}
+                            </>
                           )}
                         </div>
                       </div>
@@ -3843,7 +3864,7 @@ export default function App() {
                       ? st.materiaElectivaCBC
                       : (st.materiaAreaTematicaCFO || mat.name)}
                   </h3>
-                  {(normalizarEtiquetaCatedra(st.catedraAreaTematicaCFO || st.customName || '') || (opcionesCatedraBD.length === 1 ? opcionesCatedraBD[0] : '')) && (
+                  {!(esCFO && esSlotPstCFO(mat.name || '') && esSeminarioCargadoCatalogo) && (normalizarEtiquetaCatedra(st.catedraAreaTematicaCFO || st.customName || '') || (opcionesCatedraBD.length === 1 ? opcionesCatedraBD[0] : '')) && (
                     <p className="text-xs font-bold text-sky-700 mt-0.5">
                       {normalizarEtiquetaCatedra(st.catedraAreaTematicaCFO || st.customName || '') || (opcionesCatedraBD.length === 1 ? opcionesCatedraBD[0] : '')}
                     </p>
@@ -4131,7 +4152,7 @@ export default function App() {
                 </div>
               )}
 
-              {esCFO && !esElectivaCsEducacionCFE && (esPsicologia1985CFO ? (
+              {esCFO && !esElectivaCsEducacionCFE && !(esSlotPstCFO(mat.name || '') && esSeminarioCargadoCatalogo) && (esPsicologia1985CFO ? (
                 <div className="space-y-2 bg-sky-50 p-4 rounded-xl border border-sky-200">
                   <label className="text-xs font-bold uppercase text-sky-900 block">Seleccione la materia:</label>
                   <select
