@@ -1371,8 +1371,12 @@ export default function App() {
         if ((matDb?.bloque || '').toLowerCase() !== block.toLowerCase()) return false;
 
         const oriDb = (matDb?.orientacion || 'comun').toLowerCase();
+        const oriSel = (selectedOrientation || '').toLowerCase();
+        if (block.toLowerCase() === 'cfo') {
+          return oriDb === oriSel;
+        }
         if (oriDb === 'comun' || oriDb === 'todas') return true;
-        return oriDb === (selectedOrientation || '').toLowerCase();
+        return oriDb === oriSel;
       })
       .map(adaptarMateriaCatalogoAUI);
 
@@ -1472,6 +1476,14 @@ export default function App() {
     // En el CFG del Plan 2023 (Licenciatura) siempre son exactamente 9 asignaturas obligatorias (9 x 96 hs = 864 hs):
     // si en la BD existen filas extra o duplicadas marcadas con bloque='cfg', no deben expandir las 9 filas fijas.
     if (block === 'cfg' && selectedPlan === '2023' && !esProfesorado2023) {
+      return slotsActualizados;
+    }
+
+    // En el CFO del Plan 2023 (Licenciatura) siempre se respeta la estructura reglamentaria de 1568 hs por orientación:
+    // - Sociocultural: 10 asignaturas (96 hs) + 1 anual (192 hs) + Sem. Investigación (128 hs) + Sem. (64 hs) + PST (64 hs) [+ Tesis 160 hs]
+    // - Arqueología: 12 asignaturas (96 hs) + Sem. Investigación / Trabajo de Campo y Lab. (128 hs) + Sem. (64 hs) + PST (64 hs) [+ Tesis 160 hs]
+    // Las materias adicionales en la BD enriquecen cátedras/opciones, pero no se vuelcan todas como filas extra del estudiante.
+    if (block === 'cfo' && selectedPlan === '2023' && !esProfesorado2023) {
       return slotsActualizados;
     }
 
@@ -1935,12 +1947,13 @@ export default function App() {
 
     // En Plan 2023 (Licenciatura) el CFO comprende 1568 hs distribuidas por orientación:
     // - Sociocultural: 10x96 (960) + 1x192 anual (192) + Sem. Investigación (128) + Sem. (64) + PST (64) + Tesis (160) = 1568 hs
-    // - Arqueología: 12x96 (1152) + Sem. Investigación (128) + Sem. (64) + PST (64) + Tesis (160) = 1568 hs
+    // - Arqueología: 12x96 (1152) + Sem. Investigación / Trabajo de Campo y Lab. (128) + Sem. (64) + PST (64) + Tesis (160) = 1568 hs
     if (selectedPlan === '2023' && !esProfesorado2023 && (cfoIdsSet.has(m.id) || etapaLower === 'cfo')) {
       if (nameLower.includes('tesis') || idLower.includes('tesis')) return 160;
       if (
         nameLower.includes('seminario de investigación') ||
         nameLower.includes('seminario de investigacion') ||
+        nameLower.includes('trabajo de campo') ||
         idLower.includes('sem-inv')
       ) {
         return 128;
