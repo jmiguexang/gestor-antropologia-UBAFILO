@@ -189,6 +189,47 @@ const esCasilleroElectivoCBC = (nombre = '') => {
   );
 };
 
+const obtenerSiglaFacultad = (facultad = '') => {
+  const raw = String(facultad || '').trim();
+  if (!raw) return '';
+  const matchParentesis = raw.match(/\(([^()]+)\)\s*$/);
+  if (matchParentesis && matchParentesis[1]) {
+    return matchParentesis[1].trim();
+  }
+  const norm = normalizarTextoBusqueda(raw);
+  const mapaSiglas = {
+    'facultad de filosofia y letras': 'FFyL',
+    'facultad de ciencias sociales': 'FSOC',
+    'facultad de ciencias exactas y naturales': 'FCEN',
+    'facultad de psicologia': 'FPSI',
+    'facultad de ciencias economicas': 'FCE',
+    'facultad de derecho': 'FD',
+    'facultad de medicina': 'FMED',
+    'facultad de arquitectura, diseno y urbanismo': 'FADU',
+    'facultad de ingenieria': 'FIUBA',
+    'facultad de agronomia': 'FAUBA',
+    'facultad de ciencias veterinarias': 'FCV',
+    'facultad de farmacia y bioquimica': 'FFyB',
+    'facultad de odontologia': 'FOUBA',
+    'ciclo basico comun (cbc) / uba xxi': 'CBC',
+    'ciclo basico comun': 'CBC'
+  };
+  return mapaSiglas[norm] || raw;
+};
+
+const formatearOrigenElectivaLibre = (carrera = '', facultad = '') => {
+  const carreraLimpia = String(carrera || '').trim();
+  const siglaFacultad = obtenerSiglaFacultad(facultad);
+  if (!carreraLimpia && !siglaFacultad) return '';
+  if (carreraLimpia && siglaFacultad) {
+    return `Materia de la carrera de ${carreraLimpia} de ${siglaFacultad}`;
+  }
+  if (carreraLimpia) {
+    return `Materia de la carrera de ${carreraLimpia}`;
+  }
+  return `Materia de ${siglaFacultad}`;
+};
+
 const buscarCodigoPorNombreYCatedra = (nombre = '', catedra = '') => {
   const haystack = normalizarTextoBusqueda(`${nombre} ${catedra}`);
   if (!haystack) return '';
@@ -3425,6 +3466,18 @@ export default function App() {
                   ? normalizarEtiquetaCatedra(st.catedraAreaTematicaCFO || '')
                   : '';
 
+                const esElectivaLibreCard =
+                  selectedOrientation === 'sociocultural' &&
+                  ((m.bloque || '').toLowerCase() === 'cfo' || cfoIdsSet.has(m.id) || activeBlock === 'cfo') &&
+                  (nombreMatCardLower.includes('cualquier orientación') ||
+                    nombreMatCardLower.includes('cualquier orientacion') ||
+                    nombreMatCardLower.includes('facultad') ||
+                    nombreMatCardLower.includes('libre'));
+
+                const origenElectivaLibreTexto = esElectivaLibreCard
+                  ? formatearOrigenElectivaLibre(st.carreraElectiva || '', st.facultadElectiva || '')
+                  : '';
+
                 const codigoMateria = (
                   (esEleccionCBCCard
                     ? (matchCatalogoElectivaCBC?.codigo ||
@@ -3450,19 +3503,19 @@ export default function App() {
                 const docentesSeminarioPstCard = esSeminarioPstCatalogoCard
                   ? ([st.docente1, st.docente2, st.docente3].map((d) => (d || '').trim()).filter(Boolean).join(' / ') || m.docenteAgregado || '')
                   : '';
-                const catedraSeleccionadaEstudiante = esSeminarioPstCatalogoCard
+                const catedraSeleccionadaEstudiante = (esSeminarioPstCatalogoCard || esElectivaLibreCard)
                   ? ''
                   : esSlotAreaTematicaCFO
                     ? catedraAreaCFO
                     : normalizarEtiquetaCatedra(st.customName || '');
-                const catedrasDisponiblesMateria = esSeminarioPstCatalogoCard
+                const catedrasDisponiblesMateria = (esSeminarioPstCatalogoCard || esElectivaLibreCard)
                   ? []
                   : matchCatalogoAreaCFO?.catedras?.length > 0
                     ? matchCatalogoAreaCFO.catedras.map(normalizarEtiquetaCatedra).filter(Boolean)
                     : Array.isArray(m.catedras) && m.catedras.length > 0
                       ? m.catedras.map(normalizarEtiquetaCatedra).filter(Boolean)
                       : parsearListaCatedras(m.catedra || '');
-                const catedraRespaldo = esSeminarioPstCatalogoCard
+                const catedraRespaldo = (esSeminarioPstCatalogoCard || esElectivaLibreCard)
                   ? ''
                   : (catedraSeleccionadaEstudiante ||
                     (catedrasDisponiblesMateria.length === 1 ? catedrasDisponiblesMateria[0] : ''));
@@ -3504,7 +3557,9 @@ export default function App() {
                     ? st.materiaElectivaCBC
                     : esSlotAreaTematicaCFO && materiaElegidaAreaCFO
                       ? materiaElegidaAreaCFO
-                      : m.name;
+                      : esElectivaLibreCard && (st.customName || '').trim()
+                        ? (st.customName || '').trim()
+                        : m.name;
                 const horasAreaPersonalizadas =
                   st.horasOptativa !== undefined && st.horasOptativa !== '' && !Number.isNaN(Number(st.horasOptativa))
                     ? Number(st.horasOptativa)
@@ -3553,6 +3608,9 @@ export default function App() {
                         </button>
                         <div>
                           <h3 className="font-bold text-slate-800 text-base">{tituloMateriaPrincipal}</h3>
+                          {esElectivaLibreCard && origenElectivaLibreTexto && (
+                            <p className="text-[11px] font-medium text-slate-500 mt-0.5">{origenElectivaLibreTexto}</p>
+                          )}
                           {esSeminarioPstCatalogoCard ? (
                             docentesSeminarioPstCard && (
                               <p className="text-xs font-semibold text-sky-700 mt-0.5">{docentesSeminarioPstCard}</p>
@@ -3845,9 +3903,11 @@ export default function App() {
                   <h3 className="text-base font-black text-slate-900">
                     {esCBC && st.materiaElectivaCBC
                       ? st.materiaElectivaCBC
-                      : (st.materiaAreaTematicaCFO || mat.name)}
+                      : esElectivaLibreUBA && (st.customName || '').trim()
+                        ? (st.customName || '').trim()
+                        : (st.materiaAreaTematicaCFO || mat.name)}
                   </h3>
-                  {!(esCFO && esSlotPstCFO(mat.name || '') && esSeminarioCargadoCatalogo) && (normalizarEtiquetaCatedra(st.catedraAreaTematicaCFO || st.customName || '') || (opcionesCatedraBD.length === 1 ? opcionesCatedraBD[0] : '')) && (
+                  {!(esCFO && esSlotPstCFO(mat.name || '') && esSeminarioCargadoCatalogo) && !esElectivaLibreUBA && (normalizarEtiquetaCatedra(st.catedraAreaTematicaCFO || st.customName || '') || (opcionesCatedraBD.length === 1 ? opcionesCatedraBD[0] : '')) && (
                     <p className="text-xs font-bold text-sky-700 mt-0.5">
                       {normalizarEtiquetaCatedra(st.catedraAreaTematicaCFO || st.customName || '') || (opcionesCatedraBD.length === 1 ? opcionesCatedraBD[0] : '')}
                     </p>
@@ -4365,16 +4425,15 @@ export default function App() {
                 return (
                   <div className="space-y-3 bg-sky-50 p-4 rounded-xl border border-sky-200">
                     <div>
-                      <label className="text-xs font-bold uppercase text-sky-900 block mb-1">Seleccione el Área Temática:</label>
+                      <label className="text-xs font-bold uppercase text-sky-900 block mb-1">1. Área Temática:</label>
                       <select
                         value={areaSeleccionada}
                         onChange={(e) => {
                           handleUpdateMateria(mat.id, 'areaTematicaElectiva', e.target.value);
                           handleUpdateMateria(mat.id, 'materiaAreaTematicaCFO', '');
-                          handleUpdateMateria(mat.id, 'customName', '');
                           handleUpdateMateria(mat.id, 'catedraAreaTematicaCFO', '');
+                          handleUpdateMateria(mat.id, 'customName', '');
                           handleUpdateMateria(mat.id, 'codigoOptativa', '');
-                          handleUpdateMateria(mat.id, 'horasOptativa', '');
                         }}
                         className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs font-semibold"
                       >
@@ -4384,32 +4443,29 @@ export default function App() {
                         ))}
                       </select>
                     </div>
-
                     <div>
-                      <label className="text-xs font-bold uppercase text-sky-900 block mb-1">Materia del Área Temática (reemplaza el nombre en la libreta):</label>
+                      <label className="text-xs font-bold uppercase text-sky-900 block mb-1">2. Materia del Área Temática:</label>
                       <select
                         value={materiaElegidaActual}
                         onChange={(e) => {
-                          const elegida = e.target.value;
-                          const matDb = getMateriasCatalogoParaBloque('cfo').find(
-                            (item) => normalizarTextoBusqueda(item.name) === normalizarTextoBusqueda(elegida)
+                          const nuevaMat = e.target.value;
+                          const matchCat = getMateriasCatalogoParaBloque('cfo').find(
+                            (item) => normalizarTextoBusqueda(item.name) === normalizarTextoBusqueda(nuevaMat)
                           );
                           const codAuto =
-                            matDb?.codigo ||
-                            (selectedPlan === '2023' && elegida ? buscarCodigoPorNombreYCatedra(elegida, '') : '');
-                          const catAuto =
-                            (Array.isArray(matDb?.catedras) && matDb.catedras.length === 1
-                              ? normalizarEtiquetaCatedra(matDb.catedras[0])
-                              : normalizarEtiquetaCatedra(matDb?.catedra || '')) ||
-                            (selectedPlan === '2023' && elegida ? buscarCatedraPorCodigoONombre(codAuto, elegida) : '');
-                          const hsAuto =
-                            matDb?.horasCatalogo !== undefined && matDb?.horasCatalogo !== null
-                              ? String(matDb.horasCatalogo)
-                              : String(horasMateriaDetalle || 96);
+                            matchCat?.codigo ||
+                            (selectedPlan === '2023' && nuevaMat
+                              ? buscarCodigoPorNombreYCatedra(nuevaMat, '')
+                              : '');
+                          const hsAuto = matchCat?.horasCatalogo ?? horasMateriaDetalle;
+                          const catedraUnica =
+                            matchCat?.catedras?.length === 1
+                              ? normalizarEtiquetaCatedra(matchCat.catedras[0])
+                              : '';
 
-                          handleUpdateMateria(mat.id, 'materiaAreaTematicaCFO', elegida);
-                          handleUpdateMateria(mat.id, 'customName', elegida);
-                          handleUpdateMateria(mat.id, 'catedraAreaTematicaCFO', catAuto);
+                          handleUpdateMateria(mat.id, 'materiaAreaTematicaCFO', nuevaMat);
+                          handleUpdateMateria(mat.id, 'catedraAreaTematicaCFO', catedraUnica);
+                          handleUpdateMateria(mat.id, 'customName', catedraUnica);
                           handleUpdateMateria(mat.id, 'codigoOptativa', codAuto);
                           handleUpdateMateria(mat.id, 'horasOptativa', hsAuto);
                         }}
@@ -4425,451 +4481,531 @@ export default function App() {
                       </select>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-                      <div>
-                        <span className="text-[10px] font-bold uppercase text-sky-900 block mb-1">Cátedra:</span>
-                        {catedrasDesdeCatalogo.length > 0 ? (
-                          <select
-                            value={normalizarEtiquetaCatedra(st.catedraAreaTematicaCFO || '') || (st.catedraAreaTematicaCFO || '')}
-                            onChange={(e) => handleUpdateMateria(mat.id, 'catedraAreaTematicaCFO', normalizarEtiquetaCatedra(e.target.value))}
-                            className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs font-semibold"
-                          >
-                            <option value="">-- Cátedra --</option>
-                            {catedrasDesdeCatalogo.map((cat) => (
-                              <option key={cat} value={cat}>{cat}</option>
-                            ))}
-                          </select>
-                        ) : (
+                    {materiaElegidaActual && (
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                        <div>
+                          <label className="text-[10px] font-bold uppercase text-sky-900 block mb-1">Código:</label>
                           <input
                             type="text"
-                            placeholder="Ej: Cátedra..."
-                            value={st.catedraAreaTematicaCFO || ''}
-                            onChange={(e) => handleUpdateMateria(mat.id, 'catedraAreaTematicaCFO', e.target.value)}
-                            className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs"
+                            placeholder="Ej: 17020"
+                            value={st.codigoOptativa || codigoSugerido}
+                            onChange={(e) => handleUpdateMateria(mat.id, 'codigoOptativa', e.target.value)}
+                            className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs font-semibold"
                           />
-                        )}
+                        </div>
+                        <div>
+                          <label className="text-[10px] font-bold uppercase text-sky-900 block mb-1">Cátedra:</label>
+                          {catedrasDesdeCatalogo.length > 0 ? (
+                            <select
+                              value={normalizarEtiquetaCatedra(st.catedraAreaTematicaCFO || st.customName || '')}
+                              onChange={(e) => {
+                                const catVal = normalizarEtiquetaCatedra(e.target.value);
+                                handleUpdateMateria(mat.id, 'catedraAreaTematicaCFO', catVal);
+                                handleUpdateMateria(mat.id, 'customName', catVal);
+                              }}
+                              className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs font-semibold"
+                            >
+                              <option value="">-- Seleccionar cátedra --</option>
+                              {catedrasDesdeCatalogo.map((cat) => (
+                                <option key={cat} value={cat}>{cat}</option>
+                              ))}
+                            </select>
+                          ) : (
+                            <input
+                              type="text"
+                              placeholder="Ej: Cátedra Rodríguez"
+                              value={st.catedraAreaTematicaCFO || st.customName || ''}
+                              onChange={(e) => {
+                                const catVal = e.target.value;
+                                handleUpdateMateria(mat.id, 'catedraAreaTematicaCFO', catVal);
+                                handleUpdateMateria(mat.id, 'customName', normalizarEtiquetaCatedra(catVal));
+                              }}
+                              className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs font-semibold"
+                            />
+                          )}
+                        </div>
+                        <div>
+                          <label className="text-[10px] font-bold uppercase text-sky-900 block mb-1">Horas:</label>
+                          <select
+                            value={
+                              st.horasOptativa !== undefined && st.horasOptativa !== '' && !Number.isNaN(Number(st.horasOptativa))
+                                ? String(Number(st.horasOptativa))
+                                : String(horasSugeridas)
+                            }
+                            onChange={(e) => handleUpdateMateria(mat.id, 'horasOptativa', Number(e.target.value))}
+                            className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs font-semibold"
+                          >
+                            <option value="96">96 hs</option>
+                            <option value="128">128 hs</option>
+                            <option value="192">192 hs</option>
+                          </select>
+                        </div>
                       </div>
-
-                      <div>
-                        <span className="text-[10px] font-bold uppercase text-sky-900 block mb-1">Código:</span>
-                        <input
-                          type="text"
-                          placeholder={codigoSugerido || 'Ej: 17020'}
-                          value={st.codigoOptativa ?? codigoSugerido}
-                          onChange={(e) => handleUpdateMateria(mat.id, 'codigoOptativa', e.target.value)}
-                          className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs font-semibold"
-                        />
-                      </div>
-
-                      <div>
-                        <span className="text-[10px] font-bold uppercase text-sky-900 block mb-1">Horas:</span>
-                        <input
-                          type="number"
-                          min="0"
-                          step="1"
-                          placeholder={String(horasSugeridas)}
-                          value={st.horasOptativa ?? String(horasSugeridas)}
-                          onChange={(e) => handleUpdateMateria(mat.id, 'horasOptativa', e.target.value)}
-                          className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs font-semibold"
-                        />
-                      </div>
-                    </div>
+                    )}
                   </div>
                 );
               })()}
 
-              {esSeminarioCuatrimestral64 && (
-                <div className="space-y-3 bg-sky-50 p-4 rounded-xl border border-sky-200">
-                  <div>
-                    <label className="text-xs font-bold uppercase text-sky-900 block mb-1.5">Modalidad de cursada:</label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {['100% virtual', '100% presencial', 'Híbrido'].map((mod) => {
-                        const activa = modalidadActual === mod;
-                        const icono = mod === '100% virtual' ? '💻' : mod === '100% presencial' ? '🏛️' : '🔄';
-                        return (
-                          <button
-                            key={mod}
-                            type="button"
-                            onClick={() => handleUpdateMateria(mat.id, 'modalidadCursada', activa ? '' : mod)}
-                            className={`py-2 px-2 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1 ${
-                              activa
-                                ? 'bg-sky-700 text-white border-sky-800 shadow-2xs'
-                                : 'bg-white text-slate-700 border-sky-300 hover:bg-sky-100/60'
-                            }`}
-                          >
-                            <span>{icono}</span>
-                            <span>{mod}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
+              {esSeminarioCuatrimestral64 ? (
+                <div className="space-y-2">
+                  <label className="text-xs font-bold uppercase text-slate-500 block">Modalidad del Seminario:</label>
+                  <div className="grid grid-cols-3 gap-2">
+                    <button type="button" onClick={() => handleUpdateMateria(mat.id, 'modalidadCursada', '100% virtual')} className={`py-2 px-2 rounded-xl text-xs font-bold border transition ${modalidadActual === '100% virtual' ? 'bg-sky-700 text-white border-sky-800' : 'bg-slate-50 text-slate-700 border-slate-200'}`}>💻 100% virtual</button>
+                    <button type="button" onClick={() => handleUpdateMateria(mat.id, 'modalidadCursada', '100% presencial')} className={`py-2 px-2 rounded-xl text-xs font-bold border transition ${modalidadActual === '100% presencial' ? 'bg-emerald-700 text-white border-emerald-800' : 'bg-slate-50 text-slate-700 border-slate-200'}`}>🏛️ 100% presencial</button>
+                    <button type="button" onClick={() => handleUpdateMateria(mat.id, 'modalidadCursada', 'Híbrido')} className={`py-2 px-2 rounded-xl text-xs font-bold border transition ${modalidadActual === 'Híbrido' ? 'bg-amber-600 text-white border-amber-700' : 'bg-slate-50 text-slate-700 border-slate-200'}`}>🔄 Híbrido</button>
                   </div>
-
-                  {modalidadActual === 'Híbrido' && (
-                    <div className="grid grid-cols-2 gap-2.5 pt-1">
-                      <div>
-                        <span className="text-[10px] font-bold uppercase text-sky-900 block mb-1">Instancia virtual:</span>
-                        <select
-                          value={st.instanciaVirtualHibrido || ''}
-                          onChange={(e) => handleUpdateMateria(mat.id, 'instanciaVirtualHibrido', e.target.value)}
-                          className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs font-semibold"
-                        >
-                          <option value="">-- Seleccionar --</option>
-                          <option value="Teórico">Teórico</option>
-                          <option value="Práctico">Práctico</option>
-                          <option value="Teórico-Práctico">Teórico-Práctico</option>
-                        </select>
-                      </div>
-                      <div>
-                        <span className="text-[10px] font-bold uppercase text-sky-900 block mb-1">Instancia presencial:</span>
-                        <select
-                          value={st.instanciaPresencialHibrido || ''}
-                          onChange={(e) => handleUpdateMateria(mat.id, 'instanciaPresencialHibrido', e.target.value)}
-                          className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs font-semibold"
-                        >
-                          <option value="">-- Seleccionar --</option>
-                          <option value="Teórico">Teórico</option>
-                          <option value="Práctico">Práctico</option>
-                          <option value="Teórico-Práctico">Teórico-Práctico</option>
-                        </select>
-                      </div>
-                    </div>
-                  )}
-
-                  {!esSeminarioCargadoCatalogo && (
-                    <div>
-                      <span className="text-[10px] font-bold uppercase text-sky-900 block mb-1">Título / Tema del seminario (opcional):</span>
-                      <input
-                        type="text"
-                        placeholder="Ej: Nombre del seminario o PST..."
-                        value={st.customName || ''}
-                        onChange={(e) => handleUpdateMateria(mat.id, 'customName', e.target.value)}
-                        className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs font-semibold"
-                      />
-                    </div>
-                  )}
-
-                  <div>
-                    <span className="text-[10px] font-bold uppercase text-sky-900 block mb-1">Docentes / Cátedra a cargo:</span>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                      <input
-                        type="text"
-                        placeholder="Docente 1"
-                        value={st.docente1 || ''}
-                        onChange={(e) => handleUpdateMateria(mat.id, 'docente1', e.target.value)}
-                        className="bg-white border border-sky-300 rounded-lg p-2 text-xs"
-                      />
-                      <input
-                        type="text"
-                        placeholder="Docente 2 (opcional)"
-                        value={st.docente2 || ''}
-                        onChange={(e) => handleUpdateMateria(mat.id, 'docente2', e.target.value)}
-                        className="bg-white border border-sky-300 rounded-lg p-2 text-xs"
-                      />
-                      <input
-                        type="text"
-                        placeholder="Docente 3 (opcional)"
-                        value={st.docente3 || ''}
-                        onChange={(e) => handleUpdateMateria(mat.id, 'docente3', e.target.value)}
-                        className="bg-white border border-sky-300 rounded-lg p-2 text-xs"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <span className="text-[10px] font-bold uppercase text-sky-900 block mb-1">Trabajo final / Monografía / Nota:</span>
-                    <input
-                      type="number"
-                      min="1"
-                      max="10"
-                      step="0.5"
-                      placeholder="Ej: 8"
-                      value={st.trabajoFinal || st.nota || ''}
-                      onChange={(e) => handleUpdateMateria(mat.id, 'trabajoFinal', e.target.value)}
-                      className="w-28 bg-white border border-sky-300 rounded-lg p-2 text-xs font-bold"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {!esSeminarioCuatrimestral64 && (
-                <div className="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl border border-slate-200">
-                  <button
-                    type="button"
-                    onClick={() => handleUpdateMateria(mat.id, 'regimen', 'promocion')}
-                    className={`py-2 text-xs font-bold rounded-lg transition ${esPromocional ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600'}`}
-                  >
-                    Promocional
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleUpdateMateria(mat.id, 'regimen', 'final')}
-                    className={`py-2 text-xs font-bold rounded-lg transition ${!esPromocional ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600'}`}
-                  >
-                    Examen Final
-                  </button>
-                </div>
-              )}
-
-              {!esSeminarioCuatrimestral64 && (esCBC ? (
-                <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase text-slate-700">Instancias de cursada (UBA XXI / CBC):</span>
-                    {promedioExactoCBC !== null && (
-                      <span className="text-xs font-black bg-sky-100 text-sky-900 px-2.5 py-0.5 rounded-full">
-                        Prom. parciales: {promedioExactoCBC.toFixed(2)} {notaFinalCBC !== null ? `→ Nota: ${notaFinalCBC}` : ''}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <span className="text-[10px] font-bold text-slate-500 block mb-1">1° Parcial</span>
-                      <input type="number" min="0" max="10" step="0.5" placeholder="Ej: 7" value={st.parcial1 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'parcial1', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-bold text-center" />
-                    </div>
-                    <div>
-                      <span className="text-[10px] font-bold text-slate-500 block mb-1">2° Parcial</span>
-                      <input type="number" min="0" max="10" step="0.5" placeholder="Ej: 7" value={st.parcial2 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'parcial2', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-bold text-center" />
-                    </div>
-                  </div>
-
-                  {logroPromocion && (
-                    <div className="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl p-2.5 text-xs font-bold flex items-center gap-2">
-                      <span>🎉 ¡Promocionada en UBA XXI / CBC! Nota final: {notaFinalCBC} (sin examen final)</span>
-                    </div>
-                  )}
-
-                  {(vaAFinalIndirectoCBC || reprobadoParcialesCBC) && (
-                    <div className="space-y-2.5 bg-white p-3 rounded-xl border border-amber-200">
-                      <p className="text-[11px] font-bold text-amber-900">
-                        {vaAFinalIndirectoCBC
-                          ? 'Promedio entre 4 y 6: corresponde rendir Examen Final.'
-                          : 'Promedio menor a 4: cargá las notas de Examen Final si rendiste.'}
-                      </p>
-                      <div className="grid grid-cols-3 gap-2">
-                        <div>
-                          <span className="text-[10px] font-bold text-slate-500 block mb-1">Final 1</span>
-                          <input type="number" min="0" max="10" step="0.5" placeholder="Nota" value={st.final1 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'final1', e.target.value)} className="w-full bg-slate-50 border border-slate-300 rounded-lg p-1.5 text-xs font-bold text-center" />
-                        </div>
-                        <div>
-                          <span className="text-[10px] font-bold text-slate-500 block mb-1">Final 2</span>
-                          <input type="number" min="0" max="10" step="0.5" placeholder="Nota" value={st.final2 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'final2', e.target.value)} className="w-full bg-slate-50 border border-slate-300 rounded-lg p-1.5 text-xs font-bold text-center" />
-                        </div>
-                        <div>
-                          <span className="text-[10px] font-bold text-slate-500 block mb-1">Final 3</span>
-                          <input type="number" min="0" max="10" step="0.5" placeholder="Nota" value={st.final3 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'final3', e.target.value)} className="w-full bg-slate-50 border border-slate-300 rounded-lg p-1.5 text-xs font-bold text-center" />
-                        </div>
-                      </div>
-                    </div>
-                  )}
                 </div>
               ) : (
-                <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase text-slate-700">Parciales y Evaluaciones:</span>
-                    {promedioExactoCFG !== null && (
-                      <span className="text-xs font-black bg-sky-100 text-sky-900 px-2.5 py-0.5 rounded-full">
-                        Prom. parciales: {promedioExactoCFG.toFixed(2)} {notaParcialesCFG !== null ? `(Redond. ${notaParcialesCFG})` : ''}
-                      </span>
-                    )}
+                <div className="space-y-2">
+                  <label className="text-xs font-bold uppercase text-slate-500 block">Régimen de Cursada:</label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button type="button" onClick={() => handleUpdateMateria(mat.id, 'regimen', 'promocion')} className={`py-2 px-3 rounded-xl text-xs font-bold border transition ${esPromocional ? 'bg-emerald-700 text-white border-emerald-800' : 'bg-slate-50 text-slate-700 border-slate-200'}`}>✨ Promocional</button>
+                    <button type="button" onClick={() => handleUpdateMateria(mat.id, 'regimen', 'final')} className={`py-2 px-3 rounded-xl text-xs font-bold border transition ${!esPromocional ? 'bg-amber-600 text-white border-amber-700' : 'bg-slate-50 text-slate-700 border-slate-200'}`}>📝 Examen Final Obligatorio</button>
                   </div>
-                  <div className={`grid ${ocultarTercerParcial ? 'grid-cols-2' : 'grid-cols-3'} gap-2`}>
-                    <div>
-                      <span className="text-[10px] font-bold text-slate-500 block mb-1">1° Parcial</span>
-                      <input type="number" min="0" max="10" step="0.5" placeholder="Nota" value={st.parcial1 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'parcial1', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-bold text-center" />
-                    </div>
-                    <div>
-                      <span className="text-[10px] font-bold text-slate-500 block mb-1">2° Parcial</span>
-                      <input type="number" min="0" max="10" step="0.5" placeholder="Nota" value={st.parcial2 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'parcial2', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-bold text-center" />
-                    </div>
-                    {!ocultarTercerParcial && (
-                      <div>
-                        <span className="text-[10px] font-bold text-slate-500 block mb-1">3° Parcial / TP</span>
-                        <input type="number" min="0" max="10" step="0.5" placeholder="Nota" value={st.parcial3 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'parcial3', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-bold text-center" />
-                      </div>
-                    )}
-                  </div>
+                </div>
+              )}
 
-                  {logroPromocion && (
-                    <div className="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl p-2.5 text-xs font-bold flex items-center gap-2">
-                      <span>🎉 ¡Promocionada! Nota final: {notaParcialesCFG}</span>
-                    </div>
+              <div className="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase text-slate-700">Instancias de Evaluación</span>
+                  {esCBC ? (
+                    <span className="text-[10px] font-bold px-2.5 py-1 rounded-lg border bg-sky-50 text-sky-900 border-sky-200">
+                      {notaFinalCBC !== null
+                        ? `Promedio: ${promedioExactoCBC} → Nota final: ${notaFinalCBC}`
+                        : '2 Parciales (CBC / UBA XXI)'}
+                    </span>
+                  ) : esCFG ? (
+                    <span className="text-[10px] font-bold px-2.5 py-1 rounded-lg border bg-sky-50 text-sky-900 border-sky-200">
+                      {notaDefinitivaCFG !== null
+                        ? `Promedio parciales: ${notaParcialesCFG} | Final: ${notaFinalAprobadaCFG} → Definitiva: ${notaDefinitivaCFG}`
+                        : notaParcialesCFG !== null
+                          ? `Promedio parciales (redondeo FFyL): ${notaParcialesCFG}`
+                          : esPromocional ? 'Promocional: 3 parciales' : 'Final: 2 parciales'}
+                    </span>
+                  ) : (
+                    <span className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border ${logroPromocion ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-amber-100 text-amber-900 border-amber-300'}`}>
+                      {logroPromocion ? '🎉 Promocionada' : 'Final obligatorio'}
+                    </span>
                   )}
+                </div>
 
-                  {(vaAFinalCFG || reprobadoParcialesCFG || !esPromocional) && (
-                    <div className="space-y-2.5 bg-white p-3 rounded-xl border border-amber-200">
-                      <p className="text-[11px] font-bold text-amber-900">
-                        {esCFG
-                          ? 'Exámenes Finales (FFyL: promedio parciales + promedio finales, redondeado en 0.5):'
-                          : 'Instancias de Examen Final:'}
-                      </p>
-                      <div className="grid grid-cols-3 gap-2">
+                {esCBC ? (
+                  <>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <span className="text-[10px] font-semibold text-slate-500 block mb-1">1er Parcial</span>
+                        <input type="number" step="0.01" min="0" max="10" placeholder="Nota" value={st.parcial1 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'parcial1', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold text-center" />
+                      </div>
+                      <div>
+                        <span className="text-[10px] font-semibold text-slate-500 block mb-1">2do Parcial</span>
+                        <input type="number" step="0.01" min="0" max="10" placeholder="Nota" value={st.parcial2 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'parcial2', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold text-center" />
+                      </div>
+                    </div>
+
+                    {logroPromocion && (
+                      <div className="bg-emerald-100 border border-emerald-300 text-emerald-900 rounded-xl p-2.5 text-xs font-bold text-center">
+                        🎉 Promocionaste con {notaFinalCBC} — No necesitás rendir final
+                      </div>
+                    )}
+
+                    {vaAFinalIndirectoCBC && (
+                      <div className="bg-amber-50 border border-amber-300 text-amber-950 rounded-xl p-2.5 text-xs font-bold text-center">
+                        📝 Vas a examen final (promedio {promedioExactoCBC} · nota parcial {notaFinalCBC})
+                      </div>
+                    )}
+
+                    {reprobadoParcialesCBC && (
+                      <div className="bg-red-50 border border-red-300 text-red-900 rounded-xl p-2.5 text-xs font-bold text-center">
+                        ❌ Recursa — Promedio {promedioExactoCBC} menor a 4
+                      </div>
+                    )}
+
+                    {!logroPromocion && (
+                      <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200">
                         <div>
-                          <span className="text-[10px] font-bold text-slate-500 block mb-1">Final 1</span>
-                          <input type="number" min="0" max="10" step="0.5" placeholder="Nota" value={st.final1 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'final1', e.target.value)} className="w-full bg-slate-50 border border-slate-300 rounded-lg p-1.5 text-xs font-bold text-center" />
+                          <span className="text-[10px] font-semibold text-slate-500 block mb-1">Final 1</span>
+                          <input type="number" min="0" max="10" placeholder="Nota" value={st.final1 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'final1', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold text-center" />
                         </div>
                         <div>
-                          <span className="text-[10px] font-bold text-slate-500 block mb-1">Final 2</span>
-                          <input type="number" min="0" max="10" step="0.5" placeholder="Nota" value={st.final2 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'final2', e.target.value)} className="w-full bg-slate-50 border border-slate-300 rounded-lg p-1.5 text-xs font-bold text-center" />
+                          <span className="text-[10px] font-semibold text-slate-500 block mb-1">Final 2</span>
+                          <input type="number" min="0" max="10" placeholder="Nota" value={st.final2 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'final2', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold text-center" />
                         </div>
                         <div>
-                          <span className="text-[10px] font-bold text-slate-500 block mb-1">Final 3</span>
-                          <input type="number" min="0" max="10" step="0.5" placeholder="Nota" value={st.final3 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'final3', e.target.value)} className="w-full bg-slate-50 border border-slate-300 rounded-lg p-1.5 text-xs font-bold text-center" />
+                          <span className="text-[10px] font-semibold text-slate-500 block mb-1">Final 3</span>
+                          <input type="number" min="0" max="10" placeholder="Nota" value={st.final3 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'final3', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold text-center" />
                         </div>
                       </div>
-                      {esCFG && notaDefinitivaCFG !== null && (
-                        <p className="text-[11px] font-black text-emerald-800">
-                          Nota final calculada (FFyL): {notaDefinitivaCFG}
-                        </p>
+                    )}
+
+                    <div className="pt-2 border-t border-slate-200 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-red-700">Aplazos del CBC (1–3)</span>
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateMateria(mat.id, 'aplazosCBC', [...aplazosCBCList, ''])}
+                          className="flex items-center gap-1 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-2.5 py-1 rounded-lg text-[11px] font-bold transition"
+                        >
+                          <Plus className="w-3.5 h-3.5" /> + Agregar aplazo
+                        </button>
+                      </div>
+                      {aplazosCBCList.length > 0 && (
+                        <div className="flex flex-wrap gap-2">
+                          {aplazosCBCList.map((apVal, idx) => (
+                            <div key={idx} className="flex items-center gap-1 bg-white border border-red-200 rounded-lg px-2 py-1">
+                              <input
+                                type="number"
+                                min="1"
+                                max="3"
+                                placeholder="1-3"
+                                value={apVal}
+                                onChange={(e) => {
+                                  const raw = e.target.value;
+                                  if (raw === '') {
+                                    const next = [...aplazosCBCList];
+                                    next[idx] = '';
+                                    handleUpdateMateria(mat.id, 'aplazosCBC', next);
+                                    return;
+                                  }
+                                  const num = parseInt(raw, 10);
+                                  if (!isNaN(num)) {
+                                    const clamped = Math.min(3, Math.max(1, num)).toString();
+                                    const next = [...aplazosCBCList];
+                                    next[idx] = clamped;
+                                    handleUpdateMateria(mat.id, 'aplazosCBC', next);
+                                  }
+                                }}
+                                className="w-12 text-center text-xs font-bold text-red-700 outline-none"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const next = aplazosCBCList.filter((_, i) => i !== idx);
+                                  handleUpdateMateria(mat.id, 'aplazosCBC', next);
+                                }}
+                                className="text-red-500 hover:text-red-700 text-xs font-bold px-1"
+                                title="Quitar aplazo"
+                              >
+                                ×
+                              </button>
+                            </div>
+                          ))}
+                        </div>
                       )}
                     </div>
-                  )}
-                </div>
-              ))}
+                  </>
+                ) : esCFG ? (
+                  <>
+                    <div className={`grid gap-2 ${ocultarTercerParcial ? 'grid-cols-2' : 'grid-cols-3'}`}>
+                      <div>
+                        <span className="text-[10px] font-semibold text-slate-500 block mb-1">1er Parcial</span>
+                        <input type="number" min="0" max="10" placeholder="Nota" value={st.parcial1 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'parcial1', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold text-center" />
+                      </div>
+                      <div>
+                        <span className="text-[10px] font-semibold text-slate-500 block mb-1">2do Parcial</span>
+                        <input type="number" min="0" max="10" placeholder="Nota" value={st.parcial2 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'parcial2', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold text-center" />
+                      </div>
+                      {!ocultarTercerParcial && (
+                        <div>
+                          <span className="text-[10px] font-semibold text-slate-500 block mb-1">3er Parcial</span>
+                          <input type="number" min="0" max="10" placeholder="Nota" value={st.parcial3 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'parcial3', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold text-center" />
+                        </div>
+                      )}
+                    </div>
 
-              {!esSeminarioCuatrimestral64 && esCBC && (
-                <div className="bg-amber-50/70 p-4 rounded-xl border border-amber-200 space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase text-amber-950">Aplazos del CBC (computan al promedio):</span>
-                    <button
-                      type="button"
-                      onClick={() => handleUpdateMateria(mat.id, 'aplazosCBC', [...aplazosCBCList, ''])}
-                      className="flex items-center gap-1 bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg transition"
-                    >
-                      <Plus className="w-3 h-3" /> Agregar aplazo
-                    </button>
-                  </div>
-                  {aplazosCBCList.length > 0 && (
-                    <div className="grid grid-cols-3 gap-2">
-                      {aplazosCBCList.map((apNota, idx) => (
-                        <div key={idx} className="flex items-center gap-1">
-                          <input
-                            type="number"
-                            min="0"
-                            max="3.9"
-                            step="0.5"
-                            placeholder="Ej: 2"
-                            value={apNota}
-                            onChange={(e) => {
-                              const nextList = [...aplazosCBCList];
-                              nextList[idx] = e.target.value;
-                              handleUpdateMateria(mat.id, 'aplazosCBC', nextList);
-                            }}
-                            className="w-full bg-white border border-amber-300 rounded-lg p-1.5 text-xs font-bold text-center"
-                          />
+                    {logroPromocion && (
+                      <div className="bg-emerald-100 border border-emerald-300 text-emerald-900 rounded-xl p-2.5 text-xs font-bold text-center">
+                        🎉 Promocionaste con {notaParcialesCFG} — No necesitás rendir final
+                      </div>
+                    )}
+
+                    {vaAFinalCFG && (
+                      <div className="bg-amber-50 border border-amber-300 text-amber-950 rounded-xl p-2.5 text-xs font-bold text-center">
+                        📝 Vas a examen final (promedio parciales {notaParcialesCFG})
+                      </div>
+                    )}
+
+                    {reprobadoParcialesCFG && (
+                      <div className="bg-red-50 border border-red-300 text-red-900 rounded-xl p-2.5 text-xs font-bold text-center">
+                        ❌ Promedio de parciales ({notaParcialesCFG}) menor a 4
+                      </div>
+                    )}
+
+                    {!logroPromocion && (
+                      <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200">
+                        <div>
+                          <span className="text-[10px] font-semibold text-slate-500 block mb-1">Final 1</span>
+                          <input type="number" min="0" max="10" placeholder="Nota" value={st.final1 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'final1', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold text-center" />
+                        </div>
+                        <div>
+                          <span className="text-[10px] font-semibold text-slate-500 block mb-1">Final 2</span>
+                          <input type="number" min="0" max="10" placeholder="Nota" value={st.final2 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'final2', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold text-center" />
+                        </div>
+                        <div>
+                          <span className="text-[10px] font-semibold text-slate-500 block mb-1">Final 3</span>
+                          <input type="number" min="0" max="10" placeholder="Nota" value={st.final3 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'final3', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold text-center" />
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="pt-2 border-t border-slate-200 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-red-700">Aplazos del CFG (1–3)</span>
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateMateria(mat.id, 'aplazosCFG', [...aplazosCFGList, ''])}
+                          className="flex items-center gap-1 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-2.5 py-1 rounded-lg text-[11px] font-bold transition"
+                        >
+                          <Plus className="w-3.5 h-3.5" /> + Agregar aplazo
+                        </button>
+                      </div>
+                      {aplazosCFGList.length > 0 && (
+                        <div className="flex flex-wrap gap-2">
+                          {aplazosCFGList.map((apVal, idx) => (
+                            <div key={idx} className="flex items-center gap-1 bg-white border border-red-200 rounded-lg px-2 py-1">
+                              <input
+                                type="number"
+                                min="1"
+                                max="3"
+                                placeholder="1-3"
+                                value={apVal}
+                                onChange={(e) => {
+                                  const raw = e.target.value;
+                                  if (raw === '') {
+                                    const next = [...aplazosCFGList];
+                                    next[idx] = '';
+                                    handleUpdateMateria(mat.id, 'aplazosCFG', next);
+                                    return;
+                                  }
+                                  const num = parseInt(raw, 10);
+                                  if (!isNaN(num)) {
+                                    const clamped = Math.min(3, Math.max(1, num)).toString();
+                                    const next = [...aplazosCFGList];
+                                    next[idx] = clamped;
+                                    handleUpdateMateria(mat.id, 'aplazosCFG', next);
+                                  }
+                                }}
+                                className="w-12 text-center text-xs font-bold text-red-700 outline-none"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const next = aplazosCFGList.filter((_, i) => i !== idx);
+                                  handleUpdateMateria(mat.id, 'aplazosCFG', next);
+                                }}
+                                className="text-red-500 hover:text-red-700 text-xs font-bold px-1"
+                                title="Quitar aplazo"
+                              >
+                                ×
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    {!esSeminarioCuatrimestral64 && (
+                      <div className={`grid gap-2 ${ocultarTercerParcial ? 'grid-cols-2' : 'grid-cols-3'}`}>
+                        <div>
+                          <span className="text-[10px] font-semibold text-slate-500 block mb-1">1er Parcial</span>
+                          <input type="number" min="0" max="10" placeholder="Nota" value={st.parcial1 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'parcial1', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold text-center" />
+                        </div>
+                        <div>
+                          <span className="text-[10px] font-semibold text-slate-500 block mb-1">2do Parcial</span>
+                          <input type="number" min="0" max="10" placeholder="Nota" value={st.parcial2 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'parcial2', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold text-center" />
+                        </div>
+                        {!ocultarTercerParcial && (
+                          <div>
+                            <span className="text-[10px] font-semibold text-slate-500 block mb-1">3er Parcial</span>
+                            <input type="number" min="0" max="10" placeholder="Nota" value={st.parcial3 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'parcial3', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold text-center" />
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {logroPromocion && !esSeminarioCuatrimestral64 && (
+                      <div className="bg-emerald-100 border border-emerald-300 text-emerald-900 rounded-xl p-2.5 text-xs font-bold text-center">
+                        🎉 Promocionaste con {Math.round(promedioParcialesCalc)} — No necesitás rendir final
+                      </div>
+                    )}
+
+                    {!logroPromocion && (
+                      <div className="space-y-3 pt-2 border-t border-slate-200">
+                        {esSeminarioCuatrimestral64 ? (
+                          <div>
+                            <span className="text-[10px] font-semibold text-slate-500 block mb-1">Trabajo Final</span>
+                            <input type="number" min="0" max="10" placeholder="Nota" value={st.trabajoFinal || ''} onChange={(e) => handleUpdateMateria(mat.id, 'trabajoFinal', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold text-center" />
+                          </div>
+                        ) : (
+                          <>
+                            <div className="grid grid-cols-2 gap-2">
+                              <div>
+                                <span className="text-[10px] font-semibold text-slate-500 block mb-1">Trabajo Práctico</span>
+                                <input type="number" min="0" max="10" placeholder="Nota" value={st.trabajoPractico || ''} onChange={(e) => handleUpdateMateria(mat.id, 'trabajoPractico', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold text-center" />
+                              </div>
+                              <div>
+                                <span className="text-[10px] font-semibold text-slate-500 block mb-1">Trabajo Final</span>
+                                <input type="number" min="0" max="10" placeholder="Nota" value={st.trabajoFinal || ''} onChange={(e) => handleUpdateMateria(mat.id, 'trabajoFinal', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold text-center" />
+                              </div>
+                            </div>
+                            <div className="grid grid-cols-3 gap-2">
+                              <div>
+                                <span className="text-[10px] font-semibold text-slate-500 block mb-1">Final 1</span>
+                                <input type="number" min="0" max="10" placeholder="Nota" value={st.final1 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'final1', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold text-center" />
+                              </div>
+                              <div>
+                                <span className="text-[10px] font-semibold text-slate-500 block mb-1">Final 2</span>
+                                <input type="number" min="0" max="10" placeholder="Nota" value={st.final2 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'final2', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold text-center" />
+                              </div>
+                              <div>
+                                <span className="text-[10px] font-semibold text-slate-500 block mb-1">Final 3</span>
+                                <input type="number" min="0" max="10" placeholder="Nota" value={st.final3 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'final3', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold text-center" />
+                              </div>
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    )}
+
+                    {esCFO && (
+                      <div className="pt-2 border-t border-slate-200 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-red-700">Aplazos del {etiquetaBloqueEspecifico} (1–3)</span>
                           <button
                             type="button"
-                            onClick={() => {
-                              const nextList = aplazosCBCList.filter((_, i) => i !== idx);
-                              handleUpdateMateria(mat.id, 'aplazosCBC', nextList);
-                            }}
-                            className="text-red-600 hover:text-red-800 text-xs font-bold px-1"
-                            title="Quitar aplazo"
+                            onClick={() => handleUpdateMateria(mat.id, 'aplazosCFO', [...aplazosCFOList, ''])}
+                            className="flex items-center gap-1 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-2.5 py-1 rounded-lg text-[11px] font-bold transition"
                           >
-                            ×
+                            <Plus className="w-3.5 h-3.5" /> + Agregar aplazo
                           </button>
                         </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
+                        {aplazosCFOList.length > 0 && (
+                          <div className="flex flex-wrap gap-2">
+                            {aplazosCFOList.map((apVal, idx) => (
+                              <div key={idx} className="flex items-center gap-1 bg-white border border-red-200 rounded-lg px-2 py-1">
+                                <input
+                                  type="number"
+                                  min="1"
+                                  max="3"
+                                  placeholder="1-3"
+                                  value={apVal}
+                                  onChange={(e) => {
+                                    const raw = e.target.value;
+                                    if (raw === '') {
+                                      const next = [...aplazosCFOList];
+                                      next[idx] = '';
+                                      handleUpdateMateria(mat.id, 'aplazosCFO', next);
+                                      return;
+                                    }
+                                    const num = parseInt(raw, 10);
+                                    if (!isNaN(num)) {
+                                      const clamped = Math.min(3, Math.max(1, num)).toString();
+                                      const next = [...aplazosCFOList];
+                                      next[idx] = clamped;
+                                      handleUpdateMateria(mat.id, 'aplazosCFO', next);
+                                    }
+                                  }}
+                                  className="w-12 text-center text-xs font-bold text-red-700 outline-none"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const next = aplazosCFOList.filter((_, i) => i !== idx);
+                                    handleUpdateMateria(mat.id, 'aplazosCFO', next);
+                                  }}
+                                  className="text-red-500 hover:text-red-700 text-xs font-bold px-1"
+                                  title="Quitar aplazo"
+                                >
+                                  ×
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
 
-              {!esSeminarioCuatrimestral64 && esCFG && (
-                <div className="bg-amber-50/70 p-4 rounded-xl border border-amber-200 space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase text-amber-950">Aplazos del CFG (computan al promedio):</span>
-                    <button
-                      type="button"
-                      onClick={() => handleUpdateMateria(mat.id, 'aplazosCFG', [...aplazosCFGList, ''])}
-                      className="flex items-center gap-1 bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg transition"
-                    >
-                      <Plus className="w-3 h-3" /> Agregar aplazo
-                    </button>
+              <div className="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <span className="text-xs font-bold uppercase text-slate-700 block">Datos de Cursada</span>
+                <div className="grid grid-cols-3 gap-2">
+                  <div>
+                    <span className="text-[10px] font-semibold text-slate-500 block mb-1">Comisión</span>
+                    <input type="text" placeholder="Ej: Com. 3" value={st.comision || ''} onChange={(e) => handleUpdateMateria(mat.id, 'comision', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold" />
                   </div>
-                  {aplazosCFGList.length > 0 && (
-                    <div className="grid grid-cols-3 gap-2">
-                      {aplazosCFGList.map((apNota, idx) => (
-                        <div key={idx} className="flex items-center gap-1">
-                          <input
-                            type="number"
-                            min="0"
-                            max="3.9"
-                            step="0.5"
-                            placeholder="Ej: 2"
-                            value={apNota}
-                            onChange={(e) => {
-                              const nextList = [...aplazosCFGList];
-                              nextList[idx] = e.target.value;
-                              handleUpdateMateria(mat.id, 'aplazosCFG', nextList);
-                            }}
-                            className="w-full bg-white border border-amber-300 rounded-lg p-1.5 text-xs font-bold text-center"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const nextList = aplazosCFGList.filter((_, i) => i !== idx);
-                              handleUpdateMateria(mat.id, 'aplazosCFG', nextList);
-                            }}
-                            className="text-red-600 hover:text-red-800 text-xs font-bold px-1"
-                            title="Quitar aplazo"
-                          >
-                            ×
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                  <div>
+                    <span className="text-[10px] font-semibold text-slate-500 block mb-1">Año</span>
+                    <select value={st.anioCursada || ''} onChange={(e) => handleUpdateMateria(mat.id, 'anioCursada', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold">
+                      <option value="">-- Año --</option>
+                      {ANIOS_OPCIONES.map(yr => <option key={yr} value={yr}>{yr}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-semibold text-slate-500 block mb-1">Cuatrimestre</span>
+                    <select value={st.cuatrimestreCursada || ''} onChange={(e) => handleUpdateMateria(mat.id, 'cuatrimestreCursada', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold">
+                      <option value="">-- Cuat. --</option>
+                      <option value="1° Cuatrimestre">1° Cuat.</option>
+                      <option value="2° Cuatrimestre">2° Cuat.</option>
+                      <option value="Anual">Anual</option>
+                      <option value="Verano">Verano</option>
+                    </select>
+                  </div>
                 </div>
-              )}
+              </div>
 
-              {!esSeminarioCuatrimestral64 && esCFO && (
-                <div className="bg-amber-50/70 p-4 rounded-xl border border-amber-200 space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase text-amber-950">Aplazos de {etiquetaBloqueEspecifico} (computan al promedio):</span>
-                    <button
-                      type="button"
-                      onClick={() => handleUpdateMateria(mat.id, 'aplazosCFO', [...aplazosCFOList, ''])}
-                      className="flex items-center gap-1 bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg transition"
-                    >
-                      <Plus className="w-3 h-3" /> Agregar aplazo
-                    </button>
-                  </div>
-                  {aplazosCFOList.length > 0 && (
-                    <div className="grid grid-cols-3 gap-2">
-                      {aplazosCFOList.map((apNota, idx) => (
-                        <div key={idx} className="flex items-center gap-1">
-                          <input
-                            type="number"
-                            min="0"
-                            max="3.9"
-                            step="0.5"
-                            placeholder="Ej: 2"
-                            value={apNota}
-                            onChange={(e) => {
-                              const nextList = [...aplazosCFOList];
-                              nextList[idx] = e.target.value;
-                              handleUpdateMateria(mat.id, 'aplazosCFO', nextList);
-                            }}
-                            className="w-full bg-white border border-amber-300 rounded-lg p-1.5 text-xs font-bold text-center"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const nextList = aplazosCFOList.filter((_, i) => i !== idx);
-                              handleUpdateMateria(mat.id, 'aplazosCFO', nextList);
-                            }}
-                            className="text-red-600 hover:text-red-800 text-xs font-bold px-1"
-                            title="Quitar aplazo"
-                          >
-                            ×
-                          </button>
-                        </div>
-                      ))}
+              <div className="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <span className="text-xs font-bold uppercase text-slate-700 block">Docentes y Contactos</span>
+                {esSeminarioCargadoCatalogo ? (
+                  <div className="space-y-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div>
+                        <span className="text-[10px] font-semibold text-slate-500 block mb-1">Docente 1</span>
+                        <input type="text" placeholder="Nombre docente 1" value={st.docente1 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'docente1', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold" />
+                      </div>
+                      <div>
+                        <span className="text-[10px] font-semibold text-slate-500 block mb-1">Email Docente 1</span>
+                        <input type="email" placeholder="email@filo.uba.ar" value={st.emailDocente1 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'emailDocente1', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs" />
+                      </div>
                     </div>
-                  )}
-                </div>
-              )}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div>
+                        <span className="text-[10px] font-semibold text-slate-500 block mb-1">Docente 2</span>
+                        <input type="text" placeholder="Nombre docente 2" value={st.docente2 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'docente2', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold" />
+                      </div>
+                      <div>
+                        <span className="text-[10px] font-semibold text-slate-500 block mb-1">Email Docente 2</span>
+                        <input type="email" placeholder="email@filo.uba.ar" value={st.emailDocente2 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'emailDocente2', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs" />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div>
+                        <span className="text-[10px] font-semibold text-slate-500 block mb-1">Docente 3</span>
+                        <input type="text" placeholder="Nombre docente 3" value={st.docente3 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'docente3', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold" />
+                      </div>
+                      <div>
+                        <span className="text-[10px] font-semibold text-slate-500 block mb-1">Email Docente 3</span>
+                        <input type="email" placeholder="email@filo.uba.ar" value={st.emailDocente3 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'emailDocente3', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs" />
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <span className="text-[10px] font-semibold text-slate-500 block mb-1">Docente Teórico</span>
+                      <input type="text" placeholder="Nombre teórico" value={st.docenteTeorico || ''} onChange={(e) => handleUpdateMateria(mat.id, 'docenteTeorico', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold mb-1.5" />
+                      <input type="email" placeholder="Email teórico" value={st.emailTeorico || ''} onChange={(e) => handleUpdateMateria(mat.id, 'emailTeorico', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs" />
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-semibold text-slate-500 block mb-1">Docente Práctico</span>
+                      <input type="text" placeholder="Nombre práctico" value={st.docentePractico || ''} onChange={(e) => handleUpdateMateria(mat.id, 'docentePractico', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold mb-1.5" />
+                      <input type="email" placeholder="Email práctico" value={st.emailPractico || ''} onChange={(e) => handleUpdateMateria(mat.id, 'emailPractico', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs" />
+                    </div>
+                  </div>
+                )}
+              </div>
 
               <button onClick={() => setActiveDetailMateria(null)} className="w-full bg-slate-900 text-white font-bold text-xs py-2.5 rounded-xl">Guardar y Cerrar Libreta</button>
             </div>
@@ -4879,7 +5015,7 @@ export default function App() {
 
       {showSeminarioModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-5 max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="text-base font-black text-slate-900 flex items-center gap-2"><Bookmark className="w-5 h-5 text-sky-600" /> Catálogo de Seminarios</h3>
               <button onClick={() => setShowSeminarioModal(false)} className="text-slate-400 font-bold text-xl">×</button>
@@ -4962,9 +5098,7 @@ export default function App() {
 
             <div className="space-y-3">
               {seminariosFiltrados.length === 0 ? (
-                <div className="p-8 text-center text-xs text-slate-400">
-                  No hay seminarios que coincidan con el filtro actual.
-                </div>
+                <p className="text-xs text-slate-400 text-center py-6">No hay seminarios para los filtros seleccionados.</p>
               ) : (
                 seminariosFiltrados.map((s) => {
                   const codigoSemEstudiante = s.codigo || buscarCodigoPorNombreYCatedra(s.nombre, s.docente) || '';
@@ -4994,8 +5128,12 @@ export default function App() {
                         <p className="font-bold text-slate-800 text-xs mt-1">{s.nombre}</p>
                         <p className="text-[11px] text-slate-500">{s.docente}</p>
                       </div>
-                      <button onClick={() => handleAgregarSeminarioACursada(s)} className="bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition shrink-0">
-                        + Agregar a mi cursada
+                      <button
+                        type="button"
+                        onClick={() => handleAgregarSeminarioACursada(s)}
+                        className="bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold px-4 py-2 rounded-xl transition whitespace-nowrap shrink-0"
+                      >
+                        Agregar a mi cursada
                       </button>
                     </div>
                   );
