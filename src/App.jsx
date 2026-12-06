@@ -477,7 +477,6 @@ const limpiarTituloSeminarioCFO = (rawNombre) => {
   let limpio = rawNombre.trim();
   limpio = limpio.replace(/\s*\([^)]*\)\s*$/, '').trim();
   limpio = limpio.replace(/^(pst\s*:\s*|pst\s+)/i, '').trim();
-  limpio = limpio.replace(/^c[aá]tedra\s+(?:de\s+(?:las?|los?|el|la)?\s*)?/i, '').trim();
   limpio = limpio.replace(/\bseminarios?\b/gi, ' ');
   limpio = limpio.replace(/\s{2,}/g, ' ').replace(/^[\s\-–—:]+|[\s\-–—:]+$/g, '').trim();
   return formatearOracionNormal(limpio);
@@ -1264,11 +1263,12 @@ export default function App() {
               ...matPrev,
               estado: 'cursando',
               customName: tituloLimpio,
-              codigoOptativa: codigoSem || matPrev.codigoOptativa || '',
+              codigoOptativa: codigoSem,
+              docenteResumen: sem.docente || '',
               desdeCatalogoSeminarios: true,
-              docente1: docentesPartes[0] || matPrev.docente1 || '',
-              docente2: docentesPartes[1] || matPrev.docente2 || '',
-              docente3: docentesPartes[2] || matPrev.docente3 || '',
+              docente1: docentesPartes[0] || '',
+              docente2: docentesPartes[1] || '',
+              docente3: docentesPartes[2] || '',
               emailDocente1: matPrev.emailDocente1 || '',
               emailDocente2: matPrev.emailDocente2 || '',
               emailDocente3: matPrev.emailDocente3 || '',
@@ -1280,7 +1280,6 @@ export default function App() {
         guardarDatosNube(updated, avatarActual, selectedPlan, selectedOrientation);
         return updated;
       });
-
       setShowSeminarioModal(false);
       setOnlyFavorites(false);
       setActiveBlock(esProf2023Actual && esPstSem ? 'cfg' : 'cfo');
@@ -3518,48 +3517,60 @@ export default function App() {
                   ? formatearOrigenElectivaLibre(st.carreraElectiva || '', st.facultadElectiva || '')
                   : '';
 
-                const codigoMateria = (
-                  (esEleccionCBCCard
-                    ? (matchCatalogoElectivaCBC?.codigo ||
-                       st.codigoOptativa ||
-                       (selectedPlan === '2023' && nombreEfectivoCBCCard
-                         ? buscarCodigoPorNombreYCatedra(nombreEfectivoCBCCard, st.customName || '')
-                         : ''))
-                    : esSlotAreaTematicaCFO
-                      ? (matchCatalogoAreaCFO?.codigo ||
-                         st.codigoOptativa ||
-                         (selectedPlan === '2023' && materiaElegidaAreaCFO
-                           ? buscarCodigoPorNombreYCatedra(materiaElegidaAreaCFO, catedraAreaCFO)
-                           : ''))
-                      : esSlotPstCFO(m.name || '')
-                        ? ((Boolean(st.desdeCatalogoSeminarios) || Boolean((st.customName || '').trim()))
-                            ? (st.codigoOptativa || m.codigo || '')
-                            : '')
-                        : (m.codigo ||
-                           st.codigoOptativa ||
-                           (selectedPlan === '2023' ? buscarCodigoPorNombreYCatedra(m.name || '', st.customName || m.catedra || '') : '')))
-                ).trim();
                 const esSlotPstCard =
                   ((m.bloque || '').toLowerCase() === 'cfo' || cfoIdsSet.has(m.id) || activeBlock === 'cfo') &&
                   esSlotPstCFO(m.name || '');
-                const esSeminarioPstCatalogoCard =
-                  esSlotPstCard && (Boolean(st.desdeCatalogoSeminarios) || Boolean((st.customName || '').trim()));
-                const docentesSeminarioPstCard = esSeminarioPstCatalogoCard
-                  ? ([st.docente1, st.docente2, st.docente3].map((d) => (d || '').trim()).filter(Boolean).join(' / ') || m.docenteAgregado || '')
+                const esSlotSeminarioCard =
+                  esSlotPstCard || esSlotSeminarioOrientacionCFO(m.name || '');
+                const esSeminarioCatalogoCard =
+                  esSlotSeminarioCard &&
+                  (Boolean(st.desdeCatalogoSeminarios) || Boolean((st.customName || '').trim()));
+                const docentesSeminarioCatalogoCard = esSeminarioCatalogoCard
+                  ? ([st.docente1, st.docente2, st.docente3]
+                      .map((d) => (d || '').trim())
+                      .filter(Boolean)
+                      .join(' / ') ||
+                    (st.docenteResumen || '').trim() ||
+                    (m.docenteAgregado || '').trim())
                   : '';
-                const catedraSeleccionadaEstudiante = (esSeminarioPstCatalogoCard || esElectivaLibreCard)
+
+                const codigoMateria = (
+                  esSlotSeminarioCard
+                    ? (esSeminarioCatalogoCard
+                        ? (st.codigoOptativa ||
+                           buscarCodigoPorNombreYCatedra(st.customName || '', docentesSeminarioCatalogoCard) ||
+                           '')
+                        : '')
+                    : esEleccionCBCCard
+                      ? (matchCatalogoElectivaCBC?.codigo ||
+                         st.codigoOptativa ||
+                         (selectedPlan === '2023' && nombreEfectivoCBCCard
+                           ? buscarCodigoPorNombreYCatedra(nombreEfectivoCBCCard, st.customName || '')
+                           : ''))
+                      : esSlotAreaTematicaCFO
+                        ? (matchCatalogoAreaCFO?.codigo ||
+                           st.codigoOptativa ||
+                           (selectedPlan === '2023' && materiaElegidaAreaCFO
+                             ? buscarCodigoPorNombreYCatedra(materiaElegidaAreaCFO, catedraAreaCFO)
+                             : ''))
+                        : (m.codigo ||
+                           st.codigoOptativa ||
+                           (selectedPlan === '2023' ? buscarCodigoPorNombreYCatedra(m.name || '', st.customName || m.catedra || '') : ''))
+                ).trim();
+
+                const catedraSeleccionadaEstudiante = (esSeminarioCatalogoCard || esSlotSeminarioCard || esElectivaLibreCard)
                   ? ''
                   : esSlotAreaTematicaCFO
                     ? catedraAreaCFO
                     : normalizarEtiquetaCatedra(st.customName || '');
-                const catedrasDisponiblesMateria = (esSeminarioPstCatalogoCard || esElectivaLibreCard)
+                const catedrasDisponiblesMateria = (esSeminarioCatalogoCard || esSlotSeminarioCard || esElectivaLibreCard)
                   ? []
                   : matchCatalogoAreaCFO?.catedras?.length > 0
                     ? matchCatalogoAreaCFO.catedras.map(normalizarEtiquetaCatedra).filter(Boolean)
                     : Array.isArray(m.catedras) && m.catedras.length > 0
                       ? m.catedras.map(normalizarEtiquetaCatedra).filter(Boolean)
                       : parsearListaCatedras(m.catedra || '');
-                const catedraRespaldo = (esSeminarioPstCatalogoCard || esElectivaLibreCard)
+                const catedraRespaldo = (esSeminarioCatalogoCard || esSlotSeminarioCard || esElectivaLibreCard)
                   ? ''
                   : (catedraSeleccionadaEstudiante ||
                     (catedrasDisponiblesMateria.length === 1 ? catedrasDisponiblesMateria[0] : ''));
@@ -3601,7 +3612,7 @@ export default function App() {
                     ? st.materiaElectivaCBC
                     : esSlotAreaTematicaCFO && materiaElegidaAreaCFO
                       ? materiaElegidaAreaCFO
-                      : esSeminarioPstCatalogoCard && (st.customName || '').trim()
+                      : esSeminarioCatalogoCard && (st.customName || '').trim()
                         ? limpiarTituloSeminarioCFO((st.customName || '').trim())
                         : esElectivaLibreCard && (st.customName || '').trim()
                           ? (st.customName || '').trim()
@@ -3657,9 +3668,9 @@ export default function App() {
                           {esElectivaLibreCard && origenElectivaLibreTexto && (
                             <p className="text-[11px] font-medium text-slate-500 mt-0.5">{origenElectivaLibreTexto}</p>
                           )}
-                          {esSeminarioPstCatalogoCard ? (
-                            docentesSeminarioPstCard && (
-                              <p className="text-xs font-semibold text-sky-700 mt-0.5">{docentesSeminarioPstCard}</p>
+                          {esSeminarioCatalogoCard ? (
+                            docentesSeminarioCatalogoCard && (
+                              <p className="text-xs font-semibold text-sky-700 mt-0.5">{docentesSeminarioCatalogoCard}</p>
                             )
                           ) : (
                             <>
@@ -3673,6 +3684,7 @@ export default function App() {
                           )}
                         </div>
                       </div>
+                    </div>
                     </div>
                     <div className="flex items-center gap-3 flex-wrap justify-end">
                       {m.esCustomSeminario && (
@@ -4381,10 +4393,8 @@ export default function App() {
                 }
 
                 const opcionesCfoFinales = opcionesCatedraBD.length > 0 ? opcionesCatedraBD : opcionesCatedrasCFO;
-                const esSlotSeminarioLibreta =
-                  esSlotPstCFO(mat.name || '') || esSlotSeminarioOrientacionCFO(mat.name || '');
 
-                if (opcionesCfoFinales.length > 0 && !esSlotSeminarioLibreta) {
+                if (opcionesCfoFinales.length > 0 && !esSlotPstCFO(mat.name || '')) {
                   return (
                     <div className="space-y-2 bg-sky-50 p-4 rounded-xl border border-sky-200">
                       <label className="text-xs font-bold uppercase text-sky-900 block">Seleccione la Cátedra del {etiquetaBloqueEspecifico}:</label>
@@ -5179,18 +5189,19 @@ export default function App() {
                               PST
                             </span>
                           )}
+                          {codigoSemModal && (
+                            <span className={`text-[9px] font-black px-2 py-0.5 rounded-md border ${getBadgeCodigoStyle('seminario')}`}>
+                              CÓD. {codigoSemModal}
+                            </span>
+                          )}
                           {(s.anio || s.cuatrimestre) && (
                             <span className="text-[9px] font-semibold text-slate-500">
                               {[s.anio, s.cuatrimestre].filter(Boolean).join(' · ')}
                             </span>
                           )}
                         </div>
-                        <p className="font-bold text-slate-800 text-xs mt-1">
-                          {limpiarTituloSeminarioCFO(s.nombre) || s.nombre}
-                        </p>
-                        <p className="text-[11px] text-slate-500 mt-0.5">
-                          {s.docente || s.profesor || 'Docente a confirmar'}
-                        </p>
+                        <p className="font-bold text-slate-800 text-xs mt-1">{s.nombre}</p>
+                        <p className="text-[11px] text-slate-500">{s.docente}</p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
                         <button type="button" onClick={() => handleAgregarSeminarioACursada(s)} className="bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold px-3.5 py-2 rounded-lg transition">
