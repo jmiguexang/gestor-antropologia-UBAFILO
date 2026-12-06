@@ -433,6 +433,45 @@ const esSeminarioPst = (sem) => {
   );
 };
 
+const formatearOracionNormal = (texto = '') => {
+  const limpio = String(texto || '').replace(/\s+/g, ' ').trim();
+  if (!limpio) return '';
+  const esTodoMayus = limpio === limpio.toUpperCase() && /[A-ZÁÉÍÓÚÜÑ]/.test(limpio);
+  if (!esTodoMayus) {
+    return limpio.charAt(0).toUpperCase() + limpio.slice(1);
+  }
+  const minusculas = limpio.toLowerCase();
+  const siglasPreservadas = new Map([
+    ['pst', 'PST'],
+    ['uba', 'UBA'],
+    ['ffyl', 'FFyL'],
+    ['cidac', 'CIDAC'],
+    ['filo', 'Filo'],
+    ['esi', 'ESI'],
+    ['cbc', 'CBC'],
+    ['cfg', 'CFG'],
+    ['cfo', 'CFO'],
+    ['cfe', 'CFE'],
+    ['i', 'I'],
+    ['ii', 'II'],
+    ['iii', 'III'],
+    ['iv', 'IV']
+  ]);
+  const tokens = minusculas.split(' ').map((tok, idx) => {
+    const matchParen = tok.match(/^([\(\[¿¡"']*)([a-záéíóúüñ]+)([\)\].,:;!?…"'’]*)$/);
+    if (!matchParen) return tok;
+    const [, pre, palabra, suf] = matchParen;
+    if (siglasPreservadas.has(palabra)) {
+      return `${pre}${siglasPreservadas.get(palabra)}${suf}`;
+    }
+    if (idx === 0) {
+      return `${pre}${palabra.charAt(0).toUpperCase()}${palabra.slice(1)}${suf}`;
+    }
+    return tok;
+  });
+  return tokens.join(' ');
+};
+
 const limpiarTituloSeminarioCFO = (rawNombre) => {
   if (!rawNombre) return '';
   let limpio = rawNombre.trim();
@@ -440,7 +479,7 @@ const limpiarTituloSeminarioCFO = (rawNombre) => {
   limpio = limpio.replace(/^(pst\s*:\s*|pst\s+)/i, '').trim();
   limpio = limpio.replace(/\bseminarios?\b/gi, ' ');
   limpio = limpio.replace(/\s{2,}/g, ' ').replace(/^[\s\-–—:]+|[\s\-–—:]+$/g, '').trim();
-  return limpio;
+  return formatearOracionNormal(limpio);
 };
 
 const esSlotPstCFO = (nombreMateria = '') => {
@@ -1244,7 +1283,7 @@ export default function App() {
       setShowSeminarioModal(false);
       setOnlyFavorites(false);
       setActiveBlock(esProf2023Actual && esPstSem ? 'cfg' : 'cfo');
-      setToastMessage(`¡Seminario asignado en ${esProf2023Actual && esPstSem ? 'CFG' : 'CFE'} (${slotLibre.name})!`);
+      setToastMessage(`¡Seminario asignado a ${esProf2023Actual && esPstSem ? 'CFG' : 'CFO'} (${slotLibre.name})!`);
       setTimeout(() => setToastMessage(null), 4000);
       return;
     }
@@ -3562,7 +3601,7 @@ export default function App() {
                     : esSlotAreaTematicaCFO && materiaElegidaAreaCFO
                       ? materiaElegidaAreaCFO
                       : esSeminarioPstCatalogoCard && (st.customName || '').trim()
-                        ? (st.customName || '').trim()
+                        ? limpiarTituloSeminarioCFO((st.customName || '').trim())
                         : esElectivaLibreCard && (st.customName || '').trim()
                           ? (st.customName || '').trim()
                           : m.name;
@@ -3910,7 +3949,7 @@ export default function App() {
                     {esCBC && st.materiaElectivaCBC
                       ? st.materiaElectivaCBC
                       : (esSlotPstCFO(mat.name || '') && (Boolean(st.desdeCatalogoSeminarios) || Boolean((st.customName || '').trim())))
-                        ? (st.customName || '').trim()
+                        ? limpiarTituloSeminarioCFO((st.customName || '').trim())
                         : esElectivaLibreUBA && (st.customName || '').trim()
                           ? (st.customName || '').trim()
                           : (st.materiaAreaTematicaCFO || mat.name)}
@@ -4342,7 +4381,7 @@ export default function App() {
 
                 const opcionesCfoFinales = opcionesCatedraBD.length > 0 ? opcionesCatedraBD : opcionesCatedrasCFO;
 
-                if (opcionesCfoFinales.length > 0) {
+                if (opcionesCfoFinales.length > 0 && !esSlotPstCFO(mat.name || '')) {
                   return (
                     <div className="space-y-2 bg-sky-50 p-4 rounded-xl border border-sky-200">
                       <label className="text-xs font-bold uppercase text-sky-900 block">Seleccione la Cátedra del {etiquetaBloqueEspecifico}:</label>
