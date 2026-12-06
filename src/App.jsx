@@ -477,6 +477,7 @@ const limpiarTituloSeminarioCFO = (rawNombre) => {
   let limpio = rawNombre.trim();
   limpio = limpio.replace(/\s*\([^)]*\)\s*$/, '').trim();
   limpio = limpio.replace(/^(pst\s*:\s*|pst\s+)/i, '').trim();
+  limpio = limpio.replace(/^c[aá]tedra\s+(?:de\s+(?:las?|los?|el|la)?\s*)?/i, '').trim();
   limpio = limpio.replace(/\bseminarios?\b/gi, ' ');
   limpio = limpio.replace(/\s{2,}/g, ' ').replace(/^[\s\-–—:]+|[\s\-–—:]+$/g, '').trim();
   return formatearOracionNormal(limpio);
@@ -4380,8 +4381,10 @@ export default function App() {
                 }
 
                 const opcionesCfoFinales = opcionesCatedraBD.length > 0 ? opcionesCatedraBD : opcionesCatedrasCFO;
+                const esSlotSeminarioLibreta =
+                  esSlotPstCFO(mat.name || '') || esSlotSeminarioOrientacionCFO(mat.name || '');
 
-                if (opcionesCfoFinales.length > 0 && !esSlotPstCFO(mat.name || '')) {
+                if (opcionesCfoFinales.length > 0 && !esSlotSeminarioLibreta) {
                   return (
                     <div className="space-y-2 bg-sky-50 p-4 rounded-xl border border-sky-200">
                       <label className="text-xs font-bold uppercase text-sky-900 block">Seleccione la Cátedra del {etiquetaBloqueEspecifico}:</label>
@@ -5176,19 +5179,18 @@ export default function App() {
                               PST
                             </span>
                           )}
-                          {codigoSemModal && (
-                            <span className={`text-[9px] font-black px-2 py-0.5 rounded-md border ${getBadgeCodigoStyle('seminario')}`}>
-                              CÓD. {codigoSemModal}
-                            </span>
-                          )}
                           {(s.anio || s.cuatrimestre) && (
                             <span className="text-[9px] font-semibold text-slate-500">
                               {[s.anio, s.cuatrimestre].filter(Boolean).join(' · ')}
                             </span>
                           )}
                         </div>
-                        <p className="font-bold text-slate-800 text-xs mt-1">{s.nombre}</p>
-                        <p className="text-[11px] text-slate-500">{s.docente}</p>
+                        <p className="font-bold text-slate-800 text-xs mt-1">
+                          {limpiarTituloSeminarioCFO(s.nombre) || s.nombre}
+                        </p>
+                        <p className="text-[11px] text-slate-500 mt-0.5">
+                          {s.docente || s.profesor || 'Docente a confirmar'}
+                        </p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
                         <button type="button" onClick={() => handleAgregarSeminarioACursada(s)} className="bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold px-3.5 py-2 rounded-lg transition">
