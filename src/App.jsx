@@ -3502,7 +3502,7 @@ export default function App() {
                       (item) => normalizarTextoBusqueda(item.name) === normalizarTextoBusqueda(materiaElegidaAreaCFO)
                     )
                   : null;
-                const catedraAreaCFO = (esSlotAreaTematicaCFO || esMateriaMetodologicaEjercicioCard)
+                const catedraAreaCFO = esSlotAreaTematicaCFO
                   ? normalizarEtiquetaCatedra(st.catedraAreaTematicaCFO || '')
                   : '';
 
@@ -3513,11 +3513,6 @@ export default function App() {
                     nombreMatCardLower.includes('cualquier orientacion') ||
                     nombreMatCardLower.includes('facultad') ||
                     nombreMatCardLower.includes('libre'));
-
-                const esMateriaMetodologicaEjercicioCard =
-                  nombreMatCardLower.includes('materia metodológica') ||
-                  nombreMatCardLower.includes('materia metodologica') ||
-                  nombreMatCardLower.includes('ejercicio profesional');
 
                 const origenElectivaLibreTexto = esElectivaLibreCard
                   ? formatearOrigenElectivaLibre(st.carreraElectiva || '', st.facultadElectiva || '')
@@ -3576,7 +3571,7 @@ export default function App() {
 
                 const catedraSeleccionadaEstudiante = (esSeminarioCatalogoCard || esSlotSeminarioCard || esElectivaLibreCard)
                   ? ''
-                  : (esSlotAreaTematicaCFO || esMateriaMetodologicaEjercicioCard)
+                  : esSlotAreaTematicaCFO
                     ? catedraAreaCFO
                     : normalizarEtiquetaCatedra(st.customName || '');
                 const catedrasDisponiblesMateria = (esSeminarioCatalogoCard || esSlotSeminarioCard || esElectivaLibreCard)
@@ -3630,7 +3625,7 @@ export default function App() {
                       ? materiaElegidaAreaCFO
                       : esSeminarioCatalogoCard && (st.customName || '').trim()
                         ? limpiarTituloSeminarioCFO((st.customName || '').trim())
-                        : (esElectivaLibreCard || esMateriaMetodologicaEjercicioCard) && (st.customName || '').trim()
+                        : esElectivaLibreCard && (st.customName || '').trim()
                           ? (st.customName || '').trim()
                           : m.name;
                 const horasAreaPersonalizadas =
