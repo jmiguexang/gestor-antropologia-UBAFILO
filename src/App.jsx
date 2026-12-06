@@ -4410,6 +4410,12 @@ export default function App() {
                     return false;
                   }
                   const nomLower = (m?.nombre || '').toLowerCase();
+                  if (
+                    nomLower.includes('materia metodológica') ||
+                    nomLower.includes('materia metodologica')
+                  ) {
+                    return false;
+                  }
                   return (
                     nomLower.includes('enfoque cuantitativo') ||
                     nomLower.includes('ejercicio profesional') ||
