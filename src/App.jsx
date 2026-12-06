@@ -4389,8 +4389,7 @@ export default function App() {
                     </select>
                   </div>
                 );
-              })()
-              ) : esElectivaArqueologiaCFO ? (
+              })() : esElectivaArqueologiaCFO ? (
                 <div className="space-y-3 bg-sky-50 p-4 rounded-xl border border-sky-200">
                   <div>
                     <label className="text-xs font-bold uppercase text-sky-900 block mb-1">Facultad:</label>
