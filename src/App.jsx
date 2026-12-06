@@ -4293,20 +4293,103 @@ export default function App() {
                     ))}
                   </select>
                 </div>
-              ) : esMateriaMetodologicaEjercicio ? (
-                <div className="space-y-2 bg-sky-50 p-4 rounded-xl border border-sky-200">
-                  <label className="text-xs font-bold uppercase text-sky-900 block">Seleccione la materia:</label>
-                  <select
-                    value={st.customName || ''}
-                    onChange={(e) => handleUpdateMateria(mat.id, 'customName', e.target.value)}
-                    className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs font-semibold"
-                  >
-                    <option value="">-- Seleccionar opción --</option>
-                    {OPCIONES_MATERIA_METODOLOGICA_EJERCICIO.map((opcion) => (
-                      <option key={opcion} value={opcion}>{opcion}</option>
-                    ))}
-                  </select>
-                </div>
+              ) : esMateriaMetodologicaEjercicio ? (() => {
+                const planActual = selectedPlan || '2023';
+                const candidatasBD = (Array.isArray(materiasCatalogo) ? materiasCatalogo : []).filter((m) => {
+                  if (m?.activa === false) return false;
+                  if ((m?.plan || '') !== planActual) return false;
+                  const bloqueMat = (m?.bloque || '').toLowerCase();
+                  if (bloqueMat && bloqueMat !== 'cfo') return false;
+                  const oriMat = (m?.orientacion || 'sociocultural').toLowerCase();
+                  if (oriMat && oriMat !== 'sociocultural' && oriMat !== 'comun' && oriMat !== 'todas') {
+                    return false;
+                  }
+                  const nomLower = (m?.nombre || '').toLowerCase();
+                  return (
+                    nomLower.includes('enfoque cuantitativo') ||
+                    nomLower.includes('ejercicio profesional') ||
+                    OPCIONES_MATERIA_METODOLOGICA_EJERCICIO.some(
+                      (op) => op.toLowerCase() === nomLower
+                    )
+                  );
+                });
+
+                const opcionesDesdeBD = candidatasBD.map((m, idx) => {
+                  const meta = m?.metadata && typeof m.metadata === 'object' ? m.metadata : {};
+                  const codigoResuelto =
+                    (m?.codigo || '').trim() ||
+                    (planActual === '2023' ? buscarCodigoPorNombreYCatedra(m?.nombre || '', meta.catedra || m?.etapa || '') : '') ||
+                    '';
+                  const catedraResuelta = normalizarEtiquetaCatedra(
+                    meta.catedra ||
+                    m?.etapa ||
+                    (planActual === '2023' ? buscarCatedraPorCodigoONombre(codigoResuelto, m?.nombre || '') : '') ||
+                    ''
+                  );
+                  const horasResueltas =
+                    m?.horas !== null && m?.horas !== undefined && !Number.isNaN(Number(m.horas))
+                      ? String(m.horas)
+                      : '';
+                  const regimenResuelto = (m?.regimen_default || '').trim();
+
+                  return {
+                    key: m?.id || `${m?.nombre || 'mat'}-${idx}`,
+                    nombre: (m?.nombre || '').trim(),
+                    codigo: codigoResuelto,
+                    catedra: catedraResuelta,
+                    horas: horasResueltas,
+                    regimen: regimenResuelto
+                  };
+                });
+
+                const opcionesDisponibles =
+                  opcionesDesdeBD.length > 0
+                    ? opcionesDesdeBD
+                    : OPCIONES_MATERIA_METODOLOGICA_EJERCICIO.map((nombreOp, idx) => ({
+                        key: `fallback-${idx}`,
+                        nombre: nombreOp,
+                        codigo: '',
+                        catedra: '',
+                        horas: '',
+                        regimen: ''
+                      }));
+
+                return (
+                  <div className="space-y-2 bg-sky-50 p-4 rounded-xl border border-sky-200">
+                    <label className="text-xs font-bold uppercase text-sky-900 block">Seleccione la materia:</label>
+                    <select
+                      value={st.customName || ''}
+                      onChange={(e) => {
+                        const elegidaNombre = e.target.value;
+                        const match = opcionesDisponibles.find((op) => op.nombre === elegidaNombre);
+                        handleUpdateMateria(mat.id, 'customName', elegidaNombre);
+                        if (match) {
+                          if (match.codigo) {
+                            handleUpdateMateria(mat.id, 'codigoOptativa', match.codigo);
+                          }
+                          if (match.catedra) {
+                            handleUpdateMateria(mat.id, 'catedraAreaTematicaCFO', match.catedra);
+                          }
+                          if (match.horas) {
+                            handleUpdateMateria(mat.id, 'horasOptativa', match.horas);
+                          }
+                          if (match.regimen) {
+                            handleUpdateMateria(mat.id, 'regimen', match.regimen);
+                          }
+                        }
+                      }}
+                      className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs font-semibold"
+                    >
+                      <option value="">-- Seleccionar opción --</option>
+                      {opcionesDisponibles.map((op) => (
+                        <option key={op.key} value={op.nombre}>
+                          {op.nombre}{op.codigo ? ` (${op.codigo})` : ''}{op.catedra ? ` · ${op.catedra}` : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                );
+              })()
               ) : esElectivaArqueologiaCFO ? (
                 <div className="space-y-3 bg-sky-50 p-4 rounded-xl border border-sky-200">
                   <div>
