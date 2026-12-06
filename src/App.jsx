@@ -3491,15 +3491,19 @@ export default function App() {
                          (selectedPlan === '2023' && materiaElegidaAreaCFO
                            ? buscarCodigoPorNombreYCatedra(materiaElegidaAreaCFO, catedraAreaCFO)
                            : ''))
-                      : (m.codigo ||
-                         st.codigoOptativa ||
-                         (selectedPlan === '2023' ? buscarCodigoPorNombreYCatedra(m.name || '', st.customName || m.catedra || '') : '')))
+                      : esSlotPstCFO(m.name || '')
+                        ? ((Boolean(st.desdeCatalogoSeminarios) || Boolean((st.customName || '').trim()))
+                            ? (st.codigoOptativa || m.codigo || '')
+                            : '')
+                        : (m.codigo ||
+                           st.codigoOptativa ||
+                           (selectedPlan === '2023' ? buscarCodigoPorNombreYCatedra(m.name || '', st.customName || m.catedra || '') : '')))
                 ).trim();
                 const esSlotPstCard =
                   ((m.bloque || '').toLowerCase() === 'cfo' || cfoIdsSet.has(m.id) || activeBlock === 'cfo') &&
                   esSlotPstCFO(m.name || '');
                 const esSeminarioPstCatalogoCard =
-                  esSlotPstCard && (Boolean(st.desdeCatalogoSeminarios) || Boolean(st.customName));
+                  esSlotPstCard && (Boolean(st.desdeCatalogoSeminarios) || Boolean((st.customName || '').trim()));
                 const docentesSeminarioPstCard = esSeminarioPstCatalogoCard
                   ? ([st.docente1, st.docente2, st.docente3].map((d) => (d || '').trim()).filter(Boolean).join(' / ') || m.docenteAgregado || '')
                   : '';
@@ -3557,9 +3561,11 @@ export default function App() {
                     ? st.materiaElectivaCBC
                     : esSlotAreaTematicaCFO && materiaElegidaAreaCFO
                       ? materiaElegidaAreaCFO
-                      : esElectivaLibreCard && (st.customName || '').trim()
+                      : esSeminarioPstCatalogoCard && (st.customName || '').trim()
                         ? (st.customName || '').trim()
-                        : m.name;
+                        : esElectivaLibreCard && (st.customName || '').trim()
+                          ? (st.customName || '').trim()
+                          : m.name;
                 const horasAreaPersonalizadas =
                   st.horasOptativa !== undefined && st.horasOptativa !== '' && !Number.isNaN(Number(st.horasOptativa))
                     ? Number(st.horasOptativa)
@@ -3903,9 +3909,11 @@ export default function App() {
                   <h3 className="text-base font-black text-slate-900">
                     {esCBC && st.materiaElectivaCBC
                       ? st.materiaElectivaCBC
-                      : esElectivaLibreUBA && (st.customName || '').trim()
+                      : (esSlotPstCFO(mat.name || '') && (Boolean(st.desdeCatalogoSeminarios) || Boolean((st.customName || '').trim())))
                         ? (st.customName || '').trim()
-                        : (st.materiaAreaTematicaCFO || mat.name)}
+                        : esElectivaLibreUBA && (st.customName || '').trim()
+                          ? (st.customName || '').trim()
+                          : (st.materiaAreaTematicaCFO || mat.name)}
                   </h3>
                   {!(esCFO && esSlotPstCFO(mat.name || '') && esSeminarioCargadoCatalogo) && !esElectivaLibreUBA && (normalizarEtiquetaCatedra(st.catedraAreaTematicaCFO || st.customName || '') || (opcionesCatedraBD.length === 1 ? opcionesCatedraBD[0] : '')) && (
                     <p className="text-xs font-bold text-sky-700 mt-0.5">
