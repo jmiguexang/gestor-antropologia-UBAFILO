@@ -3589,9 +3589,18 @@ export default function App() {
                     )
                   : '';
                 const matchCatalogoMetEjCard = seleccionMetEjCard
-                  ? getMateriasCatalogoParaBloque('cfo').find(
+                  ? (getMateriasCatalogoParaBloque('cfo').find(
                       (item) => normalizarTextoBusqueda(item.name) === normalizarTextoBusqueda(seleccionMetEjCard)
-                    )
+                    ) ||
+                    (() => {
+                      const dbRaw = (Array.isArray(materiasCatalogo) ? materiasCatalogo : []).find(
+                        (item) =>
+                          item?.activa !== false &&
+                          (item?.plan || '') === selectedPlan &&
+                          normalizarTextoBusqueda(item?.nombre || '') === normalizarTextoBusqueda(seleccionMetEjCard)
+                      );
+                      return dbRaw ? adaptarMateriaCatalogoAUI(dbRaw) : null;
+                    })())
                   : null;
                 const catedraMetEjCard = esMateriaMetodologicaEjercicioCard
                   ? (seleccionMetEjCard
@@ -4056,10 +4065,19 @@ export default function App() {
                     if (esMateriaMetodologicaEjercicio) {
                       const selMet = (st.customName || '').trim();
                       if (!selMet) return null;
+                      const dbMatchMet = (Array.isArray(materiasCatalogo) ? materiasCatalogo : []).find(
+                        (item) =>
+                          item?.activa !== false &&
+                          (item?.plan || '') === selectedPlan &&
+                          normalizarTextoBusqueda(item?.nombre || '') === normalizarTextoBusqueda(selMet)
+                      );
+                      const metaDbMet = dbMatchMet?.metadata && typeof dbMatchMet.metadata === 'object' ? dbMatchMet.metadata : {};
                       const catMet = normalizarEtiquetaCatedra(
                         st.catedraAreaTematicaCFO ||
+                        metaDbMet.catedra ||
+                        dbMatchMet?.etapa ||
                         buscarCatedraPorCodigoONombre(
-                          st.codigoOptativa || buscarCodigoPorNombreYCatedra(selMet, ''),
+                          st.codigoOptativa || dbMatchMet?.codigo || buscarCodigoPorNombreYCatedra(selMet, ''),
                           selMet
                         ) ||
                         ''
@@ -4429,19 +4447,29 @@ export default function App() {
                   };
                 });
 
-                const opcionesDisponibles = OPCIONES_MATERIA_METODOLOGICA_EJERCICIO.map((nombreOp, idx) => {
-                  const matchBd = opcionesDesdeBD.find(
-                    (op) => normalizarTextoBusqueda(op.nombre) === normalizarTextoBusqueda(nombreOp)
-                  );
-                  return {
-                    key: matchBd?.key || `opcion-met-${idx}`,
-                    nombre: nombreOp,
-                    codigo: matchBd?.codigo || buscarCodigoPorNombreYCatedra(nombreOp, '') || '',
-                    catedra: matchBd?.catedra || buscarCatedraPorCodigoONombre(matchBd?.codigo || buscarCodigoPorNombreYCatedra(nombreOp, ''), nombreOp) || '',
-                    horas: matchBd?.horas || '',
-                    regimen: matchBd?.regimen || ''
-                  };
+                const opcionesDesdeBDUnicas = [];
+                const nombresVistosBD = new Set();
+                opcionesDesdeBD.forEach((op) => {
+                  const normNom = normalizarTextoBusqueda(op.nombre);
+                  if (normNom && !nombresVistosBD.has(normNom)) {
+                    nombresVistosBD.add(normNom);
+                    opcionesDesdeBDUnicas.push(op);
+                  }
                 });
+
+                const opcionesDisponibles = opcionesDesdeBDUnicas.length > 0
+                  ? opcionesDesdeBDUnicas
+                  : OPCIONES_MATERIA_METODOLOGICA_EJERCICIO.map((nombreOp, idx) => {
+                      const codFallback = buscarCodigoPorNombreYCatedra(nombreOp, '') || '';
+                      return {
+                        key: `opcion-met-${idx}`,
+                        nombre: nombreOp,
+                        codigo: codFallback,
+                        catedra: buscarCatedraPorCodigoONombre(codFallback, nombreOp) || '',
+                        horas: '',
+                        regimen: ''
+                      };
+                    });
 
                 return (
                   <div className="space-y-2 bg-sky-50 p-4 rounded-xl border border-sky-200">
