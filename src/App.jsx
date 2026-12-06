@@ -153,6 +153,7 @@ const normalizarEtiquetaCatedra = (valor = '') => {
     .replace(/^(\s*c[áa]tedra\s+)+/i, '')
     .trim();
   if (!limpio) return '';
+  if (/^(cbc|cfg|cfo|cfe|tesis|idiomas?)$/i.test(limpio)) return '';
   return `Cátedra ${limpio}`;
 };
 
@@ -3522,9 +3523,19 @@ export default function App() {
                   esSlotPstCFO(m.name || '');
                 const esSlotSeminarioCard =
                   esSlotPstCard || esSlotSeminarioOrientacionCFO(m.name || '');
-                const esSeminarioCatalogoCard =
+                const tieneSeminarioCargadoEnCursada =
                   esSlotSeminarioCard &&
-                  (Boolean(st.desdeCatalogoSeminarios) || Boolean((st.customName || '').trim()));
+                  (Boolean(st.desdeCatalogoSeminarios) ||
+                    (Boolean((st.customName || '').trim()) &&
+                      (Boolean(st.codigoOptativa) ||
+                        Boolean(st.docenteResumen) ||
+                        Boolean((st.docente1 || '').trim()) ||
+                        Boolean((st.docente2 || '').trim()) ||
+                        Boolean((st.docente3 || '').trim()) ||
+                        st.estado === 'cursando' ||
+                        st.estado === 'regularizada' ||
+                        st.estado === 'aprobada')));
+                const esSeminarioCatalogoCard = tieneSeminarioCargadoEnCursada;
                 const docentesSeminarioCatalogoCard = esSeminarioCatalogoCard
                   ? ([st.docente1, st.docente2, st.docente3]
                       .map((d) => (d || '').trim())
@@ -3684,7 +3695,6 @@ export default function App() {
                           )}
                         </div>
                       </div>
-                    </div>
                     </div>
                     <div className="flex items-center gap-3 flex-wrap justify-end">
                       {m.esCustomSeminario && (
