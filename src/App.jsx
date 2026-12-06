@@ -4084,6 +4084,10 @@ export default function App() {
                       );
                       return catMet ? <p className="text-xs font-bold text-sky-700 mt-0.5">{catMet}</p> : null;
                     }
+                    if (esSeminarioCuatrimestral64) {
+                      const tituloSemDirecto = limpiarTituloSeminarioCFO(st.customName || '') || (st.customName || '').trim();
+                      return tituloSemDirecto ? <p className="text-xs font-bold text-sky-700 mt-0.5">{tituloSemDirecto}</p> : null;
+                    }
                     const catLabel = normalizarEtiquetaCatedra(st.catedraAreaTematicaCFO || st.customName || '') || (opcionesCatedraBD.length === 1 ? opcionesCatedraBD[0] : '');
                     return catLabel ? <p className="text-xs font-bold text-sky-700 mt-0.5">{catLabel}</p> : null;
                   })()}
@@ -4902,12 +4906,12 @@ export default function App() {
                       <span className="text-[11px] font-bold uppercase text-sky-900 block">Evaluación de Seminario:</span>
                       <div className="grid grid-cols-1 gap-3">
                         <div>
-                          <label className="text-[10px] font-bold text-sky-800 block mb-1">Trabajo Final / Monografía (Nota 0 a 10)</label>
-                          <input type="number" min="0" max="10" placeholder="Nota" value={st.trabajoFinal || ''} onChange={(e) => handleUpdateMateria(mat.id, 'trabajoFinal', e.target.value)} className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs font-bold text-sky-950" />
+                          <label className="text-[10px] font-bold text-sky-800 block mb-1">Trabajo práctico / Examen domiciliario</label>
+                          <input type="text" placeholder="Ej: Aprobado, Entregado, En revisión" value={st.trabajoPractico || ''} onChange={(e) => handleUpdateMateria(mat.id, 'trabajoPractico', e.target.value)} className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs font-semibold" />
                         </div>
                         <div>
-                          <label className="text-[10px] font-bold text-sky-800 block mb-1">Trabajo Práctico / Estado</label>
-                          <input type="text" placeholder="Ej: Aprobado, Entregado, En revisión" value={st.trabajoPractico || ''} onChange={(e) => handleUpdateMateria(mat.id, 'trabajoPractico', e.target.value)} className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs font-semibold" />
+                          <label className="text-[10px] font-bold text-sky-800 block mb-1">Trabajo final / Monografía (Nota 0 a 10)</label>
+                          <input type="number" min="0" max="10" placeholder="Nota" value={st.trabajoFinal || ''} onChange={(e) => handleUpdateMateria(mat.id, 'trabajoFinal', e.target.value)} className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs font-bold text-sky-950" />
                         </div>
                       </div>
                     </div>
