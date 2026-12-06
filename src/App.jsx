@@ -3551,9 +3551,7 @@ export default function App() {
                   ? formatearOrigenElectivaLibre(st.carreraElectiva || '', st.facultadElectiva || '')
                   : '';
 
-                const esSlotPstCard =
-                  ((m.bloque || '').toLowerCase() === 'cfo' || cfoIdsSet.has(m.id) || activeBlock === 'cfo') &&
-                  esSlotPstCFO(m.name || '');
+                const esSlotPstCard = esSlotPstCFO(m.name || '');
                 const esSlotSeminarioCard =
                   esSlotPstCard || esSlotSeminarioOrientacionCFO(m.name || '');
                 const tieneSeminarioCargadoEnCursada =
@@ -3725,6 +3723,11 @@ export default function App() {
                   <div key={m.id} className="p-4 sm:p-5 hover:bg-slate-50 transition flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="space-y-1.5 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
+                        {esSlotPstCard && (
+                          <span className="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-200">
+                            PST
+                          </span>
+                        )}
                         {codigoMateria && (
                           <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-md border ${getBadgeCodigoStyle(tipoBadgeCodigo)}`}>
                             CÓD. {codigoMateria}
