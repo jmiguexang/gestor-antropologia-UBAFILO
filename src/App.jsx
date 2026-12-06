@@ -3618,6 +3618,11 @@ export default function App() {
                       : st.modalidadCursada === 'Híbrido'
                         ? '🔄'
                         : '🧭';
+                const esMateriaMetodologicaEjercicioCard =
+                  nombreMatCardLower.includes('materia metodológica') ||
+                  nombreMatCardLower.includes('materia metodologica') ||
+                  nombreMatCardLower.includes('ejercicio profesional');
+
                 const tituloMateriaPrincipal =
                   esMateriaCBC && st.materiaElectivaCBC
                     ? st.materiaElectivaCBC
@@ -3625,7 +3630,7 @@ export default function App() {
                       ? materiaElegidaAreaCFO
                       : esSeminarioCatalogoCard && (st.customName || '').trim()
                         ? limpiarTituloSeminarioCFO((st.customName || '').trim())
-                        : esElectivaLibreCard && (st.customName || '').trim()
+                        : (esElectivaLibreCard || esMateriaMetodologicaEjercicioCard) && (st.customName || '').trim()
                           ? (st.customName || '').trim()
                           : m.name;
                 const horasAreaPersonalizadas =
@@ -3973,7 +3978,7 @@ export default function App() {
                       ? st.materiaElectivaCBC
                       : (esSlotPstCFO(mat.name || '') && (Boolean(st.desdeCatalogoSeminarios) || Boolean((st.customName || '').trim())))
                         ? limpiarTituloSeminarioCFO((st.customName || '').trim())
-                        : esElectivaLibreUBA && (st.customName || '').trim()
+                        : (esElectivaLibreUBA || esMateriaMetodologicaEjercicio) && (st.customName || '').trim()
                           ? (st.customName || '').trim()
                           : (st.materiaAreaTematicaCFO || mat.name)}
                   </h3>
