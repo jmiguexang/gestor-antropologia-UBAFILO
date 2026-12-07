@@ -4526,8 +4526,7 @@ export default function App() {
                     </select>
                   </div>
                 );
-              })()
-              ) : esMateriaMetodologicaEjercicio ? (() => {
+              }) : esMateriaMetodologicaEjercicio ? (() => {
                 const seleccionActual = (st.customName || '').trim();
                 const opcionCoincidente = OPCIONES_MATERIA_METODOLOGICA_EJERCICIO.find(
                   (op) => normalizarTextoBusqueda(op) === normalizarTextoBusqueda(seleccionActual)
