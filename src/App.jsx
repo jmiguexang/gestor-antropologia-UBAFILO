@@ -4594,29 +4594,6 @@ export default function App() {
               })() : esElectivaArqueologiaCFO ? (
                 <div className="space-y-3 bg-sky-50 p-4 rounded-xl border border-sky-200">
                   <div>
-                    <label className="text-xs font-bold uppercase text-sky-900 block mb-1">Facultad:</label>
-                    <select
-                      value={st.facultadElectiva || ''}
-                      onChange={(e) => handleUpdateMateria(mat.id, 'facultadElectiva', e.target.value)}
-                      className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs font-semibold"
-                    >
-                      <option value="">-- Seleccionar facultad --</option>
-                      {FACULTADES_UBA.map((fac) => (
-                        <option key={fac} value={fac}>{fac}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="text-xs font-bold uppercase text-sky-900 block mb-1">Carrera:</label>
-                    <input
-                      type="text"
-                      placeholder="Escribí la carrera..."
-                      value={st.carreraElectiva || ''}
-                      onChange={(e) => handleUpdateMateria(mat.id, 'carreraElectiva', e.target.value)}
-                      className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs"
-                    />
-                  </div>
-                  <div>
                     <label className="text-xs font-bold uppercase text-sky-900 block mb-1">Nombre de la materia electiva:</label>
                     <select
                       value={st.customName || ''}
@@ -4634,16 +4611,6 @@ export default function App() {
                         </option>
                       ))}
                     </select>
-                  </div>
-                  <div>
-                    <label className="text-xs font-bold uppercase text-sky-900 block mb-1">Código de materia:</label>
-                    <input
-                      type="text"
-                      placeholder="Escribí el código de la materia..."
-                      value={st.codigoOptativa || ''}
-                      onChange={(e) => handleUpdateMateria(mat.id, 'codigoOptativa', e.target.value)}
-                      className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs"
-                    />
                   </div>
                 </div>
               ) : (() => {
