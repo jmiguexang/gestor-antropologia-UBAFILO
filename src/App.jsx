@@ -1251,7 +1251,10 @@ export default function App() {
 
     const tituloLimpio = limpiarTituloSeminarioCFO(sem.nombre);
     const docentesPartes = (sem.docente || '').split('/').map((d) => d.trim());
-    const codigoSem = sem.codigo || buscarCodigoPorNombreYCatedra(sem.nombre, sem.docente) || '';
+    const codigoSem =
+      String(sem.codigo || '').trim() ||
+      buscarCodigoPorNombreYCatedra(sem.nombre, sem.docente) ||
+      (esPstSem ? '17033' : (sem.tipo === 'arqueologia' ? '17048' : ''));
 
     if (slotLibre) {
       setStudentData((prev) => {
@@ -1266,6 +1269,7 @@ export default function App() {
               estado: 'cursando',
               customName: tituloLimpio,
               codigoOptativa: codigoSem,
+              codigoSeminario: codigoSem,
               docenteResumen: sem.docente || '',
               desdeCatalogoSeminarios: true,
               docente1: docentesPartes[0] || '',
@@ -1304,6 +1308,7 @@ export default function App() {
             regimen: 'promocion',
             customName: tituloLimpio,
             codigoOptativa: codigoSem,
+            codigoSeminario: codigoSem,
             docenteResumen: sem.docente || '',
             desdeCatalogoSeminarios: true,
             docente1: docentesPartes[0] || '',
@@ -3635,8 +3640,9 @@ export default function App() {
                   esSlotSeminarioCard
                     ? (esSeminarioCatalogoCard
                         ? (st.codigoOptativa ||
+                           st.codigoSeminario ||
                            buscarCodigoPorNombreYCatedra(st.customName || '', docentesSeminarioCatalogoCard) ||
-                           '')
+                           (esSlotPstCard ? '17033' : (selectedOrientation === 'arqueologia' ? '17048' : '')))
                         : '')
                     : esEleccionCBCCard
                       ? (matchCatalogoElectivaCBC?.codigo ||
