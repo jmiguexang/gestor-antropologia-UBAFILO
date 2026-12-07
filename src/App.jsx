@@ -3551,9 +3551,13 @@ export default function App() {
                   ? formatearOrigenElectivaLibre(st.carreraElectiva || '', st.facultadElectiva || '')
                   : '';
 
+                const esSemInvSocioculturalAnualCard =
+                  normalizarTextoBusqueda(m.name || '').includes('seminario de investigacion en antropologia sociocultural') &&
+                  normalizarTextoBusqueda(m.name || '').includes('anual');
                 const esSlotPstCard = esSlotPstCFO(m.name || '');
                 const esSlotSeminarioCard =
-                  esSlotPstCard || esSlotSeminarioOrientacionCFO(m.name || '');
+                  !esSemInvSocioculturalAnualCard &&
+                  (esSlotPstCard || esSlotSeminarioOrientacionCFO(m.name || ''));
                 const tieneSeminarioCargadoEnCursada =
                   esSlotSeminarioCard &&
                   (Boolean(st.desdeCatalogoSeminarios) ||
@@ -3642,16 +3646,18 @@ export default function App() {
                               : '')
                           : (m.codigo ||
                              st.codigoOptativa ||
-                             (selectedPlan === '2023' ? buscarCodigoPorNombreYCatedra(m.name || '', st.customName || m.catedra || '') : ''))
+                             (selectedPlan === '2023' ? buscarCodigoPorNombreYCatedra(m.name || '', st.catedraAreaTematicaCFO || st.customName || m.catedra || '') : ''))
                 ).trim();
 
                 const catedraSeleccionadaEstudiante = (esSeminarioCatalogoCard || esSlotSeminarioCard || esElectivaLibreCard)
                   ? ''
-                  : esSlotAreaTematicaCFO
-                    ? catedraAreaCFO
-                    : esMateriaMetodologicaEjercicioCard
-                      ? catedraMetEjCard
-                      : normalizarEtiquetaCatedra(st.customName || '');
+                  : esSemInvSocioculturalAnualCard
+                    ? normalizarEtiquetaCatedra(st.catedraAreaTematicaCFO || st.customName || '')
+                    : esSlotAreaTematicaCFO
+                      ? catedraAreaCFO
+                      : esMateriaMetodologicaEjercicioCard
+                        ? catedraMetEjCard
+                        : normalizarEtiquetaCatedra(st.customName || '');
                 const catedrasDisponiblesMateria = (esSeminarioCatalogoCard || esSlotSeminarioCard || esElectivaLibreCard)
                   ? []
                   : esMateriaMetodologicaEjercicioCard
@@ -3663,10 +3669,12 @@ export default function App() {
                         : parsearListaCatedras(m.catedra || '');
                 const catedraRespaldo = (esSeminarioCatalogoCard || esSlotSeminarioCard || esElectivaLibreCard)
                   ? ''
-                  : esMateriaMetodologicaEjercicioCard
-                    ? catedraMetEjCard
-                    : (catedraSeleccionadaEstudiante ||
-                      (catedrasDisponiblesMateria.length === 1 ? catedrasDisponiblesMateria[0] : ''));
+                  : esSemInvSocioculturalAnualCard
+                    ? catedraSeleccionadaEstudiante
+                    : esMateriaMetodologicaEjercicioCard
+                      ? catedraMetEjCard
+                      : (catedraSeleccionadaEstudiante ||
+                        (catedrasDisponiblesMateria.length === 1 ? catedrasDisponiblesMateria[0] : ''));
                 const esSeminarioCard =
                   Boolean(m.esCustomSeminario) ||
                   Boolean(st.desdeCatalogoSeminarios) ||
@@ -4621,12 +4629,36 @@ export default function App() {
                 const opcionesCfoFinales = opcionesCatedraBD.length > 0 ? opcionesCatedraBD : opcionesCatedrasCFO;
 
                 if (opcionesCfoFinales.length > 0 && !esSlotPstCFO(mat.name || '')) {
+                  const esSemInvSocioculturalAnualModal =
+                    normalizarTextoBusqueda(mat.name || '').includes('seminario de investigacion en antropologia sociocultural') &&
+                    normalizarTextoBusqueda(mat.name || '').includes('anual');
+
                   return (
                     <div className="space-y-2 bg-sky-50 p-4 rounded-xl border border-sky-200">
                       <label className="text-xs font-bold uppercase text-sky-900 block">Seleccione la Cátedra del {etiquetaBloqueEspecifico}:</label>
                       <select
-                        value={normalizarEtiquetaCatedra(st.customName || '') || (st.customName || '')}
-                        onChange={(e) => handleUpdateMateria(mat.id, 'customName', normalizarEtiquetaCatedra(e.target.value))}
+                        value={
+                          esSemInvSocioculturalAnualModal
+                            ? (normalizarEtiquetaCatedra(st.catedraAreaTematicaCFO || st.customName || '') || '')
+                            : (normalizarEtiquetaCatedra(st.customName || '') || (st.customName || ''))
+                        }
+                        onChange={(e) => {
+                          const etiquetaCat = normalizarEtiquetaCatedra(e.target.value);
+                          if (esSemInvSocioculturalAnualModal) {
+                            handleUpdateMateria(mat.id, 'catedraAreaTematicaCFO', etiquetaCat);
+                            if (st.customName) {
+                              handleUpdateMateria(mat.id, 'customName', '');
+                            }
+                            if (selectedPlan === '2023') {
+                              const codSem = etiquetaCat
+                                ? (mat.codigo || buscarCodigoPorNombreYCatedra(mat.name || '', etiquetaCat) || '17033')
+                                : '';
+                              handleUpdateMateria(mat.id, 'codigoOptativa', codSem);
+                            }
+                          } else {
+                            handleUpdateMateria(mat.id, 'customName', etiquetaCat);
+                          }
+                        }}
                         className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs font-semibold"
                       >
                         <option value="">-- Seleccionar cátedra --</option>
