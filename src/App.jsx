@@ -4124,7 +4124,7 @@ export default function App() {
                       ? st.materiaElectivaCBC
                       : (esSlotPstCFO(mat.name || '') && (Boolean(st.desdeCatalogoSeminarios) || Boolean((st.customName || '').trim())))
                         ? limpiarTituloSeminarioCFO((st.customName || '').trim())
-                        : (esElectivaLibreUBA || esMateriaMetodologicaEjercicio) && (st.customName || '').trim()
+                        : (esElectivaLibreUBA || esMateriaMetodologicaEjercicio || esElectivaArqueologiaCFO) && (st.customName || '').trim()
                           ? (st.customName || '').trim()
                           : (st.materiaAreaTematicaCFO || mat.name)}
                   </h3>
@@ -4132,6 +4132,27 @@ export default function App() {
                     if (esIdioma) {
                       const idiomaElegidoModal = (st.customName || '').trim();
                       return idiomaElegidoModal ? <p className="text-xs font-bold text-sky-700 mt-0.5">{idiomaElegidoModal}</p> : null;
+                    }
+                    if (esElectivaArqueologiaCFO) {
+                      const selArq = (st.customName || '').trim();
+                      if (!selArq) return null;
+                      const dbMatchArq = (Array.isArray(materiasCatalogo) ? materiasCatalogo : []).find(
+                        (item) =>
+                          item?.activa !== false &&
+                          (item?.plan || '') === selectedPlan &&
+                          normalizarTextoBusqueda(item?.nombre || '') === normalizarTextoBusqueda(selArq)
+                      );
+                      const metaDbArq = dbMatchArq?.metadata && typeof dbMatchArq.metadata === 'object' ? dbMatchArq.metadata : {};
+                      const catArq = normalizarEtiquetaCatedra(
+                        metaDbArq.catedra ||
+                        dbMatchArq?.etapa ||
+                        buscarCatedraPorCodigoONombre(
+                          dbMatchArq?.codigo || buscarCodigoPorNombreYCatedra(selArq, ''),
+                          selArq
+                        ) ||
+                        ''
+                      );
+                      return catArq ? <p className="text-xs font-bold text-sky-700 mt-0.5">{catArq}</p> : null;
                     }
                     if (esMateriaMetodologicaEjercicio) {
                       const selMet = (st.customName || '').trim();
