@@ -4591,35 +4591,40 @@ export default function App() {
                     </select>
                   </div>
                 );
-              })() : esElectivaArqueologiaCFO ? (() => {
-                const cuatroElectivasArq = [
-                  'Ejercicio profesional de la arqueología',
-                  'Materiales Biológicos en Arqueología',
-                  'Arqueología de Tiempos Modernos',
-                  'Estudios Interdisciplinarios en Arqueología'
-                ];
-                const nombresDesdeBD = (Array.isArray(materiasCatalogo) ? materiasCatalogo : [])
-                  .filter((item) => item?.activa !== false && item?.nombre)
-                  .map((item) => String(item.nombre).trim())
-                  .filter((nombreItem) =>
-                    cuatroElectivasArq.some(
-                      (objetivo) => normalizarTextoBusqueda(objetivo) === normalizarTextoBusqueda(nombreItem)
-                    )
-                  );
-                const opcionesFinales = nombresDesdeBD.length > 0
-                  ? Array.from(new Set(nombresDesdeBD))
-                  : cuatroElectivasArq;
-
-                return (
-                  <div className="space-y-2 bg-sky-50 p-4 rounded-xl border border-sky-200">
-                    <label className="text-xs font-bold uppercase text-sky-900 block">Materias electivas:</label>
+              })() : esElectivaArqueologiaCFO ? (
+                <div className="space-y-3 bg-sky-50 p-4 rounded-xl border border-sky-200">
+                  <div>
+                    <label className="text-xs font-bold uppercase text-sky-900 block mb-1">Facultad:</label>
+                    <select
+                      value={st.facultadElectiva || ''}
+                      onChange={(e) => handleUpdateMateria(mat.id, 'facultadElectiva', e.target.value)}
+                      className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs font-semibold"
+                    >
+                      <option value="">-- Seleccionar facultad --</option>
+                      {FACULTADES_UBA.map((fac) => (
+                        <option key={fac} value={fac}>{fac}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold uppercase text-sky-900 block mb-1">Carrera:</label>
+                    <input
+                      type="text"
+                      placeholder="Escribí la carrera..."
+                      value={st.carreraElectiva || ''}
+                      onChange={(e) => handleUpdateMateria(mat.id, 'carreraElectiva', e.target.value)}
+                      className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold uppercase text-sky-900 block mb-1">Nombre de la materia electiva:</label>
                     <select
                       value={st.customName || ''}
                       onChange={(e) => handleUpdateMateria(mat.id, 'customName', e.target.value)}
                       className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs font-semibold"
                     >
                       <option value="">-- Seleccionar opción --</option>
-                      {opcionesFinales.map((opcion) => (
+                      {OPCIONES_ELECTIVAS_ARQUEOLOGIA.map((opcion) => (
                         <option
                           key={opcion}
                           value={opcion}
@@ -4630,8 +4635,18 @@ export default function App() {
                       ))}
                     </select>
                   </div>
-                );
-              })() : (() => {
+                  <div>
+                    <label className="text-xs font-bold uppercase text-sky-900 block mb-1">Código de materia:</label>
+                    <input
+                      type="text"
+                      placeholder="Escribí el código de la materia..."
+                      value={st.codigoOptativa || ''}
+                      onChange={(e) => handleUpdateMateria(mat.id, 'codigoOptativa', e.target.value)}
+                      className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs"
+                    />
+                  </div>
+                </div>
+              ) : (() => {
                 const nombreMat = (mat.name || '').toLowerCase();
                 const idMat = (mat.id || '').toLowerCase();
                 let opcionesCatedrasCFO = [];
