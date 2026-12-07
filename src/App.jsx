@@ -642,12 +642,12 @@ const OPCIONES_ELECTIVAS_CS_EDUCACION_CFE = [
 ];
 
 const CFE_PROFESORADO_2023_MATERIAS = [
-  { id: 'prof-2023-cfe-esi', name: 'Seminario de Educación Sexual Integral', etapa: 'CFE · Seminario', regimen: 'promocion' },
-  { id: 'prof-2023-cfe-did-gral', name: 'Didáctica General', etapa: 'CFE · Obligatoria', regimen: 'promocion' },
-  { id: 'prof-2023-cfe-did-esp', name: 'Didáctica Especial y Prácticas de la Enseñanza', etapa: 'CFE · Obligatoria', regimen: 'promocion' },
-  { id: 'prof-2023-cfe-exp-sit', name: 'Experiencias Socioeducativas Situadas', etapa: 'CFE · Obligatoria', regimen: 'promocion' },
-  { id: 'prof-2023-cfe-el-edu-1', name: 'Materia Electiva de Cs. de la Educación 1', etapa: 'CFE · Electiva Cs. de la Educación', regimen: 'promocion', esElectivaCsEducacionCFE: true },
-  { id: 'prof-2023-cfe-el-edu-2', name: 'Materia Electiva de Cs. de la Educación 2', etapa: 'CFE · Electiva Cs. de la Educación', regimen: 'promocion', esElectivaCsEducacionCFE: true }
+  { id: 'cfe-1', name: 'Seminario de Educación Sexual Integral (ESI)', etapa: 'CFE · Seminario', regimen: 'promocion', horasCatalogo: 64 },
+  { id: 'cfe-2', name: 'Didáctica General', etapa: 'CFE · Obligatoria', regimen: 'promocion', horasCatalogo: 192 },
+  { id: 'cfe-3', name: 'Didáctica Especial y Prácticas de la Enseñanza', etapa: 'CFE · Obligatoria', regimen: 'promocion', horasCatalogo: 192 },
+  { id: 'cfe-4', name: 'Experiencias Socioeducativas Situadas', etapa: 'CFE · Obligatoria', regimen: 'promocion', horasCatalogo: 96 },
+  { id: 'cfe-ed-1', name: 'Materia Cs. de la Educación (1)', etapa: 'CFE · Electiva Cs. de la Educación', regimen: 'promocion', horasCatalogo: 96, esElectivaCsEducacionCFE: true },
+  { id: 'cfe-ed-2', name: 'Materia Cs. de la Educación (2)', etapa: 'CFE · Electiva Cs. de la Educación', regimen: 'promocion', horasCatalogo: 96, esElectivaCsEducacionCFE: true }
 ];
 
 const redondearUBAXXI = (promedio) => {
@@ -1596,11 +1596,11 @@ export default function App() {
       return slotsActualizados;
     }
 
-    if (block === 'cfg' && selectedPlan === '2023' && !esProfesorado2023) {
+    if (block === 'cfg' && selectedPlan === '2023') {
       return slotsActualizados;
     }
 
-    if (block === 'cfo' && selectedPlan === '2023' && !esProfesorado2023) {
+    if (block === 'cfo' && selectedPlan === '2023') {
       return slotsActualizados;
     }
 
@@ -1647,7 +1647,9 @@ export default function App() {
   };
 
   const getCfgMateriasActuales = () => {
-    const baseCfg = esProfesorado2023 ? CFG_PROFESORADO_2023_MATERIAS : (planObj.cfg || []);
+    const baseCfg = esProfesorado2023
+      ? [...(planObj.cfg || []), ...CFG_PROFESORADO_2023_MATERIAS]
+      : (planObj.cfg || []);
     return resolverFuenteBloque(baseCfg, 'cfg');
   };
 
@@ -3598,6 +3600,52 @@ export default function App() {
                     (m.docenteAgregado || '').trim())
                   : '';
 
+                const esElectivaProfCFGCard = Boolean(
+                  esProfesorado2023 &&
+                  ((m.bloque || '').toLowerCase() === 'cfg' || cfgIdsSet.has(m.id) || activeBlock === 'cfg') &&
+                  m.esElectivaProfesoradoCFG
+                );
+                const esElectivaCsEducacionCFECard = Boolean(
+                  esProfesorado2023 &&
+                  ((m.bloque || '').toLowerCase() === 'cfo' || cfoIdsSet.has(m.id) || activeBlock === 'cfo') &&
+                  (m.esElectivaCsEducacionCFE ||
+                    m.id === 'cfe-ed-1' ||
+                    m.id === 'cfe-ed-2' ||
+                    nombreMatCardLower.includes('materia cs. de la educacion') ||
+                    nombreMatCardLower.includes('materia cs. de la educación') ||
+                    nombreMatCardLower.includes('electiva de cs. de la educacion') ||
+                    nombreMatCardLower.includes('electiva de cs. de la educación'))
+                );
+                const esElectivaProfesoradoCard = esElectivaProfCFGCard || esElectivaCsEducacionCFECard;
+                const seleccionElectivaProfCard = esElectivaProfesoradoCard ? (st.customName || '').trim() : '';
+                const matchesDbProfCard = seleccionElectivaProfCard
+                  ? (Array.isArray(materiasCatalogo) ? materiasCatalogo : []).filter(
+                      (item) =>
+                        item?.activa !== false &&
+                        (item?.plan || '') === selectedPlan &&
+                        normalizarTextoBusqueda(item?.nombre || '') === normalizarTextoBusqueda(seleccionElectivaProfCard)
+                    )
+                  : [];
+                const codigoElectivaProfCard = seleccionElectivaProfCard
+                  ? ((st.codigoOptativa || '').trim() ||
+                     matchesDbProfCard.map((x) => (x?.codigo || '').trim()).find(Boolean) ||
+                     buscarCodigoPorNombreYCatedra(seleccionElectivaProfCard, '') ||
+                     '')
+                  : '';
+                const catedraElectivaProfCard = seleccionElectivaProfCard
+                  ? normalizarEtiquetaCatedra(
+                      st.catedraAreaTematicaCFO ||
+                      parsearListaCatedras(
+                        matchesDbProfCard.map((x) => {
+                          const mObj = x?.metadata && typeof x.metadata === 'object' ? x.metadata : {};
+                          return mObj.catedra || x?.etapa || '';
+                        })
+                      ).join(' / ') ||
+                      buscarCatedraPorCodigoONombre(codigoElectivaProfCard, seleccionElectivaProfCard) ||
+                      ''
+                    )
+                  : '';
+
                 const esElectivaArqueologiaCard =
                   ((m.bloque || '').toLowerCase() === 'cfo' || cfoIdsSet.has(m.id) || activeBlock === 'cfo') &&
                   (nombreMatCardLower.includes('materia electiva arqueología') ||
@@ -3690,6 +3738,8 @@ export default function App() {
                            (selectedPlan === '2023' && materiaElegidaAreaCFO
                              ? buscarCodigoPorNombreYCatedra(materiaElegidaAreaCFO, catedraAreaCFO)
                              : ''))
+                        : esElectivaProfesoradoCard
+                          ? codigoElectivaProfCard
                         : esElectivaArqueologiaCard
                           ? (seleccionElectivaArqCard
                               ? (matchCatalogoElectivaArqCard?.codigo ||
@@ -3720,6 +3770,8 @@ export default function App() {
                     ? normalizarEtiquetaCatedra(st.catedraAreaTematicaCFO || st.customName || '')
                     : esSlotAreaTematicaCFO
                       ? catedraAreaCFO
+                      : esElectivaProfesoradoCard
+                        ? catedraElectivaProfCard
                       : esElectivaArqueologiaCard
                         ? catedraElectivaArqCard
                         : esMateriaMetodologicaEjercicioCard
@@ -3727,6 +3779,8 @@ export default function App() {
                           : normalizarEtiquetaCatedra(st.customName || '');
                 const catedrasDisponiblesMateria = (esSeminarioCatalogoCard || esSlotSeminarioCard || esElectivaLibreCard || esIdiomaCard)
                   ? []
+                  : esElectivaProfesoradoCard
+                    ? (catedraElectivaProfCard ? [catedraElectivaProfCard] : [])
                   : esElectivaArqueologiaCard
                     ? (catedraElectivaArqCard ? [catedraElectivaArqCard] : [])
                     : esMateriaMetodologicaEjercicioCard
@@ -3740,6 +3794,8 @@ export default function App() {
                   ? ''
                   : esSemInvSocioculturalAnualCard
                     ? catedraSeleccionadaEstudiante
+                    : esElectivaProfesoradoCard
+                      ? catedraElectivaProfCard
                     : esElectivaArqueologiaCard
                       ? catedraElectivaArqCard
                       : esMateriaMetodologicaEjercicioCard
@@ -3786,7 +3842,7 @@ export default function App() {
                       ? materiaElegidaAreaCFO
                       : esSeminarioCatalogoCard && (st.customName || '').trim()
                         ? limpiarTituloSeminarioCFO((st.customName || '').trim())
-                        : (esElectivaLibreCard || esMateriaMetodologicaEjercicioCard || esElectivaArqueologiaCard) && (st.customName || '').trim()
+                        : (esElectivaLibreCard || esMateriaMetodologicaEjercicioCard || esElectivaArqueologiaCard || esElectivaProfesoradoCard) && (st.customName || '').trim()
                           ? (st.customName || '').trim()
                           : m.name;
                 const horasAreaPersonalizadas =
@@ -4024,7 +4080,15 @@ export default function App() {
         const orientacionElectivaProfCFG = st.orientacionElectivaCFG || '';
         const opcionesMateriasElectivasProfCFG = ELECTIVAS_CFG_PROFESORADO_2023[orientacionElectivaProfCFG] || [];
 
-        const esElectivaCsEducacionCFE = Boolean(esProfesorado2023 && esCFO && mat.esElectivaCsEducacionCFE);
+        const esElectivaCsEducacionCFE = Boolean(
+          esProfesorado2023 &&
+          esCFO &&
+          (mat.esElectivaCsEducacionCFE ||
+            mat.id === 'cfe-ed-1' ||
+            mat.id === 'cfe-ed-2' ||
+            normalizarTextoBusqueda(mat.name || '').includes('materia cs. de la educacion') ||
+            normalizarTextoBusqueda(mat.name || '').includes('electiva de cs. de la educacion'))
+        );
         const opcionesElectivasEduOcupadasEnOtras = new Set();
         if (esElectivaCsEducacionCFE) {
           CFE_PROFESORADO_2023_MATERIAS.forEach(el => {
@@ -4170,7 +4234,7 @@ export default function App() {
                       ? st.materiaElectivaCBC
                       : (esSlotPstCFO(mat.name || '') && (Boolean(st.desdeCatalogoSeminarios) || Boolean((st.customName || '').trim())))
                         ? limpiarTituloSeminarioCFO((st.customName || '').trim())
-                        : (esElectivaLibreUBA || esMateriaMetodologicaEjercicio || esElectivaArqueologiaCFO) && (st.customName || '').trim()
+                        : (esElectivaLibreUBA || esMateriaMetodologicaEjercicio || esElectivaArqueologiaCFO || esElectivaProfCFG || esElectivaCsEducacionCFE) && (st.customName || '').trim()
                           ? (st.customName || '').trim()
                           : (st.materiaAreaTematicaCFO || mat.name)}
                   </h3>
@@ -4178,6 +4242,16 @@ export default function App() {
                     if (esIdioma) {
                       const idiomaElegidoModal = (st.customName || '').trim();
                       return idiomaElegidoModal ? <p className="text-xs font-bold text-sky-700 mt-0.5">{idiomaElegidoModal}</p> : null;
+                    }
+                    if (esElectivaProfCFG || esElectivaCsEducacionCFE) {
+                      const selProf = (st.customName || '').trim();
+                      if (!selProf) return null;
+                      const catProf = normalizarEtiquetaCatedra(
+                        st.catedraAreaTematicaCFO ||
+                        buscarCatedraPorCodigoONombre(st.codigoOptativa || buscarCodigoPorNombreYCatedra(selProf, ''), selProf) ||
+                        ''
+                      );
+                      return catProf ? <p className="text-xs font-bold text-sky-700 mt-0.5">{catProf}</p> : null;
                     }
                     if (esElectivaArqueologiaCFO) {
                       const selArq = (st.customName || '').trim();
@@ -4312,7 +4386,34 @@ export default function App() {
                   <label className="text-xs font-bold uppercase text-sky-900 block">Seleccione el Idioma:</label>
                   <select
                     value={st.customName || ''}
-                    onChange={(e) => handleUpdateMateria(mat.id, 'customName', e.target.value)}
+                    onChange={(e) => {
+                      const selNombre = e.target.value;
+                      handleUpdateMateria(mat.id, 'customName', selNombre);
+                      if (!selNombre) {
+                        handleUpdateMateria(mat.id, 'codigoOptativa', '');
+                        handleUpdateMateria(mat.id, 'catedraAreaTematicaCFO', '');
+                        return;
+                      }
+                      const matchesDb = (Array.isArray(materiasCatalogo) ? materiasCatalogo : []).filter(
+                        (item) =>
+                          item?.activa !== false &&
+                          (item?.plan || '') === selectedPlan &&
+                          normalizarTextoBusqueda(item?.nombre || '') === normalizarTextoBusqueda(selNombre)
+                      );
+                      const codDb =
+                        matchesDb.map((x) => (x?.codigo || '').trim()).find(Boolean) ||
+                        buscarCodigoPorNombreYCatedra(selNombre, '') ||
+                        '';
+                      const catsDb = parsearListaCatedras(
+                        matchesDb.map((x) => {
+                          const mObj = x?.metadata && typeof x.metadata === 'object' ? x.metadata : {};
+                          return mObj.catedra || x?.etapa || '';
+                        })
+                      );
+                      const catRes = catsDb.join(' / ') || buscarCatedraPorCodigoONombre(codDb, selNombre) || '';
+                      handleUpdateMateria(mat.id, 'codigoOptativa', codDb);
+                      handleUpdateMateria(mat.id, 'catedraAreaTematicaCFO', catRes);
+                    }}
                     className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs font-semibold"
                   >
                     <option value="">-- Elija el idioma --</option>
@@ -4428,7 +4529,34 @@ export default function App() {
                     <label className="text-xs font-bold uppercase text-sky-900 block mb-1">Seleccione la Materia:</label>
                     <select
                       value={st.customName || ''}
-                      onChange={(e) => handleUpdateMateria(mat.id, 'customName', e.target.value)}
+                      onChange={(e) => {
+                        const selNombre = e.target.value;
+                        handleUpdateMateria(mat.id, 'customName', selNombre);
+                        if (!selNombre) {
+                          handleUpdateMateria(mat.id, 'codigoOptativa', '');
+                          handleUpdateMateria(mat.id, 'catedraAreaTematicaCFO', '');
+                          return;
+                        }
+                        const matchesDb = (Array.isArray(materiasCatalogo) ? materiasCatalogo : []).filter(
+                          (item) =>
+                            item?.activa !== false &&
+                            (item?.plan || '') === selectedPlan &&
+                            normalizarTextoBusqueda(item?.nombre || '') === normalizarTextoBusqueda(selNombre)
+                        );
+                        const codDb =
+                          matchesDb.map((x) => (x?.codigo || '').trim()).find(Boolean) ||
+                          buscarCodigoPorNombreYCatedra(selNombre, '') ||
+                          '';
+                        const catsDb = parsearListaCatedras(
+                          matchesDb.map((x) => {
+                            const mObj = x?.metadata && typeof x.metadata === 'object' ? x.metadata : {};
+                            return mObj.catedra || x?.etapa || '';
+                          })
+                        );
+                        const catRes = catsDb.join(' / ') || buscarCatedraPorCodigoONombre(codDb, selNombre) || '';
+                        handleUpdateMateria(mat.id, 'codigoOptativa', codDb);
+                        handleUpdateMateria(mat.id, 'catedraAreaTematicaCFO', catRes);
+                      }}
                       disabled={!orientacionElectivaProfCFG}
                       className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs font-semibold disabled:bg-slate-100 disabled:text-slate-400"
                     >
