@@ -2694,7 +2694,7 @@ export default function App() {
             {vistaAdmin === 'materias' ? (
               <>
                 <form onSubmit={handleGuardarMateriaAdmin} className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
-                  <div className="flex items-center justify-between border-b pb-3">
+                  <div className="flex items-start justify-between gap-4 border-b border-[#e7e2d8] pb-4 bg-white -mx-6 -mt-6 px-6 pt-6 sm:-mx-7 sm:-mt-7 sm:px-7 sm:pt-7 rounded-t-3xl">
                     <div>
                       <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
                         <ShieldCheck className="w-5 h-5 text-sky-600" />
@@ -3036,7 +3036,7 @@ export default function App() {
               </>
             ) : (
               <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
-                <div className="flex items-center justify-between border-b pb-3">
+                <div className="flex items-start justify-between gap-4 border-b border-[#e7e2d8] pb-4 bg-white -mx-6 -mt-6 px-6 pt-6 sm:-mx-7 sm:-mt-7 sm:px-7 sm:pt-7 rounded-t-3xl">
                   <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
                     <Bookmark className="w-5 h-5 text-sky-600" /> Administración del Catálogo de Seminarios
                   </h2>
@@ -3876,7 +3876,7 @@ export default function App() {
       {showAvatarModal && (
         <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-5">
-            <div className="flex items-center justify-between border-b pb-3">
+            <div className="flex items-start justify-between gap-4 border-b border-[#e7e2d8] pb-4 bg-white -mx-6 -mt-6 px-6 pt-6 sm:-mx-7 sm:-mt-7 sm:px-7 sm:pt-7 rounded-t-3xl">
               <h3 className="text-base font-black text-slate-900 flex items-center gap-2"><Camera className="w-4 h-4 text-sky-600" /> Elegí tu Antropólogo/a Histórico/a</h3>
               <button onClick={() => setShowAvatarModal(false)} className="text-slate-400 font-bold text-xl">×</button>
             </div>
@@ -3904,7 +3904,7 @@ export default function App() {
       {showDonateModal && (
         <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-5 text-center">
-            <div className="flex items-center justify-between border-b pb-3">
+            <div className="flex items-start justify-between gap-4 border-b border-[#e7e2d8] pb-4 bg-white -mx-6 -mt-6 px-6 pt-6 sm:-mx-7 sm:-mt-7 sm:px-7 sm:pt-7 rounded-t-3xl">
               <h3 className="text-base font-black text-slate-900 flex items-center gap-2">🧉 Reciprocidad puaner</h3>
               <button onClick={() => setShowDonateModal(false)} className="text-slate-400 font-bold text-xl">×</button>
             </div>
@@ -3928,7 +3928,7 @@ export default function App() {
       {showShareModal && (
         <div className="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[95vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b pb-3">
+            <div className="flex items-start justify-between gap-4 border-b border-[#e7e2d8] pb-4 bg-white -mx-6 -mt-6 px-6 pt-6 sm:-mx-7 sm:-mt-7 sm:px-7 sm:pt-7 rounded-t-3xl">
               <h3 className="text-base font-black text-slate-900 flex items-center gap-2"><Sparkles className="w-4 h-4 text-sky-600" /> Historia de Avance</h3>
               <button onClick={() => setShowShareModal(false)} className="text-slate-400 font-bold text-xl">×</button>
             </div>
@@ -4109,9 +4109,9 @@ export default function App() {
         const aplazosCFOList = Array.isArray(st.aplazosCFO) ? st.aplazosCFO : [];
 
         return (
-          <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-5 max-h-[90vh] overflow-y-auto">
-              <div className="flex items-center justify-between border-b pb-3">
+          <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 sm:p-6">
+            <div className="bg-[#fbfaf7] rounded-3xl max-w-xl w-full p-6 sm:p-7 shadow-[0_24px_60px_-12px_rgba(15,23,42,0.35)] border border-[#e7e2d8] space-y-5 max-h-[90vh] overflow-y-auto">
+              <div className="flex items-start justify-between gap-4 border-b border-[#e7e2d8] pb-4 bg-white -mx-6 -mt-6 px-6 pt-6 sm:-mx-7 sm:-mt-7 sm:px-7 sm:pt-7 rounded-t-3xl">
                 <div>
                   <h3 className="text-base font-black text-slate-900">
                     {esCBC && st.materiaElectivaCBC
@@ -4948,402 +4948,14 @@ export default function App() {
               {(() => {
                 const esTesisMat = mat.isTesis || mat.id.toLowerCase().includes('tesis') || mat.name.toLowerCase().includes('tesis');
                 if (esTesisMat) {
-                  const etapaTesisTab = st.tesisEtapaTab || 'etapa1';
-                  const fechaInscripcion = st.tesisFechaInscripcion || '';
-                  const tieneProrroga = Boolean(st.tesisProrroga);
-                  const mesesLimite = tieneProrroga ? 24 : 18;
-
-                  const calcularEstadoPlazos = () => {
-                    if (!fechaInscripcion) return null;
-                    const inicio = new Date(`${fechaInscripcion}T00:00:00`);
-                    if (Number.isNaN(inicio.getTime())) return null;
-                    const hoy = new Date();
-                    const diffDias = Math.floor((hoy - inicio) / (1000 * 60 * 60 * 24));
-                    const mesesTranscurridos = Math.max(0, Number((diffDias / 30.4375).toFixed(1)));
-                    const fechaMin6m = new Date(inicio);
-                    fechaMin6m.setMonth(fechaMin6m.getMonth() + 6);
-                    const fechaMax18m = new Date(inicio);
-                    fechaMax18m.setMonth(fechaMax18m.getMonth() + 18);
-                    const fechaMaxProrroga = new Date(inicio);
-                    fechaMaxProrroga.setMonth(fechaMaxProrroga.getMonth() + 24);
-                    const fechaLimiteActiva = tieneProrroga ? fechaMaxProrroga : fechaMax18m;
-                    const diasRestantes = Math.ceil((fechaLimiteActiva - hoy) / (1000 * 60 * 60 * 24));
-                    const pctProgreso = Math.min(100, Math.max(0, (mesesTranscurridos / mesesLimite) * 100));
-
-                    let badge = 'Ventana de entrega habilitada (Mes 6 a 18)';
-                    let colorClass = 'bg-emerald-100 text-emerald-900 border-emerald-300';
-
-                    if (diffDias < 0) {
-                      badge = 'Inscripción programada a futuro';
-                      colorClass = 'bg-slate-100 text-slate-700 border-slate-300';
-                    } else if (mesesTranscurridos < 6) {
-                      badge = `Período mínimo de elaboración (${(6 - mesesTranscurridos).toFixed(1)} meses para habilitar entrega)`;
-                      colorClass = 'bg-sky-100 text-sky-900 border-sky-300';
-                    } else if (diasRestantes < 0) {
-                      badge = tieneProrroga ? 'Plazo con prórroga vencido' : 'Plazo de 18 meses vencido · Requiere prórroga TAD-UBA';
-                      colorClass = 'bg-rose-100 text-rose-900 border-rose-300';
-                    } else if (diasRestantes <= 60) {
-                      badge = `¡Atención! Quedan ${diasRestantes} días para el vencimiento`;
-                      colorClass = 'bg-amber-100 text-amber-950 border-amber-300';
-                    }
-
-                    const fmt = (d) => d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
-                    return {
-                      mesesTranscurridos,
-                      diasRestantes,
-                      pctProgreso,
-                      badge,
-                      colorClass,
-                      fechaMin6mStr: fmt(fechaMin6m),
-                      fechaLimiteStr: fmt(fechaLimiteActiva)
-                    };
-                  };
-
-                  const timeline = calcularEstadoPlazos();
-                  const paginasActuales = Number(st.tesisPaginas || 0);
-                  const pctPaginas = Math.min(100, Math.round((paginasActuales / 50) * 100));
-
-                  const fechaEntregaFinal = st.tesisFechaEntregaFinal || '';
-                  let fechaMinDefensaStr = '';
-                  if (fechaEntregaFinal) {
-                    const dEnt = new Date(`${fechaEntregaFinal}T00:00:00`);
-                    if (!Number.isNaN(dEnt.getTime())) {
-                      dEnt.setDate(dEnt.getDate() + 30);
-                      fechaMinDefensaStr = dEnt.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
-                    }
-                  }
-
                   return (
-                    <div className="space-y-4">
-                      <div className="bg-gradient-to-br from-indigo-50 via-white to-sky-50 p-4 rounded-xl border border-indigo-200 space-y-3">
-                        <div className="flex items-center justify-between gap-2 flex-wrap">
-                          <span className="text-[11px] font-black uppercase text-indigo-950 flex items-center gap-1.5">
-                            <Clock className="w-3.5 h-3.5 text-indigo-600" /> Línea de Tiempo y Plazos Reglamentarios
-                          </span>
-                          <span className="text-[10px] font-bold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full">
-                            TAD-UBA · 160 hs
-                          </span>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          <div>
-                            <label className="text-[10px] font-bold text-indigo-900 block mb-1">
-                              Fecha de aprobación de inscripción (Mes 0)
-                            </label>
-                            <input
-                              type="date"
-                              value={fechaInscripcion}
-                              onChange={(e) => handleUpdateMateria(mat.id, 'tesisFechaInscripcion', e.target.value)}
-                              className="w-full bg-white border border-indigo-300 rounded-lg p-1.5 text-xs font-semibold text-slate-800"
-                            />
-                          </div>
-                          <div className="flex items-end">
-                            <label className="w-full flex items-center gap-2 bg-white border border-indigo-200 rounded-lg px-2.5 py-2 cursor-pointer">
-                              <input
-                                type="checkbox"
-                                checked={tieneProrroga}
-                                onChange={(e) => handleUpdateMateria(mat.id, 'tesisProrroga', e.target.checked)}
-                                className="rounded text-indigo-600 focus:ring-indigo-500"
-                              />
-                              <span className="text-[11px] font-bold text-slate-700 leading-tight">
-                                Prórroga formal TAD-UBA (+6 meses)
-                              </span>
-                            </label>
-                          </div>
-                        </div>
-
-                        {timeline ? (
-                          <div className="space-y-2 pt-1">
-                            <div className={`text-[11px] font-bold px-2.5 py-1.5 rounded-lg border ${timeline.colorClass}`}>
-                              {timeline.badge}
-                            </div>
-
-                            <div className="space-y-1">
-                              <div className="relative h-4 bg-slate-200 rounded-full overflow-hidden flex border border-slate-300">
-                                <div
-                                  style={{ width: `${(6 / mesesLimite) * 100}%` }}
-                                  className="h-full bg-sky-200/90 border-r-2 border-dashed border-sky-600"
-                                  title="Mes 0 a 6: Período mínimo de elaboración"
-                                />
-                                <div
-                                  style={{ width: `${(12 / mesesLimite) * 100}%` }}
-                                  className="h-full bg-emerald-200/90"
-                                  title="Mes 6 a 18: Ventana habilitada para entrega"
-                                />
-                                {tieneProrroga && (
-                                  <div
-                                    style={{ width: `${(6 / mesesLimite) * 100}%` }}
-                                    className="h-full bg-amber-200/90 border-l-2 border-dashed border-amber-600"
-                                    title="Mes 18 a 24: Extensión por prórroga"
-                                  />
-                                )}
-                                <div
-                                  style={{ left: `calc(${timeline.pctProgreso}% - 3px)` }}
-                                  className="absolute top-0 bottom-0 w-1.5 bg-indigo-950 shadow"
-                                  title={`Hoy: ${timeline.mesesTranscurridos} meses`}
-                                />
-                              </div>
-
-                              <div className="flex justify-between text-[9px] font-bold text-slate-600">
-                                <span>Mes 0</span>
-                                <span className="text-sky-800">Mín. 6m ({timeline.fechaMin6mStr})</span>
-                                <span className="text-emerald-800">
-                                  Límite {mesesLimite}m ({timeline.fechaLimiteStr})
-                                </span>
-                              </div>
-                            </div>
-
-                            <div className="grid grid-cols-3 gap-1.5 text-center pt-1">
-                              <div className="bg-white rounded-lg p-1.5 border border-slate-200">
-                                <span className="text-[9px] text-slate-500 block">Transcurrido</span>
-                                <span className="text-xs font-black text-indigo-950">{timeline.mesesTranscurridos} meses</span>
-                              </div>
-                              <div className="bg-white rounded-lg p-1.5 border border-slate-200">
-                                <span className="text-[9px] text-slate-500 block">Habilita entrega</span>
-                                <span className="text-[11px] font-bold text-sky-800">{timeline.fechaMin6mStr}</span>
-                              </div>
-                              <div className="bg-white rounded-lg p-1.5 border border-slate-200">
-                                <span className="text-[9px] text-slate-500 block">Vencimiento</span>
-                                <span className={`text-[11px] font-bold ${timeline.diasRestantes < 0 ? 'text-rose-700' : 'text-emerald-800'}`}>
-                                  {timeline.fechaLimiteStr}
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                        ) : (
-                          <p className="text-[11px] text-slate-600 bg-white/80 p-2.5 rounded-lg border border-dashed border-indigo-200">
-                            Cargá la fecha en que el Departamento aprobó tu inscripción para visualizar automáticamente la ventana mínima de <b>6 meses</b> y el límite máximo de <b>18 meses</b>.
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
-                        <button
-                          type="button"
-                          onClick={() => handleUpdateMateria(mat.id, 'tesisEtapaTab', 'etapa1')}
-                          className={`py-1.5 px-2 rounded-lg text-[11px] font-bold transition ${etapaTesisTab === 'etapa1' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
-                        >
-                          1. Inscripción
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleUpdateMateria(mat.id, 'tesisEtapaTab', 'etapa2')}
-                          className={`py-1.5 px-2 rounded-lg text-[11px] font-bold transition ${etapaTesisTab === 'etapa2' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
-                        >
-                          2. Desarrollo
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleUpdateMateria(mat.id, 'tesisEtapaTab', 'etapa3')}
-                          className={`py-1.5 px-2 rounded-lg text-[11px] font-bold transition ${etapaTesisTab === 'etapa3' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
-                        >
-                          3. Defensa
-                        </button>
-                      </div>
-
-                      {etapaTesisTab === 'etapa1' && (
-                        <div className="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
-                          <span className="text-[11px] font-bold uppercase text-indigo-950 block">
-                            1. Inscripción del Proyecto y Dirección
-                          </span>
-                          <div>
-                            <label className="text-[10px] font-bold text-slate-600 block mb-1">Título / Tema propuesto de Tesis</label>
-                            <input
-                              type="text"
-                              placeholder="Ej: Etnografía de las prácticas..."
-                              value={st.tesisTitulo || ''}
-                              onChange={(e) => handleUpdateMateria(mat.id, 'tesisTitulo', e.target.value)}
-                              className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold"
-                            />
-                          </div>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <div>
-                              <label className="text-[10px] font-bold text-slate-600 block mb-1">Director/a *</label>
-                              <input
-                                type="text"
-                                placeholder="Nombre y categoría (Prof./CONICET/JTP)"
-                                value={st.tesisDirector || ''}
-                                onChange={(e) => handleUpdateMateria(mat.id, 'tesisDirector', e.target.value)}
-                                className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs"
-                              />
-                            </div>
-                            <div>
-                              <label className="text-[10px] font-bold text-slate-600 block mb-1">Codirector/a (Opcional)</label>
-                              <input
-                                type="text"
-                                placeholder="Nombre del codirector/a"
-                                value={st.tesisCodirector || ''}
-                                onChange={(e) => handleUpdateMateria(mat.id, 'tesisCodirector', e.target.value)}
-                                className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs"
-                              />
-                            </div>
-                          </div>
-                          <div>
-                            <label className="text-[10px] font-bold text-slate-600 block mb-1">N° Expediente TAD-UBA / Ficha de seguimiento</label>
-                            <input
-                              type="text"
-                              placeholder="Ej: EX-2026-01234567- -UBA-DME#FFYL"
-                              value={st.tesisExpedienteTAD || ''}
-                              onChange={(e) => handleUpdateMateria(mat.id, 'tesisExpedienteTAD', e.target.value)}
-                              className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs font-mono"
-                            />
-                          </div>
-                          <div className="space-y-1.5 pt-1">
-                            <span className="text-[10px] font-bold uppercase text-slate-500 block">Checklist de requisitos previos</span>
-                            {[
-                              { key: 'tesisReq20Mat', label: 'CBC + al menos 20 asignaturas aprobadas (sin contar idiomas)' },
-                              { key: 'tesisReqCensoCBC', label: 'Censo actualizado y certificado definitivo CBC en DTA' },
-                              { key: 'tesisReqNotaTAD', label: 'Nota modelo firmada por director/a + grilla enviada por TAD-UBA' }
-                            ].map((item) => (
-                              <label key={item.key} className="flex items-start gap-2 text-xs text-slate-700 bg-white p-2 rounded-lg border border-slate-200 cursor-pointer">
-                                <input
-                                  type="checkbox"
-                                  checked={Boolean(st[item.key])}
-                                  onChange={(e) => handleUpdateMateria(mat.id, item.key, e.target.checked)}
-                                  className="mt-0.5 rounded text-indigo-600"
-                                />
-                                <span>{item.label}</span>
-                              </label>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {etapaTesisTab === 'etapa2' && (
-                        <div className="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
-                          <span className="text-[11px] font-bold uppercase text-indigo-950 block">
-                            2. Avance de Redacción y Pautas FFyL
-                          </span>
-                          <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-2">
-                            <div className="flex items-center justify-between">
-                              <label className="text-[11px] font-bold text-slate-700">Páginas redactadas (mínimo 50 págs.)</label>
-                              <span className="text-xs font-black text-indigo-700">{paginasActuales} / 50 págs. ({pctPaginas}%)</span>
-                            </div>
-                            <input
-                              type="number"
-                              min="0"
-                              max="500"
-                              placeholder="Cantidad de páginas actuales"
-                              value={st.tesisPaginas || ''}
-                              onChange={(e) => handleUpdateMateria(mat.id, 'tesisPaginas', e.target.value)}
-                              className="w-full bg-slate-50 border border-slate-300 rounded-lg p-1.5 text-xs font-bold"
-                            />
-                            <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
-                              <div
-                                style={{ width: `${pctPaginas}%` }}
-                                className={`h-full transition-all ${paginasActuales >= 50 ? 'bg-emerald-500' : 'bg-indigo-600'}`}
-                              />
-                            </div>
-                          </div>
-
-                          <div className="space-y-1.5">
-                            <span className="text-[10px] font-bold uppercase text-slate-500 block">Pautas editoriales estándar FFyL</span>
-                            {[
-                              { key: 'tesisFormatoTipografia', label: 'Times New Roman 12, interlineado 1,5 y márgenes de 3 cm' },
-                              { key: 'tesisFormatoEstructura', label: 'Carátula, resumen, índice, introducción, desarrollo, conclusiones y bibliografía' }
-                            ].map((item) => (
-                              <label key={item.key} className="flex items-start gap-2 text-xs text-slate-700 bg-white p-2 rounded-lg border border-slate-200 cursor-pointer">
-                                <input
-                                  type="checkbox"
-                                  checked={Boolean(st[item.key])}
-                                  onChange={(e) => handleUpdateMateria(mat.id, item.key, e.target.checked)}
-                                  className="mt-0.5 rounded text-indigo-600"
-                                />
-                                <span>{item.label}</span>
-                              </label>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {etapaTesisTab === 'etapa3' && (
-                        <div className="space-y-3 bg-indigo-50/70 p-4 rounded-xl border border-indigo-200">
-                          <span className="text-[11px] font-bold uppercase text-indigo-950 block">
-                            3. Entrega Final, Jurado y Defensa Oral
-                          </span>
-
-                          <div className="space-y-1.5">
-                            <span className="text-[10px] font-bold uppercase text-indigo-900 block">Documentación TAD-UBA (100% plan aprobado)</span>
-                            {[
-                              { key: 'tesisFinalPlanCompleto', label: 'Totalidad de materias, seminarios e idiomas aprobados' },
-                              { key: 'tesisFinal3Archivos', label: '3 archivos subidos: Nota avalada (con 3 temas orales), DDJJ y PDF final' }
-                            ].map((item) => (
-                              <label key={item.key} className="flex items-start gap-2 text-xs text-slate-700 bg-white p-2 rounded-lg border border-indigo-200 cursor-pointer">
-                                <input
-                                  type="checkbox"
-                                  checked={Boolean(st[item.key])}
-                                  onChange={(e) => handleUpdateMateria(mat.id, item.key, e.target.checked)}
-                                  className="mt-0.5 rounded text-indigo-600"
-                                />
-                                <span>{item.label}</span>
-                              </label>
-                            ))}
-                          </div>
-
-                          <div>
-                            <label className="text-[10px] font-bold text-indigo-900 block mb-1">Tribunal evaluador (3 profesores designados)</label>
-                            <input
-                              type="text"
-                              placeholder="Ej: Prof. A, Prof. B, Prof. C"
-                              value={st.tesisJurado || ''}
-                              onChange={(e) => handleUpdateMateria(mat.id, 'tesisJurado', e.target.value)}
-                              className="w-full bg-white border border-indigo-300 rounded-lg p-1.5 text-xs"
-                            />
-                          </div>
-
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <div>
-                              <label className="text-[10px] font-bold text-indigo-900 block mb-1">Fecha entrega ejemplar PDF</label>
-                              <input
-                                type="date"
-                                value={fechaEntregaFinal}
-                                onChange={(e) => handleUpdateMateria(mat.id, 'tesisFechaEntregaFinal', e.target.value)}
-                                className="w-full bg-white border border-indigo-300 rounded-lg p-1.5 text-xs font-semibold"
-                              />
-                              {fechaMinDefensaStr && (
-                                <span className="text-[10px] font-bold text-indigo-700 block mt-1">
-                                  Defensa habilitada desde: {fechaMinDefensaStr} (+30 días)
-                                </span>
-                              )}
-                            </div>
-                            <div>
-                              <label className="text-[10px] font-bold text-indigo-900 block mb-1">Fecha / Año Defensa Oral</label>
-                              <input
-                                type="text"
-                                placeholder="Ej: 15/11/2026 o 2026"
-                                value={st.anioCursada || ''}
-                                onChange={(e) => handleUpdateMateria(mat.id, 'anioCursada', e.target.value)}
-                                className="w-full bg-white border border-indigo-300 rounded-lg p-1.5 text-xs font-semibold"
-                              />
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-2 gap-2 pt-1">
-                            <div>
-                              <label className="text-[10px] font-bold text-indigo-900 block mb-1">Nota Defensa Final (0 a 10)</label>
-                              <input
-                                type="number"
-                                min="0"
-                                max="10"
-                                placeholder="Nota"
-                                value={st.trabajoFinal || ''}
-                                onChange={(e) => handleUpdateMateria(mat.id, 'trabajoFinal', e.target.value)}
-                                className="w-full bg-white border border-indigo-300 rounded-lg p-2 text-xs font-bold text-indigo-950"
-                              />
-                            </div>
-                            <div>
-                              <label className="text-[10px] font-bold text-indigo-900 block mb-1">Dictamen / Mención</label>
-                              <input
-                                type="text"
-                                placeholder="Ej: Aprobada, Sobresaliente"
-                                value={st.trabajoPractico || ''}
-                                onChange={(e) => handleUpdateMateria(mat.id, 'trabajoPractico', e.target.value)}
-                                className="w-full bg-white border border-indigo-300 rounded-lg p-2 text-xs font-semibold"
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      )}
+                    <div className="bg-sky-50/80 border border-sky-200 rounded-2xl p-4 space-y-2">
+                      <span className="text-[11px] font-black uppercase tracking-wide text-sky-950 block">
+                        Seguimiento académico de la asignatura
+                      </span>
+                      <p className="text-xs text-slate-600 leading-relaxed">
+                        Se retiró el listado extenso de tesis dentro de la libreta para liberar espacio visual y mantener el diseño limpio del prototipo.
+                      </p>
                     </div>
                   );
                 }
@@ -5659,7 +5271,7 @@ export default function App() {
               </div>
               )}
 
-              <button onClick={() => setActiveDetailMateria(null)} className="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-2.5 rounded-xl transition">Guardar y Cerrar</button>
+              <button onClick={() => setActiveDetailMateria(null)} className="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs py-3 rounded-2xl shadow-sm transition">Guardar y Cerrar</button>
             </div>
           </div>
         );
@@ -5668,7 +5280,7 @@ export default function App() {
       {showSeminarioModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 space-y-5 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b pb-3">
+            <div className="flex items-start justify-between gap-4 border-b border-[#e7e2d8] pb-4 bg-white -mx-6 -mt-6 px-6 pt-6 sm:-mx-7 sm:-mt-7 sm:px-7 sm:pt-7 rounded-t-3xl">
               <h3 className="text-base font-black text-slate-900 flex items-center gap-2"><Bookmark className="w-4 h-4 text-sky-600" /> Catálogo de Seminarios</h3>
               <button onClick={() => { limpiarFormularioSeminario(); setShowSeminarioModal(false); }} className="text-slate-400 font-bold text-xl">×</button>
             </div>
