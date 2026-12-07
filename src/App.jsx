@@ -1726,8 +1726,10 @@ export default function App() {
 
       const cbcIds = new Set(resolverFuenteBloque(PLANS_DATA[selectedPlan]?.cbc || [], 'cbc').map(c => c.id));
       const cfgIds = new Set(getCfgMateriasActuales().map(c => c.id));
+      const idiomasIdsUpdate = new Set(resolverFuenteBloque(PLANS_DATA[selectedPlan]?.idiomas || [], 'idiomas').map(i => i.id));
       const esMateriaCBC = cbcIds.has(id);
       const esMateriaCFG = cfgIds.has(id);
+      const esMateriaIdioma = idiomasIdsUpdate.has(id);
 
       if (field === 'trabajoFinal') {
         updatedMat.nota = value;
@@ -1791,6 +1793,16 @@ export default function App() {
             }
           } else if (notaParcialesRedondeada !== null) {
             updatedMat.nota = notaParcialesRedondeada.toString();
+          }
+        } else if (esMateriaIdioma) {
+          const validasIdioma = [p1, p2, p3].filter(n => !isNaN(n) && n >= 0);
+          if (notaAprobadaFinal !== undefined) {
+            updatedMat.nota = notaAprobadaFinal.toString();
+          } else if (validasIdioma.length > 0) {
+            const promIdioma = validasIdioma.reduce((a, b) => a + b, 0) / validasIdioma.length;
+            updatedMat.nota = redondearFFyL(promIdioma).toString();
+          } else {
+            updatedMat.nota = '';
           }
         } else {
           if (notaAprobadaFinal !== undefined) {
@@ -2171,7 +2183,7 @@ export default function App() {
     const st = studentData[selectedPlan]?.[m.id] || {};
     const esIdiomaItem = idiomasIds.has(m.id) || (m.etapa || '').toLowerCase().includes('idioma');
 
-    if (st.estado === 'aprobada' && !esIdiomaItem) {
+    if (st.estado === 'aprobada' && (!esIdiomaItem || activeBlock === 'idiomas')) {
       horasAvanzadasBloque += hs;
     }
   });
@@ -3818,7 +3830,30 @@ export default function App() {
                         <button onClick={() => handleUpdateMateria(m.id, 'estado', 'regularizada')} className={`px-2.5 py-1 text-xs font-bold rounded-lg ${st.estado === 'regularizada' ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-500'}`}>Reg.</button>
                         <button onClick={() => handleUpdateMateria(m.id, 'estado', 'aprobada')} className={`px-2.5 py-1 text-xs font-bold rounded-lg ${st.estado === 'aprobada' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-500'}`}>Aprob.</button>
                       </div>
-                      {!esIdiomaCard && (st.estado === 'aprobada' || ((esMateriaCBC || cfgIdsSet.has(m.id) || cfoIdsSet.has(m.id)) && st.nota !== '')) && (
+                      {esIdiomaCard ? (
+                        (() => {
+                          const p1Id = parseFloat(st.parcial1);
+                          const p2Id = parseFloat(st.parcial2);
+                          const p3Id = parseFloat(st.parcial3);
+                          const validasId = [p1Id, p2Id, p3Id].filter(n => !isNaN(n) && n >= 0);
+                          const notaCalculadaId = validasId.length > 0
+                            ? redondearFFyL(validasId.reduce((a, b) => a + b, 0) / validasId.length).toString()
+                            : '';
+                          const notaMostradaId = st.nota !== undefined && st.nota !== '' ? st.nota : notaCalculadaId;
+                          return (st.estado === 'aprobada' || notaMostradaId !== '') ? (
+                            <input
+                              type="number"
+                              min="0"
+                              max="10"
+                              placeholder="Nota"
+                              title="Nota final (promedio de parciales 1, 2 y 3)"
+                              value={notaMostradaId}
+                              onChange={(e) => handleUpdateMateria(m.id, 'nota', e.target.value)}
+                              className="w-12 text-center bg-white border border-emerald-300 text-emerald-900 text-xs font-bold rounded-md py-1"
+                            />
+                          ) : null;
+                        })()
+                      ) : (st.estado === 'aprobada' || ((esMateriaCBC || cfgIdsSet.has(m.id) || cfoIdsSet.has(m.id)) && st.nota !== '')) && (
                         <input type="number" min="0" max="10" placeholder="Nota" value={st.nota || ''} onChange={(e) => handleUpdateMateria(m.id, 'nota', e.target.value)} className="w-12 text-center bg-white border border-emerald-300 text-emerald-900 text-xs font-bold rounded-md py-1" />
                       )}
                     </div>
@@ -4991,7 +5026,21 @@ export default function App() {
                       </div>
                     )}
 
-                    {!esCBC && !esCFG && logroPromocion && (
+                    {esIdioma && [p1, p2, p3].some(n => !isNaN(n) && n >= 0) && (() => {
+                      const validasIdModal = [p1, p2, p3].filter(n => !isNaN(n) && n >= 0);
+                      const promExactoId = validasIdModal.reduce((a, b) => a + b, 0) / validasIdModal.length;
+                      const notaRedondeadaId = redondearFFyL(promExactoId);
+                      return (
+                        <div className={`p-3 rounded-xl text-xs font-bold flex items-center gap-2 ${notaRedondeadaId >= 4 ? 'bg-emerald-100 text-emerald-950 border border-emerald-300' : 'bg-red-100 text-red-950 border border-red-300'}`}>
+                          <Award className="w-4 h-4 shrink-0" />
+                          <span>
+                            Promedio parciales ({validasIdModal.length}/3): {promExactoId.toFixed(2)} · Nota final redondeada: <strong>{notaRedondeadaId}</strong>.
+                          </span>
+                        </div>
+                      );
+                    })()}
+
+                    {!esCBC && !esCFG && !esIdioma && logroPromocion && (
                       <div className="p-3 rounded-xl text-xs font-bold flex items-center gap-2 bg-emerald-100 text-emerald-950 border border-emerald-300">
                         <Award className="w-4 h-4 shrink-0" />
                         <span>¡Promocionada! Promedio de parciales: {promedioParcialesCalc.toFixed(1)}</span>
