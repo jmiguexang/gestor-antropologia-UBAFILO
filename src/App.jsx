@@ -3649,7 +3649,13 @@ export default function App() {
                              (selectedPlan === '2023' ? buscarCodigoPorNombreYCatedra(m.name || '', st.catedraAreaTematicaCFO || st.customName || m.catedra || '') : ''))
                 ).trim();
 
-                const catedraSeleccionadaEstudiante = (esSeminarioCatalogoCard || esSlotSeminarioCard || esElectivaLibreCard)
+                const esIdiomaCard =
+                  (m.bloque || '').toLowerCase() === 'idiomas' ||
+                  idiomasIds.has(m.id) ||
+                  (m.etapa || '').toLowerCase().includes('idioma');
+                const idiomaElegidoCard = esIdiomaCard ? (st.customName || '').trim() : '';
+
+                const catedraSeleccionadaEstudiante = (esSeminarioCatalogoCard || esSlotSeminarioCard || esElectivaLibreCard || esIdiomaCard)
                   ? ''
                   : esSemInvSocioculturalAnualCard
                     ? normalizarEtiquetaCatedra(st.catedraAreaTematicaCFO || st.customName || '')
@@ -3658,7 +3664,7 @@ export default function App() {
                       : esMateriaMetodologicaEjercicioCard
                         ? catedraMetEjCard
                         : normalizarEtiquetaCatedra(st.customName || '');
-                const catedrasDisponiblesMateria = (esSeminarioCatalogoCard || esSlotSeminarioCard || esElectivaLibreCard)
+                const catedrasDisponiblesMateria = (esSeminarioCatalogoCard || esSlotSeminarioCard || esElectivaLibreCard || esIdiomaCard)
                   ? []
                   : esMateriaMetodologicaEjercicioCard
                     ? (catedraMetEjCard ? [catedraMetEjCard] : [])
@@ -3667,7 +3673,7 @@ export default function App() {
                       : Array.isArray(m.catedras) && m.catedras.length > 0
                         ? m.catedras.map(normalizarEtiquetaCatedra).filter(Boolean)
                         : parsearListaCatedras(m.catedra || '');
-                const catedraRespaldo = (esSeminarioCatalogoCard || esSlotSeminarioCard || esElectivaLibreCard)
+                const catedraRespaldo = (esSeminarioCatalogoCard || esSlotSeminarioCard || esElectivaLibreCard || esIdiomaCard)
                   ? ''
                   : esSemInvSocioculturalAnualCard
                     ? catedraSeleccionadaEstudiante
@@ -3742,13 +3748,17 @@ export default function App() {
                           </span>
                         )}
                         {etapaParaMostrar && <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">{etapaParaMostrar}</span>}
-                        {esSeminarioCard64 ? (
+                        {esIdiomaCard ? (
+                          <span className={`text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full border ${esPromocional ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}`}>
+                            {esPromocional ? '✨ Promoción directa' : '📝 Examen final obligatorio'}
+                          </span>
+                        ) : esSeminarioCard64 ? (
                           <span className="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full border bg-sky-50 text-sky-800 border-sky-200">
                             {st.modalidadCursada ? `${iconoModalidadCard} Modalidad: ${st.modalidadCursada}` : `${iconoModalidadCard} Modalidad sin elegir`}
                           </span>
                         ) : (
                           <span className={`text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full border ${esPromocional ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}`}>
-                            {esPromocional ? '✨ Promocional' : '📝 Examen Final Obligatorio'}
+                            {esPromocional ? '✨ Promoción directa' : '📝 Examen final obligatorio'}
                           </span>
                         )}
                         <span
@@ -3774,7 +3784,11 @@ export default function App() {
                           {esElectivaLibreCard && origenElectivaLibreTexto && (
                             <p className="text-[11px] font-medium text-slate-500 mt-0.5">{origenElectivaLibreTexto}</p>
                           )}
-                          {esSeminarioCatalogoCard ? (
+                          {esIdiomaCard ? (
+                            idiomaElegidoCard && (
+                              <p className="text-xs font-semibold text-sky-700 mt-0.5">{idiomaElegidoCard}</p>
+                            )
+                          ) : esSeminarioCatalogoCard ? (
                             docentesSeminarioCatalogoCard && (
                               <p className="text-xs font-semibold text-sky-700 mt-0.5">{docentesSeminarioCatalogoCard}</p>
                             )
@@ -3804,7 +3818,7 @@ export default function App() {
                         <button onClick={() => handleUpdateMateria(m.id, 'estado', 'regularizada')} className={`px-2.5 py-1 text-xs font-bold rounded-lg ${st.estado === 'regularizada' ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-500'}`}>Reg.</button>
                         <button onClick={() => handleUpdateMateria(m.id, 'estado', 'aprobada')} className={`px-2.5 py-1 text-xs font-bold rounded-lg ${st.estado === 'aprobada' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-500'}`}>Aprob.</button>
                       </div>
-                      {(st.estado === 'aprobada' || ((esMateriaCBC || cfgIdsSet.has(m.id) || cfoIdsSet.has(m.id)) && st.nota !== '')) && (
+                      {!esIdiomaCard && (st.estado === 'aprobada' || ((esMateriaCBC || cfgIdsSet.has(m.id) || cfoIdsSet.has(m.id)) && st.nota !== '')) && (
                         <input type="number" min="0" max="10" placeholder="Nota" value={st.nota || ''} onChange={(e) => handleUpdateMateria(m.id, 'nota', e.target.value)} className="w-12 text-center bg-white border border-emerald-300 text-emerald-900 text-xs font-bold rounded-md py-1" />
                       )}
                     </div>
@@ -4053,7 +4067,7 @@ export default function App() {
           (!esPromocional && instanciasCFG.length === 2 && notaParcialesCFG !== null && notaParcialesCFG < 4)
         );
 
-        const ocultarTercerParcial = esCBC || (esCFG && !esPromocional);
+        const ocultarTercerParcial = !esIdioma && (esCBC || (esCFG && !esPromocional));
         const aplazosCBCList = Array.isArray(st.aplazosCBC) ? st.aplazosCBC : [];
         const aplazosCFGList = Array.isArray(st.aplazosCFG) ? st.aplazosCFG : [];
         const aplazosCFOList = Array.isArray(st.aplazosCFO) ? st.aplazosCFO : [];
@@ -4073,6 +4087,10 @@ export default function App() {
                           : (st.materiaAreaTematicaCFO || mat.name)}
                   </h3>
                   {!(esCFO && esSlotPstCFO(mat.name || '') && esSeminarioCargadoCatalogo) && !esElectivaLibreUBA && (() => {
+                    if (esIdioma) {
+                      const idiomaElegidoModal = (st.customName || '').trim();
+                      return idiomaElegidoModal ? <p className="text-xs font-bold text-sky-700 mt-0.5">{idiomaElegidoModal}</p> : null;
+                    }
                     if (esMateriaMetodologicaEjercicio) {
                       const selMet = (st.customName || '').trim();
                       if (!selMet) return null;
@@ -4881,12 +4899,12 @@ export default function App() {
                 </div>
               )}
 
-              {!esIdioma && !esSeminarioCuatrimestral64 && (
+              {!esSeminarioCuatrimestral64 && (
                 <div className="space-y-2">
                   <label className="text-xs font-bold uppercase text-slate-700 block">Régimen de aprobación:</label>
                   <div className="grid grid-cols-2 gap-2">
-                    <button onClick={() => handleUpdateMateria(mat.id, 'regimen', 'promocion')} className={`py-2 rounded-xl text-xs font-bold border ${esPromocional ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-white text-slate-700 border-slate-300'}`}>✨ Promoción Directa</button>
-                    <button onClick={() => handleUpdateMateria(mat.id, 'regimen', 'final')} className={`py-2 rounded-xl text-xs font-bold border ${!esPromocional ? 'bg-amber-500 text-white border-amber-600' : 'bg-white text-slate-700 border-slate-300'}`}>📝 Examen Final Obligatorio</button>
+                    <button type="button" onClick={() => handleUpdateMateria(mat.id, 'regimen', 'promocion')} className={`py-2 rounded-xl text-xs font-bold border ${esPromocional ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-white text-slate-700 border-slate-300'}`}>✨ Promoción directa</button>
+                    <button type="button" onClick={() => handleUpdateMateria(mat.id, 'regimen', 'final')} className={`py-2 rounded-xl text-xs font-bold border ${!esPromocional ? 'bg-amber-500 text-white border-amber-600' : 'bg-white text-slate-700 border-slate-300'}`}>📝 Examen final obligatorio</button>
                   </div>
                 </div>
               )}
@@ -4917,23 +4935,7 @@ export default function App() {
                   );
                 }
 
-                if (esIdioma) {
-                  return (
-                    <div className="space-y-3 bg-sky-50/50 p-4 rounded-xl border border-sky-200">
-                      <span className="text-[11px] font-bold uppercase text-sky-900 block">Aprobación de Idioma:</span>
-                      <div className="grid grid-cols-2 gap-2">
-                        <div>
-                          <label className="text-[10px] font-bold text-sky-800 block mb-1">Nivel / Estado</label>
-                          <input type="text" placeholder="Ej: Nivel I Aprobado" value={st.trabajoPractico || ''} onChange={(e) => handleUpdateMateria(mat.id, 'trabajoPractico', e.target.value)} className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs font-semibold" />
-                        </div>
-                        <div>
-                          <label className="text-[10px] font-bold text-sky-800 block mb-1">Año Aprobación</label>
-                          <input type="text" placeholder="Ej: 2025" value={st.anioCursada || ''} onChange={(e) => handleUpdateMateria(mat.id, 'anioCursada', e.target.value)} className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs font-semibold" />
-                        </div>
-                      </div>
-                    </div>
-                  );
-                }
+
 
                 if (esSeminarioCuatrimestral64) {
                   return (
@@ -5105,10 +5107,10 @@ export default function App() {
                       </div>
                     )}
 
-                    {esCFO && !esTesisMat && (
+                    {(esCFO || esIdioma) && !esTesisMat && (
                       <div className="pt-2 border-t border-slate-200 space-y-2">
                         <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-bold uppercase text-red-700 block">Aplazos de {etiquetaBloqueEspecifico} (opcional):</span>
+                          <span className="text-[11px] font-bold uppercase text-red-700 block">Aplazos de {esIdioma ? 'Idiomas' : etiquetaBloqueEspecifico} (opcional):</span>
                           <button
                             type="button"
                             onClick={() => handleUpdateMateria(mat.id, 'aplazosCFO', [...aplazosCFOList, ''])}
@@ -5157,20 +5159,27 @@ export default function App() {
                 );
               })()}
 
-              {!esIdioma && !esSeminarioCuatrimestral64 && !(mat.isTesis || mat.id.toLowerCase().includes('tesis') || mat.name.toLowerCase().includes('tesis')) && (
+              {!esSeminarioCuatrimestral64 && !(mat.isTesis || mat.id.toLowerCase().includes('tesis') || mat.name.toLowerCase().includes('tesis')) && (
                 <div className="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
                   <span className="text-[11px] font-bold uppercase text-slate-600 flex items-center gap-1.5"><CheckSquare className="w-3.5 h-3.5 text-sky-600" /> Cursada</span>
-                  <div className="grid grid-cols-3 gap-2">
-                    <div>
-                      <span className="text-[10px] font-bold text-slate-500 block mb-1">Comisión</span>
-                      <input type="text" placeholder="Ej: Com. 2" value={st.comision || ''} onChange={(e) => handleUpdateMateria(mat.id, 'comision', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs font-semibold" />
-                    </div>
+                  <div className={`grid ${esIdioma ? 'grid-cols-2' : 'grid-cols-3'} gap-2`}>
+                    {!esIdioma && (
+                      <div>
+                        <span className="text-[10px] font-bold text-slate-500 block mb-1">Comisión</span>
+                        <input type="text" placeholder="Ej: Com. 2" value={st.comision || ''} onChange={(e) => handleUpdateMateria(mat.id, 'comision', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs font-semibold" />
+                      </div>
+                    )}
                     <div>
                       <span className="text-[10px] font-bold text-slate-500 block mb-1">Año</span>
-                      <input type="text" placeholder="Ej: 2026" value={st.anioCursada || ''} onChange={(e) => handleUpdateMateria(mat.id, 'anioCursada', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs font-semibold" />
+                      <select value={st.anioCursada || ''} onChange={(e) => handleUpdateMateria(mat.id, 'anioCursada', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs font-semibold">
+                        <option value="">-- Elegir año --</option>
+                        {ANIOS_OPCIONES.map((yr) => (
+                          <option key={yr} value={yr}>{yr}</option>
+                        ))}
+                      </select>
                     </div>
                     <div>
-                      <span className="text-[10px] font-bold text-slate-500 block mb-1">Cuatrimestre</span>
+                      <span className="text-[10px] font-bold text-slate-500 block mb-1">{esIdioma ? 'Período' : 'Cuatrimestre'}</span>
                       <select value={st.cuatrimestreCursada || ''} onChange={(e) => handleUpdateMateria(mat.id, 'cuatrimestreCursada', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs font-semibold">
                         <option value="">-- Elegir --</option>
                         <option value="1° Cuatrimestre">1° Cuatrimestre</option>
@@ -5184,38 +5193,42 @@ export default function App() {
               )}
 
               <div className="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
-                <span className="text-[11px] font-bold uppercase text-slate-600 flex items-center gap-1.5"><Users className="w-3.5 h-3.5 text-sky-600" /> Docentes y Contactos</span>
+                <span className="text-[11px] font-bold uppercase text-slate-600 flex items-center gap-1.5"><Users className="w-3.5 h-3.5 text-sky-600" /> {esIdioma ? 'Profesor y Correo' : 'Docentes y Contactos'}</span>
                 <div className="space-y-2.5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div>
-                      <span className="text-[10px] font-bold text-slate-500 block mb-1">Docente / Cátedra 1</span>
-                      <input type="text" placeholder="Nombre del docente" value={st.docente1 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'docente1', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs" />
+                      <span className="text-[10px] font-bold text-slate-500 block mb-1">{esIdioma ? 'Profesor' : 'Docente / Cátedra 1'}</span>
+                      <input type="text" placeholder={esIdioma ? 'Nombre del profesor' : 'Nombre del docente'} value={st.docente1 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'docente1', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs" />
                     </div>
                     <div>
-                      <span className="text-[10px] font-bold text-slate-500 block mb-1">Correo Docente 1</span>
-                      <input type="email" placeholder="correo1@filo.uba.ar" value={st.emailDocente1 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'emailDocente1', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs" />
+                      <span className="text-[10px] font-bold text-slate-500 block mb-1">{esIdioma ? 'Correo' : 'Correo Docente 1'}</span>
+                      <input type="email" placeholder="correo@filo.uba.ar" value={st.emailDocente1 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'emailDocente1', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs" />
                     </div>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <div>
-                      <span className="text-[10px] font-bold text-slate-500 block mb-1">Docente / Cátedra 2</span>
-                      <input type="text" placeholder="Nombre del docente" value={st.docente2 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'docente2', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs" />
-                    </div>
-                    <div>
-                      <span className="text-[10px] font-bold text-slate-500 block mb-1">Correo Docente 2</span>
-                      <input type="email" placeholder="correo2@filo.uba.ar" value={st.emailDocente2 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'emailDocente2', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs" />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <div>
-                      <span className="text-[10px] font-bold text-slate-500 block mb-1">Docente / Cátedra 3</span>
-                      <input type="text" placeholder="Nombre del docente" value={st.docente3 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'docente3', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs" />
-                    </div>
-                    <div>
-                      <span className="text-[10px] font-bold text-slate-500 block mb-1">Correo Docente 3</span>
-                      <input type="email" placeholder="correo3@filo.uba.ar" value={st.emailDocente3 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'emailDocente3', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs" />
-                    </div>
-                  </div>
+                  {!esIdioma && (
+                    <>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                          <span className="text-[10px] font-bold text-slate-500 block mb-1">Docente / Cátedra 2</span>
+                          <input type="text" placeholder="Nombre del docente" value={st.docente2 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'docente2', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs" />
+                        </div>
+                        <div>
+                          <span className="text-[10px] font-bold text-slate-500 block mb-1">Correo Docente 2</span>
+                          <input type="email" placeholder="correo2@filo.uba.ar" value={st.emailDocente2 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'emailDocente2', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs" />
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                          <span className="text-[10px] font-bold text-slate-500 block mb-1">Docente / Cátedra 3</span>
+                          <input type="text" placeholder="Nombre del docente" value={st.docente3 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'docente3', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs" />
+                        </div>
+                        <div>
+                          <span className="text-[10px] font-bold text-slate-500 block mb-1">Correo Docente 3</span>
+                          <input type="email" placeholder="correo3@filo.uba.ar" value={st.emailDocente3 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'emailDocente3', e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs" />
+                        </div>
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
 
