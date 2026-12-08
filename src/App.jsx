@@ -3830,7 +3830,7 @@ export default function App() {
                       ? materiaElegidaAreaCFO
                       : esSeminarioCatalogoCard && (st.customName || '').trim()
                         ? limpiarTituloSeminarioCFO((st.customName || '').trim())
-                        : (esElectivaLibreCard || esMateriaMetodologicaEjercicioCard || esElectivaArqueologiaCard || esElectivaProfesoradoCard) && (st.customName || '').trim()
+                        : (esElectivaLibreCard || esMateriaMetodologicaEjercicioCard || esElectivaArqueologiaCard || esElectivaProfesoradoCard || (selectedPlan === '1985' && (esCFOMat || activeBlock === 'cfo') && (nombreMatCardLower.includes('psicología') || nombreMatCardLower.includes('psicologia') || nombreMatCardLower.includes('sociología') || nombreMatCardLower.includes('sociologia')))) && (st.customName || '').trim()
                           ? (st.customName || '').trim()
                           : m.name;
                 const horasAreaPersonalizadas =
@@ -4105,13 +4105,21 @@ export default function App() {
           selectedPlan === '1985' &&
           esCFO &&
           (nombreMatLower.includes('psicología general o evolutiva') ||
-            nombreMatLower.includes('psicologia general o evolutiva'));
+            nombreMatLower.includes('psicologia general o evolutiva') ||
+            nombreMatLower.includes('psicología general') ||
+            nombreMatLower.includes('psicologia general') ||
+            nombreMatLower.includes('psicología evolutiva') ||
+            nombreMatLower.includes('psicologia evolutiva'));
 
         const esTeoriaSociologica1985CFO =
           selectedPlan === '1985' &&
           esCFO &&
           (nombreMatLower.includes('teoría sociológica o sociología de la educación') ||
-            nombreMatLower.includes('teoria sociologica o sociologia de la educacion'));
+            nombreMatLower.includes('teoria sociologica o sociologia de la educacion') ||
+            nombreMatLower.includes('teoría sociológica') ||
+            nombreMatLower.includes('teoria sociologica') ||
+            nombreMatLower.includes('sociología de la educación') ||
+            nombreMatLower.includes('sociologia de la educacion'));
 
         const esElectivaArqueologiaCFO =
           esCFO &&
@@ -4222,7 +4230,7 @@ export default function App() {
                       ? st.materiaElectivaCBC
                       : (esSlotPstCFO(mat.name || '') && (Boolean(st.desdeCatalogoSeminarios) || Boolean((st.customName || '').trim())))
                         ? limpiarTituloSeminarioCFO((st.customName || '').trim())
-                        : (esElectivaLibreUBA || esMateriaMetodologicaEjercicio || esElectivaArqueologiaCFO || esElectivaProfCFG || esElectivaCsEducacionCFE) && (st.customName || '').trim()
+                        : (esElectivaLibreUBA || esMateriaMetodologicaEjercicio || esElectivaArqueologiaCFO || esElectivaProfCFG || esElectivaCsEducacionCFE || esPsicologia1985CFO || esTeoriaSociologica1985CFO) && (st.customName || '').trim()
                           ? (st.customName || '').trim()
                           : (st.materiaAreaTematicaCFO || mat.name)}
                   </h3>
@@ -4633,7 +4641,30 @@ export default function App() {
                   <label className="text-xs font-bold uppercase text-sky-900 block">Seleccione la materia:</label>
                   <select
                     value={st.customName || ''}
-                    onChange={(e) => handleUpdateMateria(mat.id, 'customName', e.target.value)}
+                    onChange={(e) => {
+                      const selNombre = e.target.value;
+                      handleUpdateMateria(mat.id, 'customName', selNombre);
+                      if (!selNombre) {
+                        handleUpdateMateria(mat.id, 'codigoOptativa', '');
+                        handleUpdateMateria(mat.id, 'catedraAreaTematicaCFO', '');
+                        return;
+                      }
+                      const matchesDb = (Array.isArray(materiasCatalogo) ? materiasCatalogo : []).filter(
+                        (item) =>
+                          item?.activa !== false &&
+                          (item?.plan || '') === selectedPlan &&
+                          normalizarTextoBusqueda(item?.nombre || '') === normalizarTextoBusqueda(selNombre)
+                      );
+                      const codDb = matchesDb.map((x) => String(x?.codigo ?? '').trim().replace(/\.0+$/, '')).find(Boolean) || '';
+                      const catsDb = parsearListaCatedras(
+                        matchesDb.map((x) => {
+                          const mObj = x?.metadata && typeof x.metadata === 'object' ? x.metadata : {};
+                          return mObj.catedra || x?.etapa || '';
+                        })
+                      );
+                      if (codDb) handleUpdateMateria(mat.id, 'codigoOptativa', codDb);
+                      if (catsDb.length > 0) handleUpdateMateria(mat.id, 'catedraAreaTematicaCFO', catsDb.join(' / '));
+                    }}
                     className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs font-semibold"
                   >
                     <option value="">-- Seleccionar opción --</option>
@@ -4647,7 +4678,30 @@ export default function App() {
                   <label className="text-xs font-bold uppercase text-sky-900 block">Seleccione la materia:</label>
                   <select
                     value={st.customName || ''}
-                    onChange={(e) => handleUpdateMateria(mat.id, 'customName', e.target.value)}
+                    onChange={(e) => {
+                      const selNombre = e.target.value;
+                      handleUpdateMateria(mat.id, 'customName', selNombre);
+                      if (!selNombre) {
+                        handleUpdateMateria(mat.id, 'codigoOptativa', '');
+                        handleUpdateMateria(mat.id, 'catedraAreaTematicaCFO', '');
+                        return;
+                      }
+                      const matchesDb = (Array.isArray(materiasCatalogo) ? materiasCatalogo : []).filter(
+                        (item) =>
+                          item?.activa !== false &&
+                          (item?.plan || '') === selectedPlan &&
+                          normalizarTextoBusqueda(item?.nombre || '') === normalizarTextoBusqueda(selNombre)
+                      );
+                      const codDb = matchesDb.map((x) => String(x?.codigo ?? '').trim().replace(/\.0+$/, '')).find(Boolean) || '';
+                      const catsDb = parsearListaCatedras(
+                        matchesDb.map((x) => {
+                          const mObj = x?.metadata && typeof x.metadata === 'object' ? x.metadata : {};
+                          return mObj.catedra || x?.etapa || '';
+                        })
+                      );
+                      if (codDb) handleUpdateMateria(mat.id, 'codigoOptativa', codDb);
+                      if (catsDb.length > 0) handleUpdateMateria(mat.id, 'catedraAreaTematicaCFO', catsDb.join(' / '));
+                    }}
                     className="w-full bg-white border border-sky-300 rounded-lg p-2 text-xs font-semibold"
                   >
                     <option value="">-- Seleccionar opción --</option>
