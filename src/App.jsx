@@ -4769,8 +4769,7 @@ export default function App() {
                     </div>
                   </div>
                 );
-              })() :
-              ) : esMateriaMetodologicaEjercicio ? (() => {
+              })() : esMateriaMetodologicaEjercicio ? (() => {
                 const planActual = selectedPlan || '2023';
                 const candidatasBD = (Array.isArray(materiasCatalogo) ? materiasCatalogo : []).filter((m) => {
                   if (m?.activa === false) return false;
