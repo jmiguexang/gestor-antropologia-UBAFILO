@@ -2898,11 +2898,9 @@ export default function App() {
                   </div>
                 </form>
 
-                            {!onlyFavorites && activeBlock === 'tesis' && selectedOrientation !== 'profesorado' ? (() => {
-              const todayTesisISO = (() => {
-                const now = new Date();
-                return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-              })();
+                {!onlyFavorites && activeBlock === 'tesis' && selectedOrientation !== 'profesorado' ? (() => {
+              const nowTesis = new Date();
+              const todayTesisISO = `${nowTesis.getFullYear()}-${String(nowTesis.getMonth() + 1).padStart(2, '0')}-${String(nowTesis.getDate()).padStart(2, '0')}`;
 
               const formatDateTesisAR = (dateStr) => {
                 if (!dateStr) return '—';
@@ -2940,100 +2938,75 @@ export default function App() {
 
               const tesisMateriasBase = getTesisMaterias();
               const tesisMatRef = tesisMateriasBase[0] || { id: 'tesis-licenciatura' };
-              const stTesis = studentData[selectedPlan]?.[tesisMatRef.id] || {};
-
+              const rawSt = studentData[selectedPlan]?.[tesisMatRef.id] || {};
               const defaultStartTesis = addMonthsTesisISO(todayTesisISO, -8);
-              const inscripcionAprobadaFecha = stTesis.inscripcionAprobadaFecha || defaultStartTesis;
-              const prorrogaActiva = Boolean(stTesis.prorrogaActiva);
-              const prorrogaMeses = Number(stTesis.prorrogaMeses || 6);
-              const tesisEntregada = Boolean(stTesis.tesisEntregada);
-              const fechaEntrega = stTesis.fechaEntrega || '';
-              const fechaDefensa = stTesis.fechaDefensa || '';
-              const notaFinal = stTesis.notaFinal || '';
 
-              const tituloPropuesto =
-                stTesis.tituloPropuesto !== undefined
-                  ? stTesis.tituloPropuesto
-                  : 'Memorias territoriales y prácticas comunitarias en el borde urbano';
-              const orientacionLabel =
-                selectedOrientation === 'arqueologia' ? 'Arqueológica' : 'Sociocultural';
-              const directorNombre =
-                stTesis.directorNombre !== undefined ? stTesis.directorNombre : 'Dra. Mariana Salgado';
-              const directorCategoria =
-                stTesis.directorCategoria || 'Investigadora CONICET / Prof. Adjunta';
-              const codirectorNombre = stTesis.codirectorNombre || '';
-              const expedienteTAD =
-                stTesis.expedienteTAD !== undefined
-                  ? stTesis.expedienteTAD
-                  : 'EX-2026-01482910-UBA-DME#FFYL';
+              const stTesis = {
+                inscripcionAprobadaFecha:
+                  rawSt.inscripcionAprobadaFecha !== undefined ? rawSt.inscripcionAprobadaFecha : defaultStartTesis,
+                prorrogaActiva: Boolean(rawSt.prorrogaActiva),
+                prorrogaMeses: rawSt.prorrogaMeses !== undefined ? Number(rawSt.prorrogaMeses) : 6,
+                tesisEntregada: Boolean(rawSt.tesisEntregada),
+                fechaEntrega: rawSt.fechaEntrega || '',
+                fechaDefensa: rawSt.fechaDefensa || '',
+                notaFinal: rawSt.notaFinal || '',
+                tituloPropuesto:
+                  rawSt.tituloPropuesto !== undefined
+                    ? rawSt.tituloPropuesto
+                    : 'Memorias territoriales y prácticas comunitarias en el borde urbano',
+                orientacion: selectedOrientation === 'arqueologia' ? 'Arqueológica' : 'Sociocultural',
+                directorNombre:
+                  rawSt.directorNombre !== undefined ? rawSt.directorNombre : 'Dra. Mariana Salgado',
+                directorCategoria:
+                  rawSt.directorCategoria || 'Investigadora CONICET / Prof. Adjunta',
+                codirectorNombre: rawSt.codirectorNombre || '',
+                expedienteTAD:
+                  rawSt.expedienteTAD !== undefined ? rawSt.expedienteTAD : 'EX-2026-01482910-UBA-DME#FFYL',
+                reqCBCy20Materias:
+                  rawSt.reqCBCy20Materias !== undefined ? Boolean(rawSt.reqCBCy20Materias) : true,
+                reqCertificadoCBC:
+                  rawSt.reqCertificadoCBC !== undefined ? Boolean(rawSt.reqCertificadoCBC) : true,
+                reqCensoActualizado:
+                  rawSt.reqCensoActualizado !== undefined ? Boolean(rawSt.reqCensoActualizado) : true,
+                reqNotaInscripcionTAD:
+                  rawSt.reqNotaInscripcionTAD !== undefined ? Boolean(rawSt.reqNotaInscripcionTAD) : true,
+                paginasEscritas:
+                  rawSt.paginasEscritas !== undefined ? Number(rawSt.paginasEscritas) : 34,
+                paginasObjetivo:
+                  rawSt.paginasObjetivo !== undefined ? Number(rawSt.paginasObjetivo) : 60,
+                fmtTimes12: rawSt.fmtTimes12 !== undefined ? Boolean(rawSt.fmtTimes12) : true,
+                fmtInterlineado15:
+                  rawSt.fmtInterlineado15 !== undefined ? Boolean(rawSt.fmtInterlineado15) : true,
+                fmtMargenes3cm:
+                  rawSt.fmtMargenes3cm !== undefined ? Boolean(rawSt.fmtMargenes3cm) : true,
+                fmtEstructuraCompleta: Boolean(rawSt.fmtEstructuraCompleta),
+                reqTotalidadPlanAprobado: Boolean(rawSt.reqTotalidadPlanAprobado),
+                tadNota3Temas: Boolean(rawSt.tadNota3Temas),
+                tadDDJJ: Boolean(rawSt.tadDDJJ),
+                tadPdfFinal: Boolean(rawSt.tadPdfFinal),
+                jurado1:
+                  rawSt.jurado1 !== undefined ? rawSt.jurado1 : 'Dra. Mariana Salgado (Directora)',
+                jurado2: rawSt.jurado2 || '',
+                jurado3: rawSt.jurado3 || '',
+              };
 
-              const reqCBCy20Materias =
-                stTesis.reqCBCy20Materias !== undefined ? Boolean(stTesis.reqCBCy20Materias) : true;
-              const reqCertificadoCBC =
-                stTesis.reqCertificadoCBC !== undefined ? Boolean(stTesis.reqCertificadoCBC) : true;
-              const reqCensoActualizado =
-                stTesis.reqCensoActualizado !== undefined ? Boolean(stTesis.reqCensoActualizado) : true;
-              const reqNotaInscripcionTAD =
-                stTesis.reqNotaInscripcionTAD !== undefined ? Boolean(stTesis.reqNotaInscripcionTAD) : true;
+              const activeTesisTab = rawSt.activeTesisTab || 'etapa1';
+              const setActiveTesisTab = (tabVal) => {
+                handleUpdateMateria(tesisMatRef.id, 'activeTesisTab', tabVal);
+              };
 
-              const paginasEscritas =
-                stTesis.paginasEscritas !== undefined ? Number(stTesis.paginasEscritas) : 34;
-              const paginasObjetivo =
-                stTesis.paginasObjetivo !== undefined ? Number(stTesis.paginasObjetivo) : 60;
-              const fmtTimes12 = stTesis.fmtTimes12 !== undefined ? Boolean(stTesis.fmtTimes12) : true;
-              const fmtInterlineado15 =
-                stTesis.fmtInterlineado15 !== undefined ? Boolean(stTesis.fmtInterlineado15) : true;
-              const fmtMargenes3cm =
-                stTesis.fmtMargenes3cm !== undefined ? Boolean(stTesis.fmtMargenes3cm) : true;
-              const fmtEstructuraCompleta = Boolean(stTesis.fmtEstructuraCompleta);
-
-              const reqTotalidadPlanAprobado = Boolean(stTesis.reqTotalidadPlanAprobado);
-              const tadNota3Temas = Boolean(stTesis.tadNota3Temas);
-              const tadDDJJ = Boolean(stTesis.tadDDJJ);
-              const tadPdfFinal = Boolean(stTesis.tadPdfFinal);
-              const jurado1 =
-                stTesis.jurado1 !== undefined ? stTesis.jurado1 : 'Dra. Mariana Salgado (Directora)';
-              const jurado2 = stTesis.jurado2 || '';
-              const jurado3 = stTesis.jurado3 || '';
-
-              const activeTesisTab = stTesis.activeTesisTab || 'etapa1';
-
-              const setTesisField = (field, val) => {
+              const updateTesisField = (field, val) => {
                 handleUpdateMateria(tesisMatRef.id, field, val);
+                if (field === 'notaFinal' && val !== '' && !Number.isNaN(Number(val))) {
+                  handleUpdateMateria(tesisMatRef.id, 'nota', val);
+                  if (Number(val) >= 4) {
+                    handleUpdateMateria(tesisMatRef.id, 'estado', 'aprobada');
+                  }
+                }
               };
 
               const toggleTesisField = (field) => {
-                const curr =
-                  field === 'reqCBCy20Materias'
-                    ? reqCBCy20Materias
-                    : field === 'reqCertificadoCBC'
-                      ? reqCertificadoCBC
-                      : field === 'reqCensoActualizado'
-                        ? reqCensoActualizado
-                        : field === 'reqNotaInscripcionTAD'
-                          ? reqNotaInscripcionTAD
-                          : field === 'prorrogaActiva'
-                            ? prorrogaActiva
-                            : field === 'tesisEntregada'
-                              ? tesisEntregada
-                              : field === 'fmtTimes12'
-                                ? fmtTimes12
-                                : field === 'fmtInterlineado15'
-                                  ? fmtInterlineado15
-                                  : field === 'fmtMargenes3cm'
-                                    ? fmtMargenes3cm
-                                    : field === 'fmtEstructuraCompleta'
-                                      ? fmtEstructuraCompleta
-                                      : field === 'reqTotalidadPlanAprobado'
-                                        ? reqTotalidadPlanAprobado
-                                        : field === 'tadNota3Temas'
-                                          ? tadNota3Temas
-                                          : field === 'tadDDJJ'
-                                            ? tadDDJJ
-                                            : field === 'tadPdfFinal'
-                                              ? tadPdfFinal
-                                              : Boolean(stTesis[field]);
-                setTesisField(field, !curr);
+                updateTesisField(field, !Boolean(stTesis[field]));
               };
 
               const applyTesisScenario = (monthsAgo, withProrroga = false, delivered = false) => {
@@ -3060,940 +3033,1003 @@ export default function App() {
                 });
               };
 
-              const minDeliveryDate = addMonthsTesisISO(inscripcionAprobadaFecha, 6);
-              const baseMaxMonths = 18;
-              const totalMonths = prorrogaActiva
-                ? baseMaxMonths + Number(prorrogaMeses || 6)
-                : baseMaxMonths;
-              const maxDeadlineDate = addMonthsTesisISO(inscripcionAprobadaFecha, totalMonths);
-              const standard18Date = addMonthsTesisISO(inscripcionAprobadaFecha, 18);
+              const handleSaveTesis = () => {
+                guardarDatosNube(studentData, avatarActual, selectedPlan, selectedOrientation);
+                setToastMessage('¡Libreta de Tesis guardada!');
+                setTimeout(() => setToastMessage(null), 3000);
+              };
 
-              const totalSpanDays = Math.max(1, diffDaysTesis(inscripcionAprobadaFecha, maxDeadlineDate));
-              const minSpanDays = Math.max(1, diffDaysTesis(inscripcionAprobadaFecha, minDeliveryDate));
-              const standard18SpanDays = Math.max(1, diffDaysTesis(inscripcionAprobadaFecha, standard18Date));
+              const tesisMetrics = (() => {
+                const start = stTesis.inscripcionAprobadaFecha;
+                if (!start) {
+                  return {
+                    hasDate: false,
+                    status: 'sin_fecha',
+                    label: 'Sin fecha de inscripción',
+                    badgeColor: 'bg-slate-100 text-slate-700 border-slate-200',
+                    progressPercent: 0,
+                  };
+                }
 
-              const referenceDate =
-                tesisEntregada && fechaEntrega ? fechaEntrega : todayTesisISO;
+                const minDeliveryDate = addMonthsTesisISO(start, 6);
+                const baseMaxMonths = 18;
+                const totalMonths = stTesis.prorrogaActiva
+                  ? baseMaxMonths + Number(stTesis.prorrogaMeses || 6)
+                  : baseMaxMonths;
+                const maxDeadlineDate = addMonthsTesisISO(start, totalMonths);
+                const standard18Date = addMonthsTesisISO(start, 18);
 
-              const elapsedDays = diffDaysTesis(inscripcionAprobadaFecha, referenceDate);
-              const daysToMinDelivery = diffDaysTesis(todayTesisISO, minDeliveryDate);
-              const daysToDeadline = diffDaysTesis(todayTesisISO, maxDeadlineDate);
+                const totalSpanDays = Math.max(1, diffDaysTesis(start, maxDeadlineDate));
+                const minSpanDays = Math.max(1, diffDaysTesis(start, minDeliveryDate));
+                const standard18SpanDays = Math.max(1, diffDaysTesis(start, standard18Date));
 
-              const minMarkerPct = Math.min(100, Math.max(0, (minSpanDays / totalSpanDays) * 100));
-              const std18MarkerPct = Math.min(
-                100,
-                Math.max(0, (standard18SpanDays / totalSpanDays) * 100)
-              );
-              const currentPct = Math.min(100, Math.max(0, (elapsedDays / totalSpanDays) * 100));
-              const elapsedMonths = (elapsedDays / 30.4375).toFixed(1);
+                const referenceDate =
+                  stTesis.tesisEntregada && stTesis.fechaEntrega
+                    ? stTesis.fechaEntrega
+                    : todayTesisISO;
 
-              let status = 'optimo';
-              let label = 'Ventana habilitada para entrega';
-              let sublabel = `Te quedan ${daysToDeadline} días hasta el vencimiento reglamentario.`;
-              let badgeColor = 'bg-emerald-50 text-emerald-800 border-emerald-200';
-              let barColor = 'bg-emerald-500';
+                const elapsedDays = diffDaysTesis(start, referenceDate);
+                const daysToMinDelivery = diffDaysTesis(todayTesisISO, minDeliveryDate);
+                const daysToDeadline = diffDaysTesis(todayTesisISO, maxDeadlineDate);
 
-              if (tesisEntregada) {
-                const earliestDefense = fechaEntrega
-                  ? addDaysTesisISO(fechaEntrega, 30)
-                  : '';
-                status = 'entregada';
-                label = 'Tesis presentada por TAD-UBA';
-                sublabel = earliestDefense
-                  ? `Defensa oral habilitada a partir del ${formatDateTesisAR(earliestDefense)} (+30 días).`
-                  : 'Esperando dictamen y designación de fecha de defensa.';
-                badgeColor = 'bg-indigo-50 text-indigo-800 border-indigo-200';
-                barColor = 'bg-indigo-600';
-              } else if (elapsedDays < 0) {
-                status = 'futura';
-                label = 'Inscripción programada';
-                sublabel = `Faltan ${Math.abs(elapsedDays)} días para el inicio del cómputo.`;
-                badgeColor = 'bg-slate-100 text-slate-700 border-slate-200';
-                barColor = 'bg-slate-400';
-              } else if (daysToMinDelivery > 0) {
-                status = 'espera_minima';
-                label = 'Período mínimo de elaboración (< 6 meses)';
-                sublabel = `Faltan ${daysToMinDelivery} días (${formatDateTesisAR(
-                  minDeliveryDate
-                )}) para poder presentar la tesis.`;
-                badgeColor = 'bg-sky-50 text-sky-800 border-sky-200';
-                barColor = 'bg-sky-500';
-              } else if (daysToDeadline < 0) {
-                status = 'vencido';
-                label = 'Plazo reglamentario vencido';
-                sublabel = `Superado por ${Math.abs(
-                  daysToDeadline
-                )} días. Requiere solicitar prórroga formal por TAD-UBA.`;
-                badgeColor = 'bg-rose-50 text-rose-800 border-rose-200';
-                barColor = 'bg-rose-500';
-              } else if (daysToDeadline <= 60) {
-                status = 'alerta';
-                label = 'Tramo final · Menos de 60 días';
-                sublabel = `Quedan ${daysToDeadline} días antes del ${formatDateTesisAR(maxDeadlineDate)}.`;
-                badgeColor = 'bg-amber-50 text-amber-800 border-amber-200';
-                barColor = 'bg-amber-500';
-              }
+                const minMarkerPct = Math.min(100, Math.max(0, (minSpanDays / totalSpanDays) * 100));
+                const std18MarkerPct = Math.min(
+                  100,
+                  Math.max(0, (standard18SpanDays / totalSpanDays) * 100)
+                );
+                const currentPct = Math.min(100, Math.max(0, (elapsedDays / totalSpanDays) * 100));
+                const elapsedMonths = (elapsedDays / 30.4375).toFixed(1);
 
-              const earliestDefenseDate = fechaEntrega
-                ? addDaysTesisISO(fechaEntrega, 30)
-                : '';
+                let status = 'optimo';
+                let label = 'Ventana habilitada para entrega';
+                let sublabel = `Te quedan ${daysToDeadline} días hasta el vencimiento reglamentario.`;
+                let badgeColor = 'bg-emerald-50 text-emerald-800 border-emerald-200';
+                let barColor = 'bg-emerald-500';
 
-              const checklistItems = [
-                reqCBCy20Materias,
-                reqCertificadoCBC,
-                reqCensoActualizado,
-                reqNotaInscripcionTAD,
-                Boolean(directorNombre.trim()),
-                paginasEscritas >= 50,
-                fmtTimes12 &&
-                  fmtInterlineado15 &&
-                  fmtMargenes3cm &&
-                  fmtEstructuraCompleta,
-                reqTotalidadPlanAprobado,
-                tadNota3Temas && tadDDJJ && tadPdfFinal,
-                tesisEntregada,
-              ];
-              const completedHitos = checklistItems.filter(Boolean).length;
-              const totalHitos = checklistItems.length;
-              const pctHitos = Math.round((completedHitos / totalHitos) * 100);
+                if (stTesis.tesisEntregada) {
+                  const earliestDefense = stTesis.fechaEntrega
+                    ? addDaysTesisISO(stTesis.fechaEntrega, 30)
+                    : '';
+                  status = 'entregada';
+                  label = 'Tesis presentada por TAD-UBA';
+                  sublabel = earliestDefense
+                    ? `Defensa oral habilitada a partir del ${formatDateTesisAR(earliestDefense)} (+30 días).`
+                    : 'Esperando dictamen y designación de fecha de defensa.';
+                  badgeColor = 'bg-indigo-50 text-indigo-800 border-indigo-200';
+                  barColor = 'bg-indigo-600';
+                } else if (elapsedDays < 0) {
+                  status = 'futura';
+                  label = 'Inscripción programada';
+                  sublabel = `Faltan ${Math.abs(elapsedDays)} días para el inicio del cómputo.`;
+                  badgeColor = 'bg-slate-100 text-slate-700 border-slate-200';
+                  barColor = 'bg-slate-400';
+                } else if (daysToMinDelivery > 0) {
+                  status = 'espera_minima';
+                  label = 'Período mínimo de elaboración (< 6 meses)';
+                  sublabel = `Faltan ${daysToMinDelivery} días (${formatDateTesisAR(
+                    minDeliveryDate
+                  )}) para poder presentar la tesis.`;
+                  badgeColor = 'bg-sky-50 text-sky-800 border-sky-200';
+                  barColor = 'bg-sky-500';
+                } else if (daysToDeadline < 0) {
+                  status = 'vencido';
+                  label = 'Plazo reglamentario vencido';
+                  sublabel = `Superado por ${Math.abs(
+                    daysToDeadline
+                  )} días. Requiere solicitar prórroga formal por TAD-UBA.`;
+                  badgeColor = 'bg-rose-50 text-rose-800 border-rose-200';
+                  barColor = 'bg-rose-500';
+                } else if (daysToDeadline <= 60) {
+                  status = 'alerta';
+                  label = 'Tramo final · Menos de 60 días';
+                  sublabel = `Quedan ${daysToDeadline} días antes del ${formatDateTesisAR(maxDeadlineDate)}.`;
+                  badgeColor = 'bg-amber-50 text-amber-800 border-amber-200';
+                  barColor = 'bg-amber-500';
+                }
+
+                return {
+                  hasDate: true,
+                  start,
+                  minDeliveryDate,
+                  standard18Date,
+                  maxDeadlineDate,
+                  totalMonths,
+                  elapsedDays,
+                  elapsedMonths,
+                  daysToMinDelivery,
+                  daysToDeadline,
+                  minMarkerPct,
+                  std18MarkerPct,
+                  currentPct,
+                  status,
+                  label,
+                  sublabel,
+                  badgeColor,
+                  barColor,
+                  earliestDefenseDate: stTesis.fechaEntrega
+                    ? addDaysTesisISO(stTesis.fechaEntrega, 30)
+                    : '',
+                };
+              })();
+
+              const tesisChecklist = (() => {
+                const items = [
+                  stTesis.reqCBCy20Materias,
+                  stTesis.reqCertificadoCBC,
+                  stTesis.reqCensoActualizado,
+                  stTesis.reqNotaInscripcionTAD,
+                  Boolean(stTesis.directorNombre.trim()),
+                  stTesis.paginasEscritas >= 50,
+                  stTesis.fmtTimes12 &&
+                    stTesis.fmtInterlineado15 &&
+                    stTesis.fmtMargenes3cm &&
+                    stTesis.fmtEstructuraCompleta,
+                  stTesis.reqTotalidadPlanAprobado,
+                  stTesis.tadNota3Temas && stTesis.tadDDJJ && stTesis.tadPdfFinal,
+                  stTesis.tesisEntregada,
+                ];
+                const completed = items.filter(Boolean).length;
+                return {
+                  completed,
+                  total: items.length,
+                  pct: Math.round((completed / items.length) * 100),
+                };
+              })();
 
               return (
-                <div className="bg-white border border-stone-200 rounded-3xl shadow-xl overflow-hidden">
-                  <div className="bg-slate-900 text-white px-5 py-4 sm:px-7 sm:py-5 flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center border border-white/15">
-                        <BookOpen className="w-5 h-5 text-amber-300" />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h2 className="text-base sm:text-lg font-bold tracking-tight">
-                            Libreta de Tesis de Licenciatura
-                          </h2>
-                          <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/10 text-slate-200">
-                            160 hs acreditables · Plan {selectedPlan}
-                          </span>
-                        </div>
-                        <p className="text-xs text-slate-300">
-                          Seguimiento de plazos reglamentarios (6–18 meses) y etapas TAD-UBA · FFyL
-                        </p>
-                      </div>
-                    </div>
+                <>
+                  <div className="max-w-4xl mx-auto bg-white border border-stone-200 rounded-3xl shadow-xl overflow-hidden">
+          {/* Header del Modal */}
+          <div className="bg-slate-900 text-white px-5 py-4 sm:px-7 sm:py-5 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center border border-white/15">
+                <BookOpen className="w-5 h-5 text-amber-300" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-base sm:text-lg font-bold tracking-tight">
+                    Libreta de Tesis de Licenciatura
+                  </h2>
+                  <span className="hidden sm:inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/10 text-slate-200">
+                    160 hs acreditables
+                  </span>
+                </div>
+                <p className="text-xs text-slate-300">
+                  Seguimiento de plazos reglamentarios (6–18 meses) y etapas TAD-UBA
+                </p>
+              </div>
+            </div>
 
-                    <div className="hidden md:flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-xl text-xs">
-                      <span className="text-slate-300">Avance integral:</span>
-                      <span className="font-bold text-amber-300">
-                        {completedHitos}/{totalHitos} hitos ({pctHitos}%)
-                      </span>
-                    </div>
-                  </div>
+            <div className="flex items-center gap-2">
+              <div className="hidden md:flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-xl text-xs">
+                <span className="text-slate-300">Avance integral:</span>
+                <span className="font-bold text-amber-300">
+                  {tesisChecklist.completed}/{tesisChecklist.total} hitos ({tesisChecklist.pct}%)
+                </span>
+              </div>
+              <button
+                onClick={() => setActiveBlock('cbc')}
+                aria-label="Cerrar libreta"
+                className="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
 
-                  <div className="p-5 sm:p-7 bg-gradient-to-b from-stone-50 to-white border-b border-stone-200">
-                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <Clock className="w-4 h-4 text-indigo-600" />
-                          <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700">
-                            Cronograma y Deadlines Reglamentarios
-                          </h3>
-                        </div>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                          Una vez aprobada la inscripción, la entrega se habilita a los{' '}
-                          <strong className="text-slate-700">6 meses</strong> y vence a los{' '}
-                          <strong className="text-slate-700">18 meses</strong>.
-                        </p>
-                      </div>
+          {/* SECCIÓN PROTAGONISTA: TRACKER VISUAL DE DEADLINE Y PLAZOS REGLAMENTARIOS */}
+          <div className="p-5 sm:p-7 bg-gradient-to-b from-stone-50 to-white border-b border-stone-200">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+              <div>
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-indigo-600" />
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700">
+                    Cronograma y Deadlines Reglamentarios
+                  </h3>
+                </div>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Una vez aprobada la inscripción, la entrega se habilita a los{' '}
+                  <strong className="text-slate-700">6 meses</strong> y vence a los{' '}
+                  <strong className="text-slate-700">18 meses</strong>.
+                </p>
+              </div>
 
-                      <div className="flex flex-wrap items-center gap-1.5 bg-stone-100 p-1.5 rounded-xl border border-stone-200">
-                        <span className="text-[11px] font-medium text-slate-500 px-2">
-                          Probar escenario:
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => applyTesisScenario(3, false, false)}
-                          className="text-[11px] px-2.5 py-1 rounded-lg bg-white hover:bg-sky-50 text-slate-700 border border-stone-200 transition cursor-pointer"
-                        >
-                          Mes 3 (Espera)
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => applyTesisScenario(8, false, false)}
-                          className="text-[11px] px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-slate-700 border border-stone-200 transition cursor-pointer"
-                        >
-                          Mes 8 (En ventana)
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => applyTesisScenario(17, false, false)}
-                          className="text-[11px] px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 text-slate-700 border border-stone-200 transition cursor-pointer"
-                        >
-                          Mes 17 (Alerta)
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => applyTesisScenario(19, true, false)}
-                          className="text-[11px] px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 text-slate-700 border border-stone-200 transition cursor-pointer"
-                        >
-                          Con prórroga
-                        </button>
-                      </div>
-                    </div>
+              {/* Simulador rápido de escenarios para probar el gráfico */}
+              <div className="flex flex-wrap items-center gap-1.5 bg-stone-100 p-1.5 rounded-xl border border-stone-200">
+                <span className="text-[11px] font-medium text-slate-500 px-2">
+                  Probar escenario:
+                </span>
+                <button
+                  type="button"
+                  onClick={() => applyTesisScenario(3, false, false)}
+                  className="text-[11px] px-2.5 py-1 rounded-lg bg-white hover:bg-sky-50 text-slate-700 border border-stone-200 transition cursor-pointer"
+                >
+                  Mes 3 (Espera)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => applyTesisScenario(8, false, false)}
+                  className="text-[11px] px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-slate-700 border border-stone-200 transition cursor-pointer"
+                >
+                  Mes 8 (En ventana)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => applyTesisScenario(17, false, false)}
+                  className="text-[11px] px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 text-slate-700 border border-stone-200 transition cursor-pointer"
+                >
+                  Mes 17 (Alerta)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => applyTesisScenario(19, true, false)}
+                  className="text-[11px] px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 text-slate-700 border border-stone-200 transition cursor-pointer"
+                >
+                  Con prórroga
+                </button>
+              </div>
+            </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
-                      <div className="bg-white p-3.5 rounded-2xl border border-stone-200 shadow-2xs">
-                        <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">
-                          1. Inscripción aprobada (Día 0)
-                        </label>
-                        <div className="relative flex items-center">
-                          <Calendar className="w-4 h-4 text-slate-400 mr-2 shrink-0" />
-                          <input
-                            type="date"
-                            value={inscripcionAprobadaFecha}
-                            onChange={(e) =>
-                              setTesisField('inscripcionAprobadaFecha', e.target.value)
-                            }
-                            className="w-full text-sm font-semibold text-slate-800 bg-transparent focus:outline-none"
-                          />
-                        </div>
-                      </div>
+            {/* Controles de fechas clave */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+              <div className="bg-white p-3.5 rounded-2xl border border-stone-200 shadow-2xs">
+                <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">
+                  1. Inscripción aprobada (Día 0)
+                </label>
+                <div className="relative flex items-center">
+                  <Calendar className="w-4 h-4 text-slate-400 mr-2 shrink-0" />
+                  <input
+                    type="date"
+                    value={stTesis.inscripcionAprobadaFecha}
+                    onChange={(e) =>
+                      updateTesisField('inscripcionAprobadaFecha', e.target.value)
+                    }
+                    className="w-full text-sm font-semibold text-slate-800 bg-transparent focus:outline-none"
+                  />
+                </div>
+              </div>
 
-                      <div className="bg-white p-3.5 rounded-2xl border border-stone-200 shadow-2xs flex flex-col justify-between">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                            2. Prórroga TAD-UBA
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => toggleTesisField('prorrogaActiva')}
-                            className={`w-10 h-5 rounded-full transition-colors p-0.5 cursor-pointer ${
-                              prorrogaActiva ? 'bg-indigo-600' : 'bg-stone-300'
-                            }`}
-                          >
-                            <div
-                              className={`w-4 h-4 rounded-full bg-white transition-transform ${
-                                prorrogaActiva ? 'translate-x-5' : 'translate-x-0'
-                              }`}
-                            />
-                          </button>
-                        </div>
-                        <div className="mt-1.5 flex items-center justify-between">
-                          <span className="text-xs text-slate-600">
-                            {prorrogaActiva
-                              ? `Activa (+${prorrogaMeses} meses extra)`
-                              : 'Sin prórroga (plazo estándar 18m)'}
-                          </span>
-                          {prorrogaActiva && (
-                            <select
-                              value={prorrogaMeses}
-                              onChange={(e) =>
-                                setTesisField('prorrogaMeses', Number(e.target.value))
-                              }
-                              className="text-xs font-semibold bg-indigo-50 text-indigo-700 rounded-lg px-2 py-0.5 border border-indigo-200"
-                            >
-                              <option value={3}>+3m</option>
-                              <option value={6}>+6m</option>
-                              <option value={12}>+12m</option>
-                            </select>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="bg-white p-3.5 rounded-2xl border border-stone-200 shadow-2xs flex flex-col justify-between">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                            3. Entrega final PDF
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const next = !tesisEntregada;
-                              setStudentData((prev) => {
-                                const planState = prev[selectedPlan] || {};
-                                const prevMat = planState[tesisMatRef.id] || {};
-                                const updated = {
-                                  ...prev,
-                                  [selectedPlan]: {
-                                    ...planState,
-                                    [tesisMatRef.id]: {
-                                      ...prevMat,
-                                      tesisEntregada: next,
-                                      fechaEntrega:
-                                        next && !prevMat.fechaEntrega
-                                          ? todayTesisISO
-                                          : prevMat.fechaEntrega || '',
-                                    },
-                                  },
-                                };
-                                guardarDatosNube(updated, avatarActual, selectedPlan, selectedOrientation);
-                                return updated;
-                              });
-                            }}
-                            className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border transition cursor-pointer ${
-                              tesisEntregada
-                                ? 'bg-indigo-600 text-white border-indigo-600'
-                                : 'bg-stone-100 text-slate-600 border-stone-200 hover:bg-stone-200'
-                            }`}
-                          >
-                            {tesisEntregada ? 'Entregada ✓' : 'Marcar entrega'}
-                          </button>
-                        </div>
-                        <div className="mt-1.5">
-                          {tesisEntregada ? (
-                            <input
-                              type="date"
-                              value={fechaEntrega}
-                              onChange={(e) => setTesisField('fechaEntrega', e.target.value)}
-                              className="w-full text-xs font-semibold text-indigo-700 bg-indigo-50/60 px-2 py-1 rounded-lg border border-indigo-100 focus:outline-none"
-                            />
-                          ) : (
-                            <span className="text-xs text-slate-400">
-                              Pendiente de subida a TAD-UBA
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {inscripcionAprobadaFecha ? (
-                      <div className="bg-white border border-stone-200 rounded-2xl p-4 sm:p-5 shadow-xs">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-                          <div className="flex items-start gap-3">
-                            <span
-                              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${badgeColor}`}
-                            >
-                              {status === 'vencido' || status === 'alerta' ? (
-                                <AlertTriangle className="w-3.5 h-3.5" />
-                              ) : (
-                                <CheckCircle2 className="w-3.5 h-3.5" />
-                              )}
-                              {label}
-                            </span>
-                          </div>
-
-                          <div className="flex items-baseline gap-2 sm:text-right">
-                            <span className="text-xs text-slate-500">Transcurrido:</span>
-                            <span className="text-base font-extrabold text-slate-900">
-                              {Math.max(0, elapsedDays)} días
-                            </span>
-                            <span className="text-xs font-medium text-slate-500">
-                              (~{Math.max(0, Number(elapsedMonths))} meses)
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="relative pt-7 pb-2">
-                          <div
-                            className="absolute top-0 -translate-x-1/2 transition-all duration-500 z-20"
-                            style={{ left: `${currentPct}%` }}
-                          >
-                            <div className="bg-slate-900 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow-sm whitespace-nowrap flex items-center gap-1">
-                              <span>{tesisEntregada ? 'ENTREGA' : 'HOY'}</span>
-                            </div>
-                            <div className="w-0 h-0 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-slate-900 mx-auto" />
-                          </div>
-
-                          <div className="relative h-5 w-full rounded-full bg-stone-100 border border-stone-200 overflow-hidden flex">
-                            <div
-                              style={{ width: `${minMarkerPct}%` }}
-                              className="h-full bg-sky-100/80 border-r-2 border-dashed border-sky-400 flex items-center justify-center"
-                              title="Primeros 6 meses: elaboración mínima obligatoria"
-                            >
-                              <span className="text-[9px] font-bold uppercase tracking-wider text-sky-700 hidden sm:inline">
-                                Mín. 6m
-                              </span>
-                            </div>
-
-                            <div
-                              style={{
-                                width: `${Math.max(0, std18MarkerPct - minMarkerPct)}%`,
-                              }}
-                              className="h-full bg-emerald-50/90 flex items-center justify-center"
-                              title="Ventana reglamentaria habilitada para presentar la tesis"
-                            >
-                              <span className="text-[9px] font-bold uppercase tracking-wider text-emerald-700 hidden sm:inline">
-                                Ventana de entrega habilitada
-                              </span>
-                            </div>
-
-                            {prorrogaActiva && (
-                              <div
-                                style={{
-                                  width: `${Math.max(0, 100 - std18MarkerPct)}%`,
-                                }}
-                                className="h-full bg-indigo-50 border-l-2 border-dashed border-indigo-400 flex items-center justify-center"
-                              >
-                                <span className="text-[9px] font-bold uppercase tracking-wider text-indigo-700 hidden sm:inline">
-                                  Prórroga
-                                </span>
-                              </div>
-                            )}
-
-                            <div
-                              style={{ width: `${currentPct}%` }}
-                              className={`absolute top-0 left-0 h-full opacity-35 transition-all duration-500 ${barColor}`}
-                            />
-                          </div>
-
-                          <div
-                            style={{ left: `${currentPct}%` }}
-                            className="absolute top-6 bottom-1 w-0.5 bg-slate-900 z-10 transition-all duration-500"
-                          />
-
-                          <div className="relative mt-3 grid grid-cols-3 text-xs gap-2">
-                            <div className="text-left">
-                              <div className="font-bold text-slate-800">Inicio (Mes 0)</div>
-                              <div className="text-[11px] text-slate-500">
-                                {formatDateTesisAR(inscripcionAprobadaFecha)}
-                              </div>
-                            </div>
-
-                            <div className="text-center">
-                              <div className="font-bold text-sky-700">
-                                Habilitación (Mes 6)
-                              </div>
-                              <div className="text-[11px] text-slate-500">
-                                {formatDateTesisAR(minDeliveryDate)}
-                              </div>
-                            </div>
-
-                            <div className="text-right">
-                              <div className="font-bold text-rose-700">
-                                Deadline (Mes {totalMonths})
-                              </div>
-                              <div className="text-[11px] text-slate-500">
-                                {formatDateTesisAR(maxDeadlineDate)}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="mt-4 pt-3 border-t border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                          <p className="text-slate-700 font-medium flex items-center gap-1.5">
-                            <Info className="w-4 h-4 text-indigo-600 shrink-0" />
-                            <span>{sublabel}</span>
-                          </p>
-                          <span className="text-[11px] text-slate-500 bg-stone-50 px-2.5 py-1 rounded-lg border border-stone-200 shrink-0">
-                            Defensa oral: mínimo <strong>+30 días</strong> post-entrega
-                          </span>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="bg-white border border-dashed border-stone-300 rounded-2xl p-6 text-center text-sm text-slate-500">
-                        Ingresá la fecha en que el Departamento aprobó tu inscripción para visualizar tu línea de tiempo y deadlines.
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="px-5 sm:px-7 pt-4 bg-white border-b border-stone-200">
-                    <div className="flex gap-2 overflow-x-auto pb-3">
-                      <button
-                        type="button"
-                        onClick={() => setTesisField('activeTesisTab', 'etapa1')}
-                        className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap cursor-pointer ${
-                          activeTesisTab === 'etapa1'
-                            ? 'bg-indigo-600 text-white shadow-xs'
-                            : 'bg-stone-100 text-slate-600 hover:bg-stone-200'
-                        }`}
-                      >
-                        <Users className="w-4 h-4" />
-                        <span>1. Inscripción y Dirección</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setTesisField('activeTesisTab', 'etapa2')}
-                        className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap cursor-pointer ${
-                          activeTesisTab === 'etapa2'
-                            ? 'bg-indigo-600 text-white shadow-xs'
-                            : 'bg-stone-100 text-slate-600 hover:bg-stone-200'
-                        }`}
-                      >
-                        <FileText className="w-4 h-4" />
-                        <span>2. Desarrollo y Formato (50+ págs)</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setTesisField('activeTesisTab', 'etapa3')}
-                        className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap cursor-pointer ${
-                          activeTesisTab === 'etapa3'
-                            ? 'bg-indigo-600 text-white shadow-xs'
-                            : 'bg-stone-100 text-slate-600 hover:bg-stone-200'
-                        }`}
-                      >
-                        <Award className="w-4 h-4" />
-                        <span>3. Entrega TAD, Jurado y Defensa</span>
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="p-5 sm:p-7 bg-white">
-                    {activeTesisTab === 'etapa1' && (
-                      <div className="space-y-5">
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                          <div className="md:col-span-2">
-                            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                              Tema / Título propuesto del Proyecto de Tesis
-                            </label>
-                            <input
-                              type="text"
-                              value={tituloPropuesto}
-                              onChange={(e) => setTesisField('tituloPropuesto', e.target.value)}
-                              placeholder="Ej. Etnografía de..."
-                              className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                            />
-                          </div>
-
-                          <div>
-                            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                              Orientación
-                            </label>
-                            <input
-                              type="text"
-                              readOnly
-                              value={orientacionLabel}
-                              className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-stone-50 text-slate-700 font-semibold"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-stone-50 p-4 rounded-2xl border border-stone-200">
-                          <div>
-                            <label className="block text-xs font-semibold text-slate-700 mb-1">
-                              Director/a (Obligatorio)
-                            </label>
-                            <input
-                              type="text"
-                              value={directorNombre}
-                              onChange={(e) => setTesisField('directorNombre', e.target.value)}
-                              placeholder="Nombre y apellido"
-                              className="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm"
-                            />
-                          </div>
-
-                          <div>
-                            <label className="block text-xs font-semibold text-slate-700 mb-1">
-                              Categoría reglamentaria
-                            </label>
-                            <select
-                              value={directorCategoria}
-                              onChange={(e) => setTesisField('directorCategoria', e.target.value)}
-                              className="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm"
-                            >
-                              <option>Profesor/a Regular / Interino / Emérito</option>
-                              <option>Investigador/a CONICET / Prof. Adjunta</option>
-                              <option>JTP con Doctorado o Beca</option>
-                            </select>
-                          </div>
-
-                          <div>
-                            <label className="block text-xs font-semibold text-slate-700 mb-1">
-                              Codirector/a (Opcional)
-                            </label>
-                            <input
-                              type="text"
-                              value={codirectorNombre}
-                              onChange={(e) => setTesisField('codirectorNombre', e.target.value)}
-                              placeholder="Opcional"
-                              className="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm"
-                            />
-                          </div>
-                        </div>
-
-                        <div>
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                              Requisitos académicos e inicio por TAD-UBA
-                            </h4>
-                            <div className="flex items-center gap-2">
-                              <span className="text-xs text-slate-500">N° Expediente:</span>
-                              <input
-                                type="text"
-                                value={expedienteTAD}
-                                onChange={(e) => setTesisField('expedienteTAD', e.target.value)}
-                                placeholder="EX-2026-..."
-                                className="text-xs font-mono px-2.5 py-1 rounded-lg border border-stone-300 bg-stone-50 w-52"
-                              />
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            {[
-                              {
-                                key: 'reqCBCy20Materias',
-                                label: 'CBC + al menos 20 asignaturas aprobadas',
-                                hint: 'Materias y seminarios (idiomas no computan)',
-                              },
-                              {
-                                key: 'reqCertificadoCBC',
-                                label: 'Certificado definitivo del CBC entregado',
-                                hint: 'Presentado en Dirección Técnica de Alumnos',
-                              },
-                              {
-                                key: 'reqCensoActualizado',
-                                label: 'Último censo estudiantil actualizado',
-                                hint: 'Requisito administrativo obligatorio',
-                              },
-                              {
-                                key: 'reqNotaInscripcionTAD',
-                                label: 'Nota modelo firmada subida a TAD-UBA',
-                                hint: 'Con aval del director/a y grilla de materias',
-                              },
-                            ].map((item) => {
-                              const checked =
-                                item.key === 'reqCBCy20Materias'
-                                  ? reqCBCy20Materias
-                                  : item.key === 'reqCertificadoCBC'
-                                    ? reqCertificadoCBC
-                                    : item.key === 'reqCensoActualizado'
-                                      ? reqCensoActualizado
-                                      : reqNotaInscripcionTAD;
-                              return (
-                                <button
-                                  key={item.key}
-                                  type="button"
-                                  onClick={() => toggleTesisField(item.key)}
-                                  className={`flex items-start gap-3 p-3 rounded-xl border text-left transition cursor-pointer ${
-                                    checked
-                                      ? 'bg-emerald-50/60 border-emerald-200'
-                                      : 'bg-white border-stone-200 hover:bg-stone-50'
-                                  }`}
-                                >
-                                  {checked ? (
-                                    <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-                                  ) : (
-                                    <Circle className="w-5 h-5 text-stone-300 shrink-0 mt-0.5" />
-                                  )}
-                                  <div>
-                                    <div className="text-xs font-semibold text-slate-800">
-                                      {item.label}
-                                    </div>
-                                    <div className="text-[11px] text-slate-500">
-                                      {item.hint}
-                                    </div>
-                                  </div>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {activeTesisTab === 'etapa2' && (
-                      <div className="space-y-5">
-                        <div className="bg-stone-50 border border-stone-200 rounded-2xl p-4 sm:p-5">
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
-                            <div>
-                              <h4 className="text-sm font-bold text-slate-800">
-                                Extensión del manuscrito (Mínimo reglamentario: 50 páginas)
-                              </h4>
-                              <p className="text-xs text-slate-500">
-                                Trabajo monográfico original con estructura académica completa.
-                              </p>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <input
-                                type="number"
-                                min={0}
-                                max={400}
-                                value={paginasEscritas}
-                                onChange={(e) =>
-                                  setTesisField(
-                                    'paginasEscritas',
-                                    Math.max(0, Number(e.target.value))
-                                  )
-                                }
-                                className="w-20 px-3 py-1.5 rounded-xl border border-stone-300 bg-white text-sm font-bold text-center"
-                              />
-                              <span className="text-xs text-slate-500">
-                                / {paginasObjetivo} págs meta
-                              </span>
-                            </div>
-                          </div>
-
-                          <div className="relative h-4 bg-white rounded-full border border-stone-200 overflow-hidden">
-                            <div
-                              style={{
-                                width: `${Math.min(
-                                  100,
-                                  (paginasEscritas / Math.max(50, paginasObjetivo)) * 100
-                                )}%`,
-                              }}
-                              className={`h-full transition-all duration-300 ${
-                                paginasEscritas >= 50 ? 'bg-emerald-500' : 'bg-indigo-500'
-                              }`}
-                            />
-                          </div>
-                          <div className="flex justify-between text-[11px] text-slate-500 mt-1.5">
-                            <span>0 págs</span>
-                            <span
-                              className={
-                                paginasEscritas >= 50
-                                  ? 'text-emerald-700 font-bold'
-                                  : 'text-amber-700 font-semibold'
-                              }
-                            >
-                              {paginasEscritas >= 50
-                                ? `✓ Mínimo de 50 páginas alcanzado (${paginasEscritas} págs)`
-                                : `Faltan ${50 - paginasEscritas} páginas para el mínimo reglamentario`}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div>
-                          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">
-                            Checklist de pautas editoriales FFyL-UBA
-                          </h4>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            {[
-                              {
-                                key: 'fmtTimes12',
-                                label: 'Tipografía Times New Roman 12',
-                                hint: 'Formato estándar de presentación monográfica',
-                              },
-                              {
-                                key: 'fmtInterlineado15',
-                                label: 'Interlineado 1,5',
-                                hint: 'Aplicado en todo el cuerpo del texto',
-                              },
-                              {
-                                key: 'fmtMargenes3cm',
-                                label: 'Márgenes de 3 cm',
-                                hint: 'Superior, inferior, izquierdo y derecho',
-                              },
-                              {
-                                key: 'fmtEstructuraCompleta',
-                                label: 'Estructura académica completa',
-                                hint: 'Carátula, resumen, índice, intro, desarrollo, conclusiones y bibliografía',
-                              },
-                            ].map((item) => {
-                              const checked =
-                                item.key === 'fmtTimes12'
-                                  ? fmtTimes12
-                                  : item.key === 'fmtInterlineado15'
-                                    ? fmtInterlineado15
-                                    : item.key === 'fmtMargenes3cm'
-                                      ? fmtMargenes3cm
-                                      : fmtEstructuraCompleta;
-                              return (
-                                <button
-                                  key={item.key}
-                                  type="button"
-                                  onClick={() => toggleTesisField(item.key)}
-                                  className={`flex items-start gap-3 p-3 rounded-xl border text-left transition cursor-pointer ${
-                                    checked
-                                      ? 'bg-emerald-50/60 border-emerald-200'
-                                      : 'bg-white border-stone-200 hover:bg-stone-50'
-                                  }`}
-                                >
-                                  {checked ? (
-                                    <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-                                  ) : (
-                                    <Circle className="w-5 h-5 text-stone-300 shrink-0 mt-0.5" />
-                                  )}
-                                  <div>
-                                    <div className="text-xs font-semibold text-slate-800">
-                                      {item.label}
-                                    </div>
-                                    <div className="text-[11px] text-slate-500">
-                                      {item.hint}
-                                    </div>
-                                  </div>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {activeTesisTab === 'etapa3' && (
-                      <div className="space-y-5">
-                        <div>
-                          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">
-                            Documentación para presentación final por TAD-UBA
-                          </h4>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            {[
-                              {
-                                key: 'reqTotalidadPlanAprobado',
-                                label: '100% del Plan de Estudios aprobado',
-                                hint: 'Incluye todas las materias, seminarios e idiomas',
-                              },
-                              {
-                                key: 'tadNota3Temas',
-                                label: 'Archivo 1: Nota avalada con 3 temas propuestos',
-                                hint: 'Firmada por director/a para la exposición oral',
-                              },
-                              {
-                                key: 'tadDDJJ',
-                                label: 'Archivo 2: Declaración Jurada (DDJJ)',
-                                hint: 'Planilla de totalidad de asignaturas aprobadas',
-                              },
-                              {
-                                key: 'tadPdfFinal',
-                                label: 'Archivo 3: Ejemplar de Tesis en PDF',
-                                hint: 'Versión definitiva subida al expediente',
-                              },
-                            ].map((item) => {
-                              const checked =
-                                item.key === 'reqTotalidadPlanAprobado'
-                                  ? reqTotalidadPlanAprobado
-                                  : item.key === 'tadNota3Temas'
-                                    ? tadNota3Temas
-                                    : item.key === 'tadDDJJ'
-                                      ? tadDDJJ
-                                      : tadPdfFinal;
-                              return (
-                                <button
-                                  key={item.key}
-                                  type="button"
-                                  onClick={() => toggleTesisField(item.key)}
-                                  className={`flex items-start gap-3 p-3 rounded-xl border text-left transition cursor-pointer ${
-                                    checked
-                                      ? 'bg-emerald-50/60 border-emerald-200'
-                                      : 'bg-white border-stone-200 hover:bg-stone-50'
-                                  }`}
-                                >
-                                  {checked ? (
-                                    <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-                                  ) : (
-                                    <Circle className="w-5 h-5 text-stone-300 shrink-0 mt-0.5" />
-                                  )}
-                                  <div>
-                                    <div className="text-xs font-semibold text-slate-800">
-                                      {item.label}
-                                    </div>
-                                    <div className="text-[11px] text-slate-500">
-                                      {item.hint}
-                                    </div>
-                                  </div>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        <div className="bg-stone-50 p-4 rounded-2xl border border-stone-200 space-y-4">
-                          <div className="flex items-center justify-between">
-                            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                              Tribunal Evaluador (3 profesores) y Defensa Oral
-                            </h4>
-                            <span className="text-[11px] text-slate-500">
-                              depant@filo.uba.ar
-                            </span>
-                          </div>
-
-                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <div>
-                              <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                                Jurado 1 (suele ser Director/a)
-                              </label>
-                              <input
-                                type="text"
-                                value={jurado1}
-                                onChange={(e) => setTesisField('jurado1', e.target.value)}
-                                placeholder="Prof. 1"
-                                className="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                                Jurado 2
-                              </label>
-                              <input
-                                type="text"
-                                value={jurado2}
-                                onChange={(e) => setTesisField('jurado2', e.target.value)}
-                                placeholder="Prof. 2"
-                                className="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                                Jurado 3
-                              </label>
-                              <input
-                                type="text"
-                                value={jurado3}
-                                onChange={(e) => setTesisField('jurado3', e.target.value)}
-                                placeholder="Prof. 3"
-                                className="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs"
-                              />
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                            <div>
-                              <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                                Fecha de Defensa Oral{' '}
-                                {earliestDefenseDate && (
-                                  <span className="text-indigo-600 font-normal">
-                                    (desde {formatDateTesisAR(earliestDefenseDate)})
-                                  </span>
-                                )}
-                              </label>
-                              <input
-                                type="date"
-                                value={fechaDefensa}
-                                onChange={(e) => setTesisField('fechaDefensa', e.target.value)}
-                                className="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs font-medium"
-                              />
-                            </div>
-
-                            <div>
-                              <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                                Calificación Acta Final (1 a 10)
-                              </label>
-                              <input
-                                type="number"
-                                min={1}
-                                max={10}
-                                step="0.5"
-                                value={notaFinal}
-                                onChange={(e) => {
-                                  setTesisField('notaFinal', e.target.value);
-                                  if (e.target.value !== '' && !Number.isNaN(Number(e.target.value))) {
-                                    setTesisField('nota', e.target.value);
-                                    if (Number(e.target.value) >= 4) {
-                                      setTesisField('estado', 'aprobada');
-                                    }
-                                  }
-                                }}
-                                placeholder="Pendiente de defensa"
-                                className="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs font-bold"
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="px-5 py-4 sm:px-7 bg-stone-50 border-t border-stone-200 flex flex-col sm:flex-row items-center justify-between gap-3">
-                    <div className="text-xs text-slate-500 flex items-center gap-2">
-                      <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>
-                        Reglamento Tesis Ciencias Antropológicas · FFyL-UBA
-                      </span>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        guardarDatosNube(studentData, avatarActual, selectedPlan, selectedOrientation);
-                        setToastMessage('¡Libreta de Tesis guardada!');
-                        setTimeout(() => setToastMessage(null), 3000);
-                      }}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer"
+              <div className="bg-white p-3.5 rounded-2xl border border-stone-200 shadow-2xs flex flex-col justify-between">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                    2. Prórroga TAD-UBA
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => toggleTesisField('prorrogaActiva')}
+                    className={`w-10 h-5 rounded-full transition-colors p-0.5 cursor-pointer ${
+                      stTesis.prorrogaActiva ? 'bg-indigo-600' : 'bg-stone-300'
+                    }`}
+                  >
+                    <div
+                      className={`w-4 h-4 rounded-full bg-white transition-transform ${
+                        stTesis.prorrogaActiva ? 'translate-x-5' : 'translate-x-0'
+                      }`}
+                    />
+                  </button>
+                </div>
+                <div className="mt-1.5 flex items-center justify-between">
+                  <span className="text-xs text-slate-600">
+                    {stTesis.prorrogaActiva
+                      ? `Activa (+${stTesis.prorrogaMeses} meses extra)`
+                      : 'Sin prórroga (plazo estándar 18m)'}
+                  </span>
+                  {stTesis.prorrogaActiva && (
+                    <select
+                      value={stTesis.prorrogaMeses}
+                      onChange={(e) =>
+                        updateTesisField('prorrogaMeses', Number(e.target.value))
+                      }
+                      className="text-xs font-semibold bg-indigo-50 text-indigo-700 rounded-lg px-2 py-0.5 border border-indigo-200"
                     >
-                      <Save className="w-4 h-4" />
-                      Guardar en Libreta
-                    </button>
+                      <option value={3}>+3m</option>
+                      <option value={6}>+6m</option>
+                      <option value={12}>+12m</option>
+                    </select>
+                  )}
+                </div>
+              </div>
+
+              <div className="bg-white p-3.5 rounded-2xl border border-stone-200 shadow-2xs flex flex-col justify-between">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                    3. Entrega final PDF
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = !stTesis.tesisEntregada;
+                      setThesisData((prev) => ({
+                        ...prev,
+                        tesisEntregada: next,
+                        fechaEntrega:
+                          next && !prev.fechaEntrega ? todayTesisISO : prev.fechaEntrega,
+                      }));
+                    }}
+                    className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border transition cursor-pointer ${
+                      stTesis.tesisEntregada
+                        ? 'bg-indigo-600 text-white border-indigo-600'
+                        : 'bg-stone-100 text-slate-600 border-stone-200 hover:bg-stone-200'
+                    }`}
+                  >
+                    {stTesis.tesisEntregada ? 'Entregada ✓' : 'Marcar entrega'}
+                  </button>
+                </div>
+                <div className="mt-1.5">
+                  {stTesis.tesisEntregada ? (
+                    <input
+                      type="date"
+                      value={stTesis.fechaEntrega}
+                      onChange={(e) => updateTesisField('fechaEntrega', e.target.value)}
+                      className="w-full text-xs font-semibold text-indigo-700 bg-indigo-50/60 px-2 py-1 rounded-lg border border-indigo-100 focus:outline-none"
+                    />
+                  ) : (
+                    <span className="text-xs text-slate-400">
+                      Pendiente de subida a TAD-UBA
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* BARRA GRÁFICA DE DEADLINE */}
+            {tesisMetrics.hasDate ? (
+              <div className="bg-white border border-stone-200 rounded-2xl p-4 sm:p-5 shadow-xs">
+                {/* Estado Semáforo + Contador Principal */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                  <div className="flex items-start gap-3">
+                    <span
+                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${tesisMetrics.badgeColor}`}
+                    >
+                      {tesisMetrics.status === 'vencido' ||
+                      tesisMetrics.status === 'alerta' ? (
+                        <AlertTriangle className="w-3.5 h-3.5" />
+                      ) : (
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                      )}
+                      {tesisMetrics.label}
+                    </span>
+                  </div>
+
+                  <div className="flex items-baseline gap-2 sm:text-right">
+                    <span className="text-xs text-slate-500">Transcurrido:</span>
+                    <span className="text-base font-extrabold text-slate-900">
+                      {Math.max(0, tesisMetrics.elapsedDays)} días
+                    </span>
+                    <span className="text-xs font-medium text-slate-500">
+                      (~{Math.max(0, tesisMetrics.elapsedMonths)} meses)
+                    </span>
                   </div>
                 </div>
+
+                {/* Pista visual segmentada */}
+                <div className="relative pt-7 pb-2">
+                  {/* Etiqueta flotante de HOY / ENTREGA */}
+                  <div
+                    className="absolute top-0 -translate-x-1/2 transition-all duration-500 z-20"
+                    style={{ left: `${tesisMetrics.currentPct}%` }}
+                  >
+                    <div className="bg-slate-900 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow-sm whitespace-nowrap flex items-center gap-1">
+                      <span>{stTesis.tesisEntregada ? 'ENTREGA' : 'HOY'}</span>
+                    </div>
+                    <div className="w-0 h-0 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-slate-900 mx-auto" />
+                  </div>
+
+                  {/* Contenedor de la barra */}
+                  <div className="relative h-5 w-full rounded-full bg-stone-100 border border-stone-200 overflow-hidden flex">
+                    {/* Zona 1: Primeros 6 meses (Período mínimo de investigación - bloqueado para entrega) */}
+                    <div
+                      style={{ width: `${tesisMetrics.minMarkerPct}%` }}
+                      className="h-full bg-sky-100/80 border-r-2 border-dashed border-sky-400 flex items-center justify-center"
+                      title="Primeros 6 meses: elaboración mínima obligatoria"
+                    >
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-sky-700 hidden sm:inline">
+                        Mín. 6m
+                      </span>
+                    </div>
+
+                    {/* Zona 2: Ventana habilitada (Mes 6 a Mes 18) */}
+                    <div
+                      style={{
+                        width: `${Math.max(
+                          0,
+                          tesisMetrics.std18MarkerPct - tesisMetrics.minMarkerPct
+                        )}%`,
+                      }}
+                      className="h-full bg-emerald-50/90 flex items-center justify-center"
+                      title="Ventana reglamentaria habilitada para presentar la tesis"
+                    >
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-emerald-700 hidden sm:inline">
+                        Ventana de entrega habilitada
+                      </span>
+                    </div>
+
+                    {/* Zona 3 (si hay prórroga): Mes 18 a Mes 24 */}
+                    {stTesis.prorrogaActiva && (
+                      <div
+                        style={{
+                          width: `${Math.max(0, 100 - tesisMetrics.std18MarkerPct)}%`,
+                        }}
+                        className="h-full bg-indigo-50 border-l-2 border-dashed border-indigo-400 flex items-center justify-center"
+                      >
+                        <span className="text-[9px] font-bold uppercase tracking-wider text-indigo-700 hidden sm:inline">
+                          Prórroga
+                        </span>
+                      </div>
+                    )}
+
+                    {/* Barra de progreso superpuesta */}
+                    <div
+                      style={{ width: `${tesisMetrics.currentPct}%` }}
+                      className={`absolute top-0 left-0 h-full opacity-35 transition-all duration-500 ${tesisMetrics.barColor}`}
+                    />
+                  </div>
+
+                  {/* Línea vertical marcadora de posición actual */}
+                  <div
+                    style={{ left: `${tesisMetrics.currentPct}%` }}
+                    className="absolute top-6 bottom-1 w-0.5 bg-slate-900 z-10 transition-all duration-500"
+                  />
+
+                  {/* Hitos inferiores debajo de la barra */}
+                  <div className="relative mt-3 grid grid-cols-3 text-xs gap-2">
+                    {/* Hito 0 */}
+                    <div className="text-left">
+                      <div className="font-bold text-slate-800">Inicio (Mes 0)</div>
+                      <div className="text-[11px] text-slate-500">
+                        {formatDateTesisAR(tesisMetrics.start)}
+                      </div>
+                    </div>
+
+                    {/* Hito Mes 6 */}
+                    <div className="text-center">
+                      <div className="font-bold text-sky-700">
+                        Habilitación (Mes 6)
+                      </div>
+                      <div className="text-[11px] text-slate-500">
+                        {formatDateTesisAR(tesisMetrics.minDeliveryDate)}
+                      </div>
+                    </div>
+
+                    {/* Hito Deadline */}
+                    <div className="text-right">
+                      <div className="font-bold text-rose-700">
+                        Deadline (Mes {tesisMetrics.totalMonths})
+                      </div>
+                      <div className="text-[11px] text-slate-500">
+                        {formatDateTesisAR(tesisMetrics.maxDeadlineDate)}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Mensaje explicativo dinámico + Regla de 30 días para Defensa Oral */}
+                <div className="mt-4 pt-3 border-t border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                  <p className="text-slate-700 font-medium flex items-center gap-1.5">
+                    <Info className="w-4 h-4 text-indigo-600 shrink-0" />
+                    <span>{tesisMetrics.sublabel}</span>
+                  </p>
+                  <span className="text-[11px] text-slate-500 bg-stone-50 px-2.5 py-1 rounded-lg border border-stone-200 shrink-0">
+                    Defensa oral: mínimo <strong>+30 días</strong> post-entrega
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <div className="bg-white border border-dashed border-stone-300 rounded-2xl p-6 text-center text-sm text-slate-500">
+                Ingresá la fecha en que el Departamento aprobó tu inscripción para visualizar tu línea de tiempo y deadlines.
+              </div>
+            )}
+          </div>
+
+          {/* NAVEGACIÓN DE LAS 3 ETAPAS DE LA LIBRETA */}
+          <div className="px-5 sm:px-7 pt-4 bg-white border-b border-stone-200">
+            <div className="flex gap-2 overflow-x-auto pb-3">
+              <button
+                type="button"
+                onClick={() => setActiveTesisTab('etapa1')}
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap cursor-pointer ${
+                  activeTesisTab === 'etapa1'
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'bg-stone-100 text-slate-600 hover:bg-stone-200'
+                }`}
+              >
+                <Users className="w-4 h-4" />
+                <span>1. Inscripción y Dirección</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTesisTab('etapa2')}
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap cursor-pointer ${
+                  activeTesisTab === 'etapa2'
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'bg-stone-100 text-slate-600 hover:bg-stone-200'
+                }`}
+              >
+                <FileText className="w-4 h-4" />
+                <span>2. Desarrollo y Formato (50+ págs)</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTesisTab('etapa3')}
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap cursor-pointer ${
+                  activeTesisTab === 'etapa3'
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'bg-stone-100 text-slate-600 hover:bg-stone-200'
+                }`}
+              >
+                <Award className="w-4 h-4" />
+                <span>3. Entrega TAD, Jurado y Defensa</span>
+              </button>
+            </div>
+          </div>
+
+          {/* CONTENIDO DE CADA ETAPA */}
+          <div className="p-5 sm:p-7 bg-white">
+            {/* ETAPA 1 */}
+            {activeTesisTab === 'etapa1' && (
+              <div className="space-y-5">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="md:col-span-2">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                      Tema / Título propuesto del Proyecto de Tesis
+                    </label>
+                    <input
+                      type="text"
+                      value={stTesis.tituloPropuesto}
+                      onChange={(e) =>
+                        updateTesisField('tituloPropuesto', e.target.value)
+                      }
+                      placeholder="Ej. Etnografía de..."
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                      Orientación
+                    </label>
+                    <select
+                      value={stTesis.orientacion}
+                      onChange={(e) => updateTesisField('orientacion', e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    >
+                      <option value="Sociocultural">Sociocultural</option>
+                      <option value="Arqueológica">Arqueológica</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Dirección y Codirección */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-stone-50 p-4 rounded-2xl border border-stone-200">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Director/a (Obligatorio)
+                    </label>
+                    <input
+                      type="text"
+                      value={stTesis.directorNombre}
+                      onChange={(e) =>
+                        updateTesisField('directorNombre', e.target.value)
+                      }
+                      placeholder="Nombre y apellido"
+                      className="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Categoría reglamentaria
+                    </label>
+                    <select
+                      value={stTesis.directorCategoria}
+                      onChange={(e) =>
+                        updateTesisField('directorCategoria', e.target.value)
+                      }
+                      className="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm"
+                    >
+                      <option>Profesor/a Regular / Interino / Emérito</option>
+                      <option>Investigador/a CONICET / Prof. Adjunta</option>
+                      <option>JTP con Doctorado o Beca</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Codirector/a (Opcional)
+                    </label>
+                    <input
+                      type="text"
+                      value={stTesis.codirectorNombre}
+                      onChange={(e) =>
+                        updateTesisField('codirectorNombre', e.target.value)
+                      }
+                      placeholder="Opcional"
+                      className="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm"
+                    />
+                  </div>
+                </div>
+
+                {/* Expediente + Checklist de requisitos académicos */}
+                <div>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                      Requisitos académicos e inicio por TAD-UBA
+                    </h4>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-slate-500">N° Expediente:</span>
+                      <input
+                        type="text"
+                        value={stTesis.expedienteTAD}
+                        onChange={(e) =>
+                          updateTesisField('expedienteTAD', e.target.value)
+                        }
+                        placeholder="EX-2026-..."
+                        className="text-xs font-mono px-2.5 py-1 rounded-lg border border-stone-300 bg-stone-50 w-52"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {[
+                      {
+                        key: 'reqCBCy20Materias',
+                        label: 'CBC + al menos 20 asignaturas aprobadas',
+                        hint: 'Materias y seminarios (idiomas no computan)',
+                      },
+                      {
+                        key: 'reqCertificadoCBC',
+                        label: 'Certificado definitivo del CBC entregado',
+                        hint: 'Presentado en Dirección Técnica de Alumnos',
+                      },
+                      {
+                        key: 'reqCensoActualizado',
+                        label: 'Último censo estudiantil actualizado',
+                        hint: 'Requisito administrativo obligatorio',
+                      },
+                      {
+                        key: 'reqNotaInscripcionTAD',
+                        label: 'Nota modelo firmada subida a TAD-UBA',
+                        hint: 'Con aval del director/a y grilla de materias',
+                      },
+                    ].map((item) => (
+                      <button
+                        key={item.key}
+                        type="button"
+                        onClick={() => toggleTesisField(item.key)}
+                        className={`flex items-start gap-3 p-3 rounded-xl border text-left transition cursor-pointer ${
+                          stTesis[item.key]
+                            ? 'bg-emerald-50/60 border-emerald-200'
+                            : 'bg-white border-stone-200 hover:bg-stone-50'
+                        }`}
+                      >
+                        {stTesis[item.key] ? (
+                          <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                        ) : (
+                          <Circle className="w-5 h-5 text-stone-300 shrink-0 mt-0.5" />
+                        )}
+                        <div>
+                          <div className="text-xs font-semibold text-slate-800">
+                            {item.label}
+                          </div>
+                          <div className="text-[11px] text-slate-500">
+                            {item.hint}
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ETAPA 2 */}
+            {activeTesisTab === 'etapa2' && (
+              <div className="space-y-5">
+                {/* Medidor de páginas (mínimo 50) */}
+                <div className="bg-stone-50 border border-stone-200 rounded-2xl p-4 sm:p-5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                    <div>
+                      <h4 className="text-sm font-bold text-slate-800">
+                        Extensión del manuscrito (Mínimo reglamentario: 50 páginas)
+                      </h4>
+                      <p className="text-xs text-slate-500">
+                        Trabajo monográfico original con estructura académica completa.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="number"
+                        min={0}
+                        max={400}
+                        value={stTesis.paginasEscritas}
+                        onChange={(e) =>
+                          updateTesisField(
+                            'paginasEscritas',
+                            Math.max(0, Number(e.target.value))
+                          )
+                        }
+                        className="w-20 px-3 py-1.5 rounded-xl border border-stone-300 bg-white text-sm font-bold text-center"
+                      />
+                      <span className="text-xs text-slate-500">
+                        / {stTesis.paginasObjetivo} págs meta
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Barra de páginas con marca de 50 págs */}
+                  <div className="relative h-4 bg-white rounded-full border border-stone-200 overflow-hidden">
+                    <div
+                      style={{
+                        width: `${Math.min(
+                          100,
+                          (stTesis.paginasEscritas /
+                            Math.max(50, stTesis.paginasObjetivo)) *
+                            100
+                        )}%`,
+                      }}
+                      className={`h-full transition-all duration-300 ${
+                        stTesis.paginasEscritas >= 50
+                          ? 'bg-emerald-500'
+                          : 'bg-indigo-500'
+                      }`}
+                    />
+                  </div>
+                  <div className="flex justify-between text-[11px] text-slate-500 mt-1.5">
+                    <span>0 págs</span>
+                    <span
+                      className={
+                        stTesis.paginasEscritas >= 50
+                          ? 'text-emerald-700 font-bold'
+                          : 'text-amber-700 font-semibold'
+                      }
+                    >
+                      {stTesis.paginasEscritas >= 50
+                        ? `✓ Mínimo de 50 páginas alcanzado (${stTesis.paginasEscritas} págs)`
+                        : `Faltan ${50 - stTesis.paginasEscritas} páginas para el mínimo reglamentario`}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Pautas editoriales FFyL */}
+                <div>
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">
+                    Checklist de pautas editoriales FFyL-UBA
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {[
+                      {
+                        key: 'fmtTimes12',
+                        label: 'Tipografía Times New Roman 12',
+                        hint: 'Formato estándar de presentación monográfica',
+                      },
+                      {
+                        key: 'fmtInterlineado15',
+                        label: 'Interlineado 1,5',
+                        hint: 'Aplicado en todo el cuerpo del texto',
+                      },
+                      {
+                        key: 'fmtMargenes3cm',
+                        label: 'Márgenes de 3 cm',
+                        hint: 'Superior, inferior, izquierdo y derecho',
+                      },
+                      {
+                        key: 'fmtEstructuraCompleta',
+                        label: 'Estructura académica completa',
+                        hint: 'Carátula, resumen, índice, intro, desarrollo, conclusiones y bibliografía',
+                      },
+                    ].map((item) => (
+                      <button
+                        key={item.key}
+                        type="button"
+                        onClick={() => toggleTesisField(item.key)}
+                        className={`flex items-start gap-3 p-3 rounded-xl border text-left transition cursor-pointer ${
+                          stTesis[item.key]
+                            ? 'bg-emerald-50/60 border-emerald-200'
+                            : 'bg-white border-stone-200 hover:bg-stone-50'
+                        }`}
+                      >
+                        {stTesis[item.key] ? (
+                          <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                        ) : (
+                          <Circle className="w-5 h-5 text-stone-300 shrink-0 mt-0.5" />
+                        )}
+                        <div>
+                          <div className="text-xs font-semibold text-slate-800">
+                            {item.label}
+                          </div>
+                          <div className="text-[11px] text-slate-500">
+                            {item.hint}
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ETAPA 3 */}
+            {activeTesisTab === 'etapa3' && (
+              <div className="space-y-5">
+                {/* Requisito previo excluyente + 3 archivos TAD */}
+                <div>
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">
+                    Documentación para presentación final por TAD-UBA
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {[
+                      {
+                        key: 'reqTotalidadPlanAprobado',
+                        label: '100% del Plan de Estudios aprobado',
+                        hint: 'Incluye todas las materias, seminarios e idiomas',
+                      },
+                      {
+                        key: 'tadNota3Temas',
+                        label: 'Archivo 1: Nota avalada con 3 temas propuestos',
+                        hint: 'Firmada por director/a para la exposición oral',
+                      },
+                      {
+                        key: 'tadDDJJ',
+                        label: 'Archivo 2: Declaración Jurada (DDJJ)',
+                        hint: 'Planilla de totalidad de asignaturas aprobadas',
+                      },
+                      {
+                        key: 'tadPdfFinal',
+                        label: 'Archivo 3: Ejemplar de Tesis en PDF',
+                        hint: 'Versión definitiva subida al expediente',
+                      },
+                    ].map((item) => (
+                      <button
+                        key={item.key}
+                        type="button"
+                        onClick={() => toggleTesisField(item.key)}
+                        className={`flex items-start gap-3 p-3 rounded-xl border text-left transition cursor-pointer ${
+                          stTesis[item.key]
+                            ? 'bg-emerald-50/60 border-emerald-200'
+                            : 'bg-white border-stone-200 hover:bg-stone-50'
+                        }`}
+                      >
+                        {stTesis[item.key] ? (
+                          <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                        ) : (
+                          <Circle className="w-5 h-5 text-stone-300 shrink-0 mt-0.5" />
+                        )}
+                        <div>
+                          <div className="text-xs font-semibold text-slate-800">
+                            {item.label}
+                          </div>
+                          <div className="text-[11px] text-slate-500">
+                            {item.hint}
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Tribunal Evaluador (3 profesores) + Defensa Oral */}
+                <div className="bg-stone-50 p-4 rounded-2xl border border-stone-200 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                      Tribunal Evaluador (3 profesores) y Defensa Oral
+                    </h4>
+                    <span className="text-[11px] text-slate-500">
+                      depant@filo.uba.ar
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                        Jurado 1 (suele ser Director/a)
+                      </label>
+                      <input
+                        type="text"
+                        value={stTesis.jurado1}
+                        onChange={(e) => updateTesisField('jurado1', e.target.value)}
+                        placeholder="Prof. 1"
+                        className="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                        Jurado 2
+                      </label>
+                      <input
+                        type="text"
+                        value={stTesis.jurado2}
+                        onChange={(e) => updateTesisField('jurado2', e.target.value)}
+                        placeholder="Prof. 2"
+                        className="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                        Jurado 3
+                      </label>
+                      <input
+                        type="text"
+                        value={stTesis.jurado3}
+                        onChange={(e) => updateTesisField('jurado3', e.target.value)}
+                        placeholder="Prof. 3"
+                        className="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                        Fecha de Defensa Oral{' '}
+                        {tesisMetrics.earliestDefenseDate && (
+                          <span className="text-indigo-600 font-normal">
+                            (desde {formatDateTesisAR(tesisMetrics.earliestDefenseDate)})
+                          </span>
+                        )}
+                      </label>
+                      <input
+                        type="date"
+                        value={stTesis.fechaDefensa}
+                        onChange={(e) =>
+                          updateTesisField('fechaDefensa', e.target.value)
+                        }
+                        className="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs font-medium"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                        Calificación Acta Final (1 a 10)
+                      </label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={10}
+                        step="0.5"
+                        value={stTesis.notaFinal}
+                        onChange={(e) => updateTesisField('notaFinal', e.target.value)}
+                        placeholder="Pendiente de defensa"
+                        className="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs font-bold"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Footer del Modal */}
+          <div className="px-5 py-4 sm:px-7 bg-stone-50 border-t border-stone-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="text-xs text-slate-500 flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>
+                Reglamento Tesis Ciencias Antropológicas · FFyL-UBA
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+              {savedTesisToast && (
+                <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl">
+                  ¡Cambios guardados en libreta!
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={handleSaveTesis}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer"
+              >
+                <Save className="w-4 h-4" />
+                Guardar en Libreta
+              </button>
+            </div>
+          </div>
+        </div>
+                </>
               );
             })() : (
+              <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                   <div className="bg-slate-900 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <h2 className="text-sm font-bold uppercase tracking-wide flex items-center gap-2">
                       <BookOpen className="w-4 h-4 text-sky-400" /> Materias Registradas ({materiasFiltradasAdmin.length})
@@ -4376,7 +4412,7 @@ export default function App() {
                 </div>
               </div>
             )}
-          </main>
+            )}        </main>
         </div>
 
         <footer className="max-w-7xl mx-auto px-4 mt-12 pt-6 border-t border-slate-200 text-xs text-slate-500">
@@ -5095,7 +5131,6 @@ export default function App() {
               })}
             </div>
           </div>
-            )}
         </main>
       </div>
 
