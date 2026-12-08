@@ -1952,8 +1952,9 @@ export default function App() {
   const cfgIdsSet = new Set(currentCfgList.map(c => c.id));
   const cfoIdsSet = new Set(currentCfoList.map(c => c.id));
 
+  const estadosContadosIds = new Set();
   currentMateriasAll.forEach(m => {
-    const st = studentData[selectedPlan]?.[m.id] || {};
+    const st = studentData[selectedPlan]?.[m.id] || studentData[selectedPlan]?.[m.slotId || ''] || {};
     const estado = st.estado || 'pendiente';
     const notaNum = st.nota !== '' && !isNaN(st.nota) ? parseFloat(st.nota) : null;
     const esIdioma = idiomasIds.has(m.id);
@@ -2005,8 +2006,14 @@ export default function App() {
       });
     }
 
+    const yaContadaEstado = estadosContadosIds.has(m.id) || (m.slotId && estadosContadosIds.has(m.slotId));
+    if (!yaContadaEstado) {
+      estadosContadosIds.add(m.id);
+      if (m.slotId) estadosContadosIds.add(m.slotId);
+    }
+
     if (estado === 'aprobada') {
-      aprobadasCount++;
+      if (!yaContadaEstado) aprobadasCount++;
       if (notaNum !== null && notaNum >= 4 && !esIdioma) {
         sumNotasPromedio += notaNum;
         countNotasPromedio++;
@@ -2040,11 +2047,11 @@ export default function App() {
         });
       }
     } else if (estado === 'regularizada') {
-      regularizadasCount++;
+      if (!yaContadaEstado) regularizadasCount++;
     } else if (estado === 'cursando') {
-      cursandoCount++;
+      if (!yaContadaEstado) cursandoCount++;
     } else {
-      pendientesCount++;
+      if (!yaContadaEstado) pendientesCount++;
     }
   });
 
