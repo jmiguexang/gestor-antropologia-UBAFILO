@@ -1600,7 +1600,7 @@ export default function App() {
       return slotsActualizados;
     }
 
-    if (block === 'cfo' && selectedPlan === '2023') {
+    if (block === 'cfo' && (selectedPlan === '2023' || selectedPlan === '1985')) {
       return slotsActualizados;
     }
 
