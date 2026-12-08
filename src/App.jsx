@@ -3033,6 +3033,7 @@ export default function App() {
                 });
               };
 
+              const savedTesisToast = false;
               const handleSaveTesis = () => {
                 guardarDatosNube(studentData, avatarActual, selectedPlan, selectedOrientation);
                 setToastMessage('¡Libreta de Tesis guardada!');
@@ -4412,7 +4413,7 @@ export default function App() {
                 </div>
               </div>
             )}
-            )}        </main>
+          </main>
         </div>
 
         <footer className="max-w-7xl mx-auto px-4 mt-12 pt-6 border-t border-slate-200 text-xs text-slate-500">
@@ -5131,6 +5132,7 @@ export default function App() {
               })}
             </div>
           </div>
+            )}
         </main>
       </div>
 
