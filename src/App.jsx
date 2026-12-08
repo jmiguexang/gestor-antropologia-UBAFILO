@@ -2154,7 +2154,7 @@ export default function App() {
     if (!esIdiomaItem) {
       horasTotalesPlan += hs;
     }
-    const st = studentData[selectedPlan]?.[m.id] || {};
+    const st = studentData[selectedPlan]?.[m.id] || studentData[selectedPlan]?.[m.slotId || ''] || {};
 
     if (st.estado === 'aprobada' && !esIdiomaItem) {
       horasAprobadas += hs;
@@ -2176,7 +2176,7 @@ export default function App() {
   materiasDelBloqueActual.forEach(m => {
     const hs = getHorasMateria(m);
     horasTotalBloque += hs;
-    const st = studentData[selectedPlan]?.[m.id] || {};
+    const st = studentData[selectedPlan]?.[m.id] || studentData[selectedPlan]?.[m.slotId || ''] || {};
     const esIdiomaItem = idiomasIds.has(m.id) || (m.etapa || '').toLowerCase().includes('idioma');
 
     if (st.estado === 'aprobada' && (!esIdiomaItem || activeBlock === 'idiomas')) {
