@@ -154,7 +154,7 @@ const normalizarEtiquetaCatedra = (valor = '') => {
     .replace(/^(\s*c[áa]tedra\s+)+/i, '')
     .trim();
   if (!limpio) return '';
-  if (/^(cbc|cfg|cfo|cfe|tesis|idiomas?)$/i.test(limpio)) return '';
+  if (/^(cbc|cfg|cfo|cfe|tesis|idiomas?)(\s+\d+)?$/i.test(limpio)) return '';
   return `Cátedra ${limpio}`;
 };
 
@@ -1394,8 +1394,9 @@ export default function App() {
     const duracionLower = (matDb?.duracion || '').toLowerCase();
     const bloqueLower = (matDb?.bloque || '').toLowerCase();
     const bloqueUpper = (matDb?.bloque || '').toUpperCase();
+    const codigoRawDb = String(matDb?.codigo ?? '').trim().replace(/\.0+$/, '');
     const codigoResuelto =
-      (matDb?.codigo || '').trim() ||
+      codigoRawDb ||
       ((matDb?.plan || '') === '2023' ? buscarCodigoPorNombreYCatedra(matDb?.nombre, meta.catedra || matDb?.etapa || '') : '');
     const catedraRawDb =
       meta.catedra ||
@@ -1529,6 +1530,9 @@ export default function App() {
     const dbNoElectivas = desdeDb.filter((item) => !esEtiquetaElectivaGenerica(item.name));
     const dbConsumidosIds = new Set();
 
+    const baseNombreSinParentesis = (str = '') =>
+      normalizarTextoBusqueda(String(str || '').replace(/\([^)]*\)/g, ' '));
+
     const slotsActualizados = baseEnriquecida.map((slot) => {
       if (block === 'cbc' && esCasilleroElectivoCBC(slot.name)) {
         return slot;
@@ -1551,13 +1555,28 @@ export default function App() {
           )
         : null;
 
+      const coincidenciaPrefijoNombre = (!coincidenciaExacta && !coincidenciaNombre)
+        ? dbNoElectivas.find((item) => {
+            const a = normalizarTextoBusqueda(item.name);
+            const b = normalizarTextoBusqueda(slot.name);
+            if (!a || !b) return false;
+            const aBase = baseNombreSinParentesis(item.name);
+            const bBase = baseNombreSinParentesis(slot.name);
+            return (
+              a.startsWith(b + ' ') ||
+              b.startsWith(a + ' ') ||
+              (aBase && bBase && aBase === bBase)
+            );
+          })
+        : null;
+
       const slotNomNorm = normalizarTextoBusqueda(slot.name || '');
       const esSlotMetEj =
         selectedPlan === '2023' &&
         block === 'cfo' &&
         (slotNomNorm.includes('materia metodologica') || slotNomNorm.includes('ejercicio profesional'));
 
-      const matchDb = coincidenciaExacta || coincidenciaNombre;
+      const matchDb = coincidenciaExacta || coincidenciaNombre || coincidenciaPrefijoNombre;
       if (!matchDb) return slot;
       if (esSlotMetEj) {
         return {
@@ -1571,16 +1590,21 @@ export default function App() {
 
       dbConsumidosIds.add(matchDb.id);
 
-      const catedrasCombinadas = parsearListaCatedras([
-        ...(slot.catedras || []),
-        ...(matchDb.catedras || [])
-      ]);
+      const catedrasDbLimpias = parsearListaCatedras(
+        (matchDb.catedras && matchDb.catedras.length > 0) ? matchDb.catedras : (matchDb.catedra || '')
+      );
+      const catedrasResueltas = catedrasDbLimpias.length > 0
+        ? catedrasDbLimpias
+        : parsearListaCatedras(slot.catedras || slot.catedra || '');
 
       return {
         ...slot,
-        codigo: matchDb.codigo || slot.codigo,
-        catedra: catedrasCombinadas.join(' / ') || matchDb.catedra || slot.catedra,
-        catedras: catedrasCombinadas.length > 0 ? catedrasCombinadas : slot.catedras,
+        id: matchDb.id || slot.id,
+        slotId: slot.id,
+        name: matchDb.name || slot.name,
+        codigo: matchDb.codigo !== undefined && matchDb.codigo !== null ? String(matchDb.codigo).trim() : (slot.codigo || ''),
+        catedra: catedrasResueltas.join(' / '),
+        catedras: catedrasResueltas,
         horasCatalogo: matchDb.horasCatalogo !== undefined ? matchDb.horasCatalogo : slot.horasCatalogo,
         regimen: matchDb.regimen || slot.regimen,
         desdeCatalogoMaterias: true
@@ -3494,7 +3518,7 @@ export default function App() {
 
             <div className="divide-y divide-slate-100">
               {currentBlockMaterias.map((m) => {
-                const st = studentData[selectedPlan]?.[m.id] || { estado: 'pendiente', nota: '', favorita: false };
+                const st = studentData[selectedPlan]?.[m.id] || studentData[selectedPlan]?.[m.slotId || ''] || { estado: 'pendiente', nota: '', favorita: false };
                 const regimenActual = st.regimen || (m.regimen === 'final' ? 'final' : 'promocion');
                 const esPromocional = regimenActual === 'promocion';
                 const esFavorita = Boolean(st.favorita);
