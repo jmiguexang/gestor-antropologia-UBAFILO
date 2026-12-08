@@ -3741,6 +3741,8 @@ export default function App() {
                                    (selectedPlan === '2023' ? buscarCodigoPorNombreYCatedra(seleccionMetEjCard, catedraMetEjCard) : '') ||
                                    '')
                                 : '')
+                            : esMateriaElegida1985Cfo
+                              ? codigoDbElegida1985Cfo
                             : (m.codigo ||
                                st.codigoOptativa ||
                                (selectedPlan === '2023' ? buscarCodigoPorNombreYCatedra(m.name || '', st.catedraAreaTematicaCFO || st.customName || m.catedra || '') : ''))
@@ -3751,6 +3753,36 @@ export default function App() {
                   idiomasIds.has(m.id) ||
                   (m.etapa || '').toLowerCase().includes('idioma');
                 const idiomaElegidoCard = esIdiomaCard ? (st.customName || '').trim() : '';
+
+                const esMateriaElegida1985Cfo = Boolean(
+                  selectedPlan === '1985' &&
+                  (((m.bloque || '').toLowerCase() === 'cfo') || cfoIdsSet.has(m.id) || activeBlock === 'cfo') &&
+                  (st.customName || '').trim() &&
+                  ['psicologia general', 'psicologia evolutiva', 'teoria sociologica', 'sociologia de la educacion'].includes(
+                    normalizarTextoBusqueda(st.customName || '')
+                  )
+                );
+                const matchesDbElegida1985Cfo = esMateriaElegida1985Cfo
+                  ? (Array.isArray(materiasCatalogo) ? materiasCatalogo : []).filter(
+                      (item) =>
+                        item?.activa !== false &&
+                        (item?.plan || '') === selectedPlan &&
+                        normalizarTextoBusqueda(item?.nombre || '') === normalizarTextoBusqueda(st.customName || '')
+                    )
+                  : [];
+                const catedrasDbElegida1985Cfo = esMateriaElegida1985Cfo
+                  ? parsearListaCatedras(
+                      matchesDbElegida1985Cfo.map((x) => {
+                        const mObj = x?.metadata && typeof x.metadata === 'object' ? x.metadata : {};
+                        return mObj.catedra || x?.etapa || '';
+                      })
+                    )
+                  : [];
+                const codigoDbElegida1985Cfo = esMateriaElegida1985Cfo
+                  ? ((st.codigoOptativa || '').trim() ||
+                     matchesDbElegida1985Cfo.map((x) => String(x?.codigo ?? '').trim().replace(/\.0+$/, '')).find(Boolean) ||
+                     '')
+                  : '';
 
                 const catedraSeleccionadaEstudiante = (esSeminarioCatalogoCard || esSlotSeminarioCard || esElectivaLibreCard || esIdiomaCard)
                   ? ''
@@ -3764,7 +3796,9 @@ export default function App() {
                         ? catedraElectivaArqCard
                         : esMateriaMetodologicaEjercicioCard
                           ? catedraMetEjCard
-                          : normalizarEtiquetaCatedra(st.customName || '');
+                          : esMateriaElegida1985Cfo
+                            ? normalizarEtiquetaCatedra(st.catedraAreaTematicaCFO || catedrasDbElegida1985Cfo.join(' / ') || '')
+                            : normalizarEtiquetaCatedra(st.customName || '');
                 const catedrasDisponiblesMateria = (esSeminarioCatalogoCard || esSlotSeminarioCard || esElectivaLibreCard || esIdiomaCard)
                   ? []
                   : esElectivaProfesoradoCard
