@@ -3830,7 +3830,7 @@ export default function App() {
                       ? materiaElegidaAreaCFO
                       : esSeminarioCatalogoCard && (st.customName || '').trim()
                         ? limpiarTituloSeminarioCFO((st.customName || '').trim())
-                        : (esElectivaLibreCard || esMateriaMetodologicaEjercicioCard || esElectivaArqueologiaCard || esElectivaProfesoradoCard || (selectedPlan === '1985' && (esCFOMat || activeBlock === 'cfo') && (nombreMatCardLower.includes('psicología') || nombreMatCardLower.includes('psicologia') || nombreMatCardLower.includes('sociología') || nombreMatCardLower.includes('sociologia')))) && (st.customName || '').trim()
+                        : (esElectivaLibreCard || esMateriaMetodologicaEjercicioCard || esElectivaArqueologiaCard || esElectivaProfesoradoCard || (selectedPlan === '1985' && (((m.bloque || '').toLowerCase() === 'cfo') || cfoIdsSet.has(m.id) || activeBlock === 'cfo') && (nombreMatCardLower.includes('psicología') || nombreMatCardLower.includes('psicologia') || nombreMatCardLower.includes('sociología') || nombreMatCardLower.includes('sociologia')))) && (st.customName || '').trim()
                           ? (st.customName || '').trim()
                           : m.name;
                 const horasAreaPersonalizadas =
