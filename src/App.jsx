@@ -571,7 +571,7 @@ const OPCIONES_PSICOLOGIA_1985 = [
 
 const OPCIONES_TEORIA_SOCIOLOGICA_1985 = [
   'Teoría Sociológica',
-  'Sociología Sistémica'
+  'Sociología de la Educación'
 ];
 
 const AVATARES_ANTROPOLOGIA = [
@@ -1658,43 +1658,7 @@ export default function App() {
       return resolverFuenteBloque(CFE_PROFESORADO_2023_MATERIAS, 'cfo');
     }
     const baseCfo = (orientationObj.cfo || []).filter(m => !esMateriaTesis(m));
-    let respaldoFormateado = baseCfo;
-
-    if (selectedPlan === '1985' && selectedOrientation === 'arqueologia') {
-      const resultado = [];
-      let optativaProcesada = false;
-      let seminariosProcesados = false;
-
-      baseCfo.forEach((m, idx) => {
-        const n = (m.name || '').toLowerCase();
-        const esOpt = n.includes('optativa');
-        const esSem = n.includes('seminario');
-
-        if (esOpt) {
-          if (!optativaProcesada) {
-            optativaProcesada = true;
-            resultado.push({ ...m, id: `${m.id}-1`, name: 'Materia Optativa 1' });
-            resultado.push({ ...m, id: `${m.id}-2`, name: 'Materia Optativa 2' });
-          }
-          return;
-        }
-
-        if (esSem) {
-          if (!seminariosProcesados) {
-            seminariosProcesados = true;
-            resultado.push({ ...m, id: `${m.id}-arq-1`, name: 'Seminario de Investigación en Arqueología I' });
-            resultado.push({ ...m, id: `${m.id}-arq-2`, name: 'Seminario de Investigación en Arqueología II' });
-          }
-          return;
-        }
-
-        resultado.push({ ...m, id: m.id || `cfo-1985-arq-${idx}` });
-      });
-
-      respaldoFormateado = resultado;
-    }
-
-    return resolverFuenteBloque(respaldoFormateado, 'cfo');
+    return resolverFuenteBloque(baseCfo, 'cfo');
   };
 
   const getTesisMaterias = () => {
@@ -3397,7 +3361,7 @@ export default function App() {
                 >
                   <option value="sociocultural">Licenciatura - Sociocultural</option>
                   <option value="arqueologia">Licenciatura - Arqueología</option>
-                  {selectedPlan === '2023' && <option value="profesorado">Profesorado en Cs. Antropológicas</option>}
+                  {(selectedPlan === '2023' || selectedPlan === '1985') && <option value="profesorado">Profesorado en Cs. Antropológicas</option>}
                 </select>
               </div>
             </div>
