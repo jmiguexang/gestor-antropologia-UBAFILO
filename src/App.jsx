@@ -682,6 +682,234 @@ const esMateriaTesis = (m) => {
   return nameLower.includes('tesis de licenciatura') || idLower.includes('tesis');
 };
 
+const STORY_BACKGROUNDS = [
+  {
+    id: 'andes-cumbres',
+    label: 'Los Andes',
+    swatch: 'linear-gradient(135deg, #1e293b 0%, #9a3412 58%, #f59e0b 100%)',
+    gradStops: [[0, '#1e293b'], [0.55, '#9a3412'], [1, '#78350f']],
+    accent: '#fbbf24',
+    subtitle: '#fed7aa',
+    textMain: '#ffffff',
+    textMuted: '#e2e8f0',
+    quoteColor: '#fde68a',
+    ringTrack: 'rgba(255,255,255,0.14)',
+    cardBg: 'rgba(15,23,42,0.34)',
+    borderCol: 'rgba(251,191,36,0.28)',
+    scene: 'andes'
+  },
+  {
+    id: 'naturaleza-viva',
+    label: 'Naturaleza',
+    swatch: 'linear-gradient(135deg, #052e16 0%, #047857 55%, #84cc16 100%)',
+    gradStops: [[0, '#052e16'], [0.55, '#065f46'], [1, '#022c22']],
+    accent: '#a3e635',
+    subtitle: '#bbf7d0',
+    textMain: '#f0fdf4',
+    textMuted: '#a7f3d0',
+    quoteColor: '#d9f99d',
+    ringTrack: 'rgba(240,253,244,0.14)',
+    cardBg: 'rgba(2,44,34,0.42)',
+    borderCol: 'rgba(163,230,53,0.25)',
+    scene: 'naturaleza'
+  },
+  {
+    id: 'biblioteca-puan',
+    label: 'Biblioteca',
+    swatch: 'linear-gradient(135deg, #291d18 0%, #78350f 55%, #b45309 100%)',
+    gradStops: [[0, '#291d18'], [0.55, '#451a03'], [1, '#1c1917']],
+    accent: '#fbbf24',
+    subtitle: '#fde68a',
+    textMain: '#fffbeb',
+    textMuted: '#d6d3d1',
+    quoteColor: '#fcd34d',
+    ringTrack: 'rgba(255,251,235,0.14)',
+    cardBg: 'rgba(255,251,235,0.08)',
+    borderCol: 'rgba(251,191,36,0.24)',
+    scene: 'biblioteca'
+  },
+  {
+    id: 'trabajo-de-campo',
+    label: 'Trabajo de Campo',
+    swatch: 'linear-gradient(135deg, #1a2e05 0%, #3f6212 55%, #ca8a04 100%)',
+    gradStops: [[0, '#1a2e05'], [0.55, '#365314'], [1, '#1c1917']],
+    accent: '#facc15',
+    subtitle: '#fef08a',
+    textMain: '#ffffff',
+    textMuted: '#d9f99d',
+    quoteColor: '#fde047',
+    ringTrack: 'rgba(255,255,255,0.14)',
+    cardBg: 'rgba(26,46,5,0.45)',
+    borderCol: 'rgba(250,204,21,0.25)',
+    scene: 'campo'
+  },
+  {
+    id: 'hallazgo-arqueologico',
+    label: 'Hallazgo Arqueológico',
+    swatch: 'linear-gradient(135deg, #431407 0%, #c2410c 55%, #d97706 100%)',
+    gradStops: [[0, '#431407'], [0.55, '#9a3412'], [1, '#292524']],
+    accent: '#fdba74',
+    subtitle: '#ffedd5',
+    textMain: '#fff7ed',
+    textMuted: '#fed7aa',
+    quoteColor: '#fed7aa',
+    ringTrack: 'rgba(255,247,237,0.15)',
+    cardBg: 'rgba(67,20,7,0.42)',
+    borderCol: 'rgba(253,186,116,0.28)',
+    scene: 'arqueologia'
+  },
+  {
+    id: 'cuaderno-etnografico',
+    label: 'Cuaderno Etnográfico',
+    swatch: 'linear-gradient(135deg, #f8fafc 0%, #e2e8f0 55%, #fde68a 100%)',
+    gradStops: [[0, '#f8fafc'], [0.55, '#eef2ff'], [1, '#fef3c7']],
+    accent: '#0369a1',
+    subtitle: '#1e3a8a',
+    textMain: '#0f172a',
+    textMuted: '#475569',
+    quoteColor: '#0c4a6e',
+    ringTrack: 'rgba(15,23,42,0.11)',
+    cardBg: 'rgba(15,23,42,0.05)',
+    borderCol: 'rgba(3,105,161,0.22)',
+    scene: 'cuaderno'
+  },
+  {
+    id: 'ceramica-andina',
+    label: 'Cerámica Andina',
+    swatch: 'linear-gradient(135deg, #31102f 0%, #9f1239 55%, #ea580c 100%)',
+    gradStops: [[0, '#31102f'], [0.55, '#881337'], [1, '#1c1917']],
+    accent: '#fda4af',
+    subtitle: '#ffe4e6',
+    textMain: '#fff1f2',
+    textMuted: '#fecdd3',
+    quoteColor: '#fecdd3',
+    ringTrack: 'rgba(255,241,242,0.14)',
+    cardBg: 'rgba(255,241,242,0.08)',
+    borderCol: 'rgba(253,164,175,0.26)',
+    scene: 'ceramica'
+  },
+  {
+    id: 'archivo-y-memoria',
+    label: 'Archivo y Memoria',
+    swatch: 'linear-gradient(135deg, #1e293b 0%, #334155 55%, #64748b 100%)',
+    gradStops: [[0, '#0f172a'], [0.55, '#334155'], [1, '#1e293b']],
+    accent: '#38bdf8',
+    subtitle: '#cbd5e1',
+    textMain: '#f8fafc',
+    textMuted: '#94a3b8',
+    quoteColor: '#bae6fd',
+    ringTrack: 'rgba(248,250,252,0.14)',
+    cardBg: 'rgba(248,250,252,0.08)',
+    borderCol: 'rgba(56,189,248,0.24)',
+    scene: 'archivo'
+  },
+  {
+    id: 'selva-amazonica',
+    label: 'Selva y Ríos',
+    swatch: 'linear-gradient(135deg, #042f2e 0%, #0f766e 55%, #14b8a6 100%)',
+    gradStops: [[0, '#042f2e'], [0.55, '#115e59'], [1, '#022c22']],
+    accent: '#5eead4',
+    subtitle: '#99f6e4',
+    textMain: '#f0fdfa',
+    textMuted: '#99f6e4',
+    quoteColor: '#99f6e4',
+    ringTrack: 'rgba(240,253,250,0.14)',
+    cardBg: 'rgba(240,253,250,0.08)',
+    borderCol: 'rgba(94,234,212,0.25)',
+    scene: 'rios'
+  },
+  {
+    id: 'manuscritos-antiguos',
+    label: 'Manuscritos',
+    swatch: 'linear-gradient(135deg, #fefce8 0%, #fef08a 55%, #fde68a 100%)',
+    gradStops: [[0, '#fefce8'], [0.55, '#fef9c3'], [1, '#fde68a']],
+    accent: '#92400e',
+    subtitle: '#78350f',
+    textMain: '#292524',
+    textMuted: '#57534e',
+    quoteColor: '#78350f',
+    ringTrack: 'rgba(41,37,36,0.11)',
+    cardBg: 'rgba(120,53,15,0.07)',
+    borderCol: 'rgba(146,64,14,0.25)',
+    scene: 'manuscrito'
+  },
+  {
+    id: 'teoria-simbolica',
+    label: 'Teoría Simbólica',
+    swatch: 'linear-gradient(135deg, #1e1b4b 0%, #4338ca 55%, #7e22ce 100%)',
+    gradStops: [[0, '#1e1b4b'], [0.55, '#3730a3'], [1, '#1e1b4b']],
+    accent: '#c4b5fd',
+    subtitle: '#e0e7ff',
+    textMain: '#ffffff',
+    textMuted: '#c7d2fe',
+    quoteColor: '#ddd6fe',
+    ringTrack: 'rgba(255,255,255,0.14)',
+    cardBg: 'rgba(255,255,255,0.08)',
+    borderCol: 'rgba(196,181,253,0.25)',
+    scene: 'simbolos'
+  },
+  {
+    id: 'parentesco-redes',
+    label: 'Parentesco y Redes',
+    swatch: 'linear-gradient(135deg, #172554 0%, #1d4ed8 55%, #0284c7 100%)',
+    gradStops: [[0, '#172554'], [0.55, '#1e40af'], [1, '#0f172a']],
+    accent: '#7dd3fc',
+    subtitle: '#bae6fd',
+    textMain: '#ffffff',
+    textMuted: '#bfdbfe',
+    quoteColor: '#bae6fd',
+    ringTrack: 'rgba(255,255,255,0.14)',
+    cardBg: 'rgba(255,255,255,0.08)',
+    borderCol: 'rgba(125,211,252,0.25)',
+    scene: 'redes'
+  },
+  {
+    id: 'museo-etnografico',
+    label: 'Museo Etnográfico',
+    swatch: 'linear-gradient(135deg, #18181b 0%, #3f3f46 55%, #713f12 100%)',
+    gradStops: [[0, '#18181b'], [0.55, '#27272a'], [1, '#451a03']],
+    accent: '#f59e0b',
+    subtitle: '#fde68a',
+    textMain: '#fafafa',
+    textMuted: '#d4d4d8',
+    quoteColor: '#fcd34d',
+    ringTrack: 'rgba(250,250,250,0.14)',
+    cardBg: 'rgba(250,250,250,0.07)',
+    borderCol: 'rgba(245,158,11,0.25)',
+    scene: 'museo'
+  },
+  {
+    id: 'pampa-y-horizonte',
+    label: 'Horizonte Abierto',
+    swatch: 'linear-gradient(135deg, #0c4a6e 0%, #0284c7 52%, #f97316 100%)',
+    gradStops: [[0, '#0c4a6e'], [0.55, '#0369a1'], [1, '#9a3412']],
+    accent: '#fed7aa',
+    subtitle: '#e0f2fe',
+    textMain: '#ffffff',
+    textMuted: '#bae6fd',
+    quoteColor: '#ffedd5',
+    ringTrack: 'rgba(255,255,255,0.14)',
+    cardBg: 'rgba(255,255,255,0.08)',
+    borderCol: 'rgba(254,215,170,0.26)',
+    scene: 'horizonte'
+  },
+  {
+    id: 'seminario-de-puan',
+    label: 'Seminario de Puan',
+    swatch: 'linear-gradient(135deg, #312e81 0%, #6d28d9 55%, #be185d 100%)',
+    gradStops: [[0, '#1e1b4b'], [0.55, '#5b21b6'], [1, '#831843']],
+    accent: '#f9a8d4',
+    subtitle: '#fce7f3',
+    textMain: '#ffffff',
+    textMuted: '#e9d5ff',
+    quoteColor: '#fbcfe8',
+    ringTrack: 'rgba(255,255,255,0.14)',
+    cardBg: 'rgba(255,255,255,0.08)',
+    borderCol: 'rgba(249,168,212,0.26)',
+    scene: 'seminario'
+  }
+];
+
 export default function App() {
   const [session, setSession] = useState(() => {
     const saved = localStorage.getItem('antropologia_session');
@@ -731,6 +959,7 @@ export default function App() {
   const [activeDetailMateria, setActiveDetailMateria] = useState(null);
 
   const [showShareModal, setShowShareModal] = useState(false);
+  const [shareBgId, setShareBgId] = useState('andes-cumbres');
   const [quoteIndex, setQuoteIndex] = useState(0);
   const canvasRef = useRef(null);
 
@@ -2259,29 +2488,211 @@ export default function App() {
     const ctx = canvas.getContext('2d');
     const W = 1080;
     const H = 1920;
+    const theme = STORY_BACKGROUNDS.find((b) => b.id === shareBgId) || STORY_BACKGROUNDS[0];
 
     const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-    bgGrad.addColorStop(0, '#0f172a');
-    bgGrad.addColorStop(0.5, '#0c4a6e');
-    bgGrad.addColorStop(1, '#020617');
+    theme.gradStops.forEach(([pos, col]) => bgGrad.addColorStop(pos, col));
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
 
-    ctx.strokeStyle = 'rgba(179, 235, 242, 0.12)';
+    ctx.save();
+    if (theme.scene === 'andes') {
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.12)';
+      ctx.beginPath();
+      ctx.moveTo(60, 1740);
+      ctx.lineTo(310, 1340);
+      ctx.lineTo(540, 1610);
+      ctx.lineTo(790, 1280);
+      ctx.lineTo(1020, 1740);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(254, 215, 170, 0.25)';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+    } else if (theme.scene === 'naturaleza') {
+      ctx.strokeStyle = 'rgba(163, 230, 53, 0.22)';
+      ctx.fillStyle = 'rgba(163, 230, 53, 0.09)';
+      ctx.lineWidth = 4;
+      [[190, 260, -0.5], [890, 320, 0.6], [210, 1580, 0.4], [870, 1560, -0.45]].forEach(([lx, ly, ang]) => {
+        ctx.save();
+        ctx.translate(lx, ly);
+        ctx.rotate(ang);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 85, 34, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-85, 0);
+        ctx.lineTo(85, 0);
+        ctx.stroke();
+        ctx.restore();
+      });
+    } else if (theme.scene === 'biblioteca') {
+      const baseY = 1690;
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.12)';
+      ctx.fillRect(110, baseY - 130, 860, 14);
+      const bookColors = ['rgba(251,191,36,0.16)', 'rgba(245,158,11,0.13)', 'rgba(254,243,199,0.12)', 'rgba(217,119,6,0.18)'];
+      let bx = 140;
+      for (let i = 0; i < 14; i++) {
+        const bw = 42 + (i % 3) * 10;
+        const bh = 95 + (i % 4) * 14;
+        ctx.fillStyle = bookColors[i % bookColors.length];
+        ctx.fillRect(bx, baseY - 130 - bh, bw, bh);
+        ctx.strokeStyle = 'rgba(253, 230, 138, 0.2)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx, baseY - 130 - bh, bw, bh);
+        bx += bw + 8;
+      }
+    } else if (theme.scene === 'campo') {
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.16)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(890, 230, 74, 0, Math.PI * 2);
+      ctx.moveTo(890, 142); ctx.lineTo(890, 318);
+      ctx.moveTo(802, 230); ctx.lineTo(978, 230);
+      ctx.stroke();
+      for (let y = 1460; y <= 1700; y += 48) {
+        ctx.beginPath();
+        ctx.moveTo(120, y);
+        ctx.lineTo(960, y);
+        ctx.stroke();
+      }
+    } else if (theme.scene === 'arqueologia') {
+      ctx.strokeStyle = 'rgba(253, 186, 116, 0.2)';
+      ctx.lineWidth = 3;
+      [1500, 1570, 1640, 1710].forEach((sy, idx) => {
+        ctx.beginPath();
+        for (let x = 90; x <= 990; x += 30) {
+          const dy = Math.sin((x + idx * 60) / 85) * 14;
+          if (x === 90) ctx.moveTo(x, sy + dy);
+          else ctx.lineTo(x, sy + dy);
+        }
+        ctx.stroke();
+      });
+    } else if (theme.scene === 'cuaderno') {
+      ctx.strokeStyle = 'rgba(3, 105, 161, 0.12)';
+      ctx.lineWidth = 2;
+      for (let ly = 130; ly < 1790; ly += 52) {
+        ctx.beginPath();
+        ctx.moveTo(120, ly);
+        ctx.lineTo(960, ly);
+        ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(3, 105, 161, 0.18)';
+      for (let ry = 150; ry < 1770; ry += 75) {
+        ctx.beginPath();
+        ctx.arc(92, ry, 8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (theme.scene === 'ceramica') {
+      ctx.strokeStyle = 'rgba(253, 164, 175, 0.22)';
+      ctx.lineWidth = 4;
+      [[150, 1560], [540, 1580], [930, 1560]].forEach(([gx, gy]) => {
+        ctx.strokeRect(gx - 65, gy - 65, 130, 130);
+        ctx.strokeRect(gx - 38, gy - 38, 76, 76);
+      });
+    } else if (theme.scene === 'archivo') {
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(130, 1450, 820, 250);
+      ctx.beginPath();
+      ctx.moveTo(130, 1510); ctx.lineTo(950, 1510);
+      ctx.moveTo(170, 1565); ctx.lineTo(780, 1565);
+      ctx.moveTo(170, 1615); ctx.lineTo(660, 1615);
+      ctx.stroke();
+    } else if (theme.scene === 'rios') {
+      ctx.strokeStyle = 'rgba(94, 234, 212, 0.22)';
+      ctx.lineWidth = 5;
+      [0, 1, 2].forEach((wIdx) => {
+        ctx.beginPath();
+        for (let y = 120; y <= 1800; y += 40) {
+          const x = (wIdx === 0 ? 150 : wIdx === 1 ? 930 : 540) + Math.sin(y / 140 + wIdx) * 55;
+          if (y === 120) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      });
+    } else if (theme.scene === 'manuscrito') {
+      ctx.strokeStyle = 'rgba(146, 64, 14, 0.14)';
+      ctx.lineWidth = 2.5;
+      for (let py = 1440; py <= 1720; py += 45) {
+        ctx.beginPath();
+        ctx.moveTo(140, py);
+        ctx.lineTo(940, py);
+        ctx.stroke();
+      }
+    } else if (theme.scene === 'simbolos') {
+      ctx.strokeStyle = 'rgba(196, 181, 253, 0.2)';
+      ctx.lineWidth = 3;
+      [180, 330, 410].forEach((rad) => {
+        ctx.beginPath();
+        ctx.arc(W / 2, 760, rad, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+    } else if (theme.scene === 'redes') {
+      const nodes = [[220, 1500], [380, 1640], [540, 1480], [700, 1640], [860, 1500]];
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.24)';
+      ctx.lineWidth = 3;
+      for (let i = 0; i < nodes.length - 1; i++) {
+        ctx.beginPath();
+        ctx.moveTo(nodes[i][0], nodes[i][1]);
+        ctx.lineTo(nodes[i+1][0], nodes[i+1][1]);
+        ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(125, 211, 252, 0.35)';
+      nodes.forEach(([nx, ny]) => {
+        ctx.beginPath();
+        ctx.arc(nx, ny, 14, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    } else if (theme.scene === 'museo') {
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.18)';
+      ctx.lineWidth = 4;
+      [160, 880].forEach((cxCol) => {
+        ctx.strokeRect(cxCol, 1430, 40, 290);
+      });
+      ctx.strokeRect(130, 1410, 820, 22);
+    } else if (theme.scene === 'horizonte') {
+      ctx.fillStyle = 'rgba(254, 215, 170, 0.14)';
+      ctx.beginPath();
+      ctx.arc(540, 1540, 150, Math.PI, 0);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(254, 215, 170, 0.25)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(80, 1540);
+      ctx.lineTo(1000, 1540);
+      ctx.stroke();
+    } else if (theme.scene === 'seminario') {
+      ctx.strokeStyle = 'rgba(249, 168, 212, 0.22)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(540, 1570, 125, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let a = 0; a < Math.PI * 2; a += Math.PI / 6) {
+        ctx.beginPath();
+        ctx.moveTo(540 + Math.cos(a) * 135, 1570 + Math.sin(a) * 135);
+        ctx.lineTo(540 + Math.cos(a) * 165, 1570 + Math.sin(a) * 165);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    ctx.strokeStyle = theme.borderCol;
     ctx.lineWidth = 3;
     ctx.strokeRect(60, 60, W - 120, H - 120);
 
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = theme.accent;
     ctx.font = 'bold 34px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('UBA · FFyL · VIDA PUANER', W / 2, 180);
 
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = theme.textMain;
     ctx.font = '900 64px sans-serif';
     ctx.fillText('Ciencias Antropológicas', W / 2, 265);
 
     const orientLabel = selectedOrientation === 'sociocultural' ? 'Orientación Sociocultural' : selectedOrientation === 'arqueologia' ? 'Orientación Arqueología' : 'Profesorado';
-    ctx.fillStyle = '#bae6fd';
+    ctx.fillStyle = theme.subtitle;
     ctx.font = '600 36px sans-serif';
     ctx.fillText(`Plan ${selectedPlan} · ${orientLabel}`, W / 2, 330);
 
@@ -2292,7 +2703,7 @@ export default function App() {
 
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+    ctx.strokeStyle = theme.ringTrack;
     ctx.lineWidth = lineWidth;
     ctx.stroke();
 
@@ -2328,11 +2739,11 @@ export default function App() {
       ctx.stroke();
     }
 
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = theme.textMain;
     ctx.font = '900 130px sans-serif';
     ctx.fillText(`${porcentajeAvance}%`, cx, cy + 35);
 
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = theme.textMuted;
     ctx.font = 'bold 32px sans-serif';
     ctx.fillText('COMPLETADO', cx, cy + 90);
 
@@ -2343,22 +2754,22 @@ export default function App() {
     ctx.fillStyle = '#f59e0b';
     ctx.fillText(`● Regulares: ${regularizadasCount}`, W / 2 + 230, legendY);
 
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.fillStyle = theme.cardBg;
     ctx.beginPath();
     ctx.roundRect(120, 1200, W - 240, 190, 32);
     ctx.fill();
 
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = theme.accent;
     ctx.font = 'bold 28px sans-serif';
     ctx.fillText('MATERIAS APROBADAS', W / 2 - 210, 1265);
     ctx.fillText('PROMEDIO UBA', W / 2 + 210, 1265);
 
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = theme.textMain;
     ctx.font = '900 64px sans-serif';
     ctx.fillText(`${aprobadasCount} / ${totalMaterias}`, W / 2 - 210, 1345);
     ctx.fillText(`${promedioGeneralUBA}`, W / 2 + 210, 1345);
 
-    ctx.fillStyle = '#B3EBF2';
+    ctx.fillStyle = theme.quoteColor;
     ctx.font = 'bold 38px sans-serif';
     ctx.textAlign = 'center';
     
@@ -2385,12 +2796,12 @@ export default function App() {
       ctx.fillText(lines[k], W / 2, startQuoteY + (k * 50));
     }
 
-    ctx.fillStyle = '#64748b';
+    ctx.fillStyle = theme.textMuted;
     ctx.font = '600 28px sans-serif';
     const userDisplay = session?.nombre && session.nombre !== 'Invitado' ? `${session.nombre} ${session.apellido}` : 'Estudiante de Antropología';
     ctx.fillText(`${userDisplay} · gestorantropologia.uba`, W / 2, 1800);
 
-  }, [showShareModal, quoteIndex, porcentajeAvance, aprobadasCount, regularizadasCount, cursandoCount, totalMaterias, promedioGeneralUBA, selectedPlan, selectedOrientation, session, currentQuote]);
+  }, [showShareModal, shareBgId, quoteIndex, porcentajeAvance, aprobadasCount, regularizadasCount, cursandoCount, totalMaterias, promedioGeneralUBA, selectedPlan, selectedOrientation, session, currentQuote]);
 
   const handleDownloadStory = () => {
     if (!canvasRef.current) return;
@@ -5211,8 +5622,34 @@ export default function App() {
         <div className="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[95vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b pb-3">
-              <h3 className="text-base font-black text-slate-900 flex items-center gap-2"><Sparkles className="w-4 h-4 text-sky-600" /> Historia de Avance</h3>
+              <h3 className="text-base font-black text-slate-900 flex items-center gap-2"><Sparkles className="w-4 h-4 text-sky-600" /> Historia de Avance ({STORY_BACKGROUNDS.length} fondos)</h3>
               <button onClick={() => setShowShareModal(false)} className="text-slate-400 font-bold text-xl">×</button>
+            </div>
+            <div className="space-y-1.5">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Elegí una ilustración de fondo:</span>
+              <div className="grid grid-cols-3 gap-1.5 max-h-36 overflow-y-auto pr-1">
+                {STORY_BACKGROUNDS.map((bg) => {
+                  const activo = shareBgId === bg.id;
+                  return (
+                    <button
+                      key={bg.id}
+                      type="button"
+                      onClick={() => setShareBgId(bg.id)}
+                      className={`flex items-center gap-1.5 px-2 py-1.5 rounded-xl text-[10px] font-bold border transition text-left ${
+                        activo
+                          ? 'bg-slate-900 text-white border-slate-900 ring-2 ring-sky-400 shadow-xs'
+                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }`}
+                    >
+                      <span
+                        style={{ background: bg.swatch }}
+                        className="w-3.5 h-3.5 rounded-full shrink-0 border border-white/60 shadow-2xs"
+                      />
+                      <span className="truncate">{bg.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
             <div className="flex justify-center bg-slate-100 p-3 rounded-2xl border border-slate-200 relative">
               <canvas ref={canvasRef} width={1080} height={1920} className="w-56 h-auto rounded-xl shadow-lg border border-slate-300" />
