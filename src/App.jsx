@@ -1731,7 +1731,11 @@ export default function App() {
     const prof1985Obj = planObj.orientaciones?.['profesorado'] || {};
     const fromPlanProf = (prof1985Obj.cfo || []).filter(esMateriaDidacticaProf1985);
     const baseCfe1985 = fromPlanProf.length > 0 ? fromPlanProf : CFE_PROFESORADO_1985_RESPALDO;
-    return resolverFuenteBloque(baseCfe1985, 'cfe');
+    const resuelta = resolverFuenteBloque(baseCfe1985, 'cfe');
+    const esDidacticaGeneral = (item) =>
+      normalizarTextoBusqueda(item?.name || item?.nombre || '').includes('didactica general');
+    const sinDidacticaGeneral = resuelta.filter((item) => !esDidacticaGeneral(item));
+    return sinDidacticaGeneral.length > 0 ? sinDidacticaGeneral : resuelta.slice(0, 1);
   };
 
   const getTesisMaterias = () => {
