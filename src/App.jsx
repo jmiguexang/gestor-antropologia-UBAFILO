@@ -682,129 +682,6 @@ const esMateriaTesis = (m) => {
   return nameLower.includes('tesis de licenciatura') || idLower.includes('tesis');
 };
 
-const STORY_BACKGROUNDS = [
-  {
-    id: 'andes-campo',
-    label: 'Andes y Campo',
-    src: '/fondos/andes-campo.jpg',
-    fallbackGrad: ['#162032', '#6e3522', '#b86b28'],
-    accent: '#fbbf24',
-    subtitle: '#fef3c7',
-    textMain: '#ffffff',
-    textMuted: '#e2e8f0',
-    quoteColor: '#fde68a',
-    ringTrack: 'rgba(255, 255, 255, 0.18)',
-    cardBg: 'rgba(15, 23, 42, 0.56)',
-    borderCol: 'rgba(255, 255, 255, 0.22)',
-    overlayGrad: ['rgba(10, 15, 28, 0.52)', 'rgba(15, 23, 42, 0.42)', 'rgba(10, 15, 28, 0.68)']
-  },
-  {
-    id: 'biblioteca',
-    label: 'Biblioteca y Gabinete',
-    src: '/fondos/biblioteca.jpg',
-    fallbackGrad: ['#1d1410', '#4a2c1d', '#7c4d2b'],
-    accent: '#fbbf24',
-    subtitle: '#fef3c7',
-    textMain: '#ffffff',
-    textMuted: '#e7e5e4',
-    quoteColor: '#fde68a',
-    ringTrack: 'rgba(255, 255, 255, 0.18)',
-    cardBg: 'rgba(24, 16, 12, 0.58)',
-    borderCol: 'rgba(251, 191, 36, 0.25)',
-    overlayGrad: ['rgba(20, 14, 10, 0.54)', 'rgba(24, 16, 12, 0.45)', 'rgba(20, 14, 10, 0.70)']
-  },
-  {
-    id: 'arqueologia',
-    label: 'Excavación Arqueológica',
-    src: '/fondos/arqueologia.jpg',
-    fallbackGrad: ['#23130e', '#6b2e19', '#a9572d'],
-    accent: '#fcd34d',
-    subtitle: '#ffedd5',
-    textMain: '#ffffff',
-    textMuted: '#e2e8f0',
-    quoteColor: '#fef08a',
-    ringTrack: 'rgba(255, 255, 255, 0.18)',
-    cardBg: 'rgba(28, 18, 12, 0.56)',
-    borderCol: 'rgba(253, 211, 77, 0.25)',
-    overlayGrad: ['rgba(18, 14, 10, 0.52)', 'rgba(24, 18, 12, 0.44)', 'rgba(18, 14, 10, 0.68)']
-  },
-  {
-    id: 'ritual-andino',
-    label: 'Ritual y Ofrenda',
-    src: '/fondos/ritual-andino.jpg',
-    fallbackGrad: ['#1e1b4b', '#581c87', '#7c2d12'],
-    accent: '#fbbf24',
-    subtitle: '#fde68a',
-    textMain: '#ffffff',
-    textMuted: '#e2e8f0',
-    quoteColor: '#fde68a',
-    ringTrack: 'rgba(255, 255, 255, 0.18)',
-    cardBg: 'rgba(15, 23, 42, 0.58)',
-    borderCol: 'rgba(251, 191, 36, 0.25)',
-    overlayGrad: ['rgba(12, 16, 29, 0.54)', 'rgba(15, 23, 42, 0.44)', 'rgba(12, 16, 29, 0.70)']
-  },
-  {
-    id: 'pangolin',
-    label: 'Pangolín · Mary Douglas',
-    src: '/fondos/pangolin.jpg',
-    fallbackGrad: ['#0f211b', '#1c4738', '#2f634b'],
-    accent: '#86efac',
-    subtitle: '#dcfce7',
-    textMain: '#ffffff',
-    textMuted: '#d1fae5',
-    quoteColor: '#bbf7d0',
-    ringTrack: 'rgba(255, 255, 255, 0.18)',
-    cardBg: 'rgba(8, 28, 22, 0.58)',
-    borderCol: 'rgba(134, 239, 172, 0.25)',
-    overlayGrad: ['rgba(8, 26, 20, 0.54)', 'rgba(10, 32, 25, 0.44)', 'rgba(8, 26, 20, 0.70)']
-  },
-  {
-    id: 'artico-boas',
-    label: 'Ártico · Franz Boas',
-    src: '/fondos/artico-boas.jpg',
-    fallbackGrad: ['#1e293b', '#334155', '#475569'],
-    accent: '#7dd3fc',
-    subtitle: '#e0f2fe',
-    textMain: '#ffffff',
-    textMuted: '#e2e8f0',
-    quoteColor: '#bae6fd',
-    ringTrack: 'rgba(255, 255, 255, 0.22)',
-    cardBg: 'rgba(15, 23, 42, 0.62)',
-    borderCol: 'rgba(125, 211, 252, 0.30)',
-    overlayGrad: ['rgba(15, 23, 42, 0.58)', 'rgba(15, 23, 42, 0.48)', 'rgba(15, 23, 42, 0.72)']
-  },
-  {
-    id: 'jaguar-amazonia',
-    label: 'Jaguar · Perspectivismo',
-    src: '/fondos/jaguar-amazonia.jpg',
-    fallbackGrad: ['#0b2024', '#18474e', '#2b6e70'],
-    accent: '#6ee7b7',
-    subtitle: '#d1fae5',
-    textMain: '#ffffff',
-    textMuted: '#d1fae5',
-    quoteColor: '#a7f3d0',
-    ringTrack: 'rgba(255, 255, 255, 0.18)',
-    cardBg: 'rgba(8, 24, 24, 0.58)',
-    borderCol: 'rgba(110, 231, 183, 0.25)',
-    overlayGrad: ['rgba(8, 22, 22, 0.52)', 'rgba(10, 28, 28, 0.42)', 'rgba(8, 22, 22, 0.68)']
-  },
-  {
-    id: 'trobriand-kula',
-    label: 'Trobriand · Malinowski',
-    src: '/fondos/trobriand-kula.jpg',
-    fallbackGrad: ['#122938', '#235675', '#9e5d38'],
-    accent: '#fde68a',
-    subtitle: '#fef3c7',
-    textMain: '#ffffff',
-    textMuted: '#f1f5f9',
-    quoteColor: '#fde68a',
-    ringTrack: 'rgba(255, 255, 255, 0.20)',
-    cardBg: 'rgba(15, 23, 42, 0.60)',
-    borderCol: 'rgba(253, 230, 138, 0.28)',
-    overlayGrad: ['rgba(15, 23, 42, 0.55)', 'rgba(15, 23, 42, 0.45)', 'rgba(15, 23, 42, 0.70)']
-  }
-];
-
 export default function App() {
   const [session, setSession] = useState(() => {
     const saved = localStorage.getItem('antropologia_session');
@@ -847,6 +724,7 @@ export default function App() {
 
   const [selectedPlan, setSelectedPlan] = useState('2023');
   const [selectedOrientation, setSelectedOrientation] = useState('sociocultural');
+  const [cfoSubOrientation1985, setCfoSubOrientation1985] = useState('sociocultural');
   const [includeProfesorado, setIncludeProfesorado] = useState(false);
   const [activeBlock, setActiveBlock] = useState('cbc');
   const [onlyFavorites, setOnlyFavorites] = useState(false);
@@ -854,7 +732,6 @@ export default function App() {
   const [activeDetailMateria, setActiveDetailMateria] = useState(null);
 
   const [showShareModal, setShowShareModal] = useState(false);
-  const [shareBgId, setShareBgId] = useState('andes-campo');
   const [quoteIndex, setQuoteIndex] = useState(0);
   const canvasRef = useRef(null);
 
@@ -1517,7 +1394,21 @@ export default function App() {
   const orientationObj = planObj.orientaciones[selectedOrientation] || planObj.orientaciones['sociocultural'];
 
   const esProfesorado2023 = selectedPlan === '2023' && selectedOrientation === 'profesorado';
+  const esProfesorado1985 = selectedPlan === '1985' && selectedOrientation === 'profesorado';
   const etiquetaBloqueEspecifico = esProfesorado2023 ? 'CFE' : 'CFO';
+
+  const CFE_PROFESORADO_1985_RESPALDO = [
+    { id: 'prof-1985-cfe-1', name: 'Didáctica General (Cs. de la Educación)', etapa: 'CFE', regimen: 'promocion', horasCatalogo: 96 },
+    { id: 'prof-1985-cfe-2', name: 'Didáctica Especial y Prácticas de la Enseñanza', etapa: 'CFE', regimen: 'promocion', horasCatalogo: 192 }
+  ];
+
+  const esMateriaDidacticaProf1985 = (m) => {
+    const n = normalizarTextoBusqueda(m?.name || m?.nombre || '');
+    return (
+      n.includes('didactica general') ||
+      n.includes('didactica especial y practicas de la ensenanza')
+    );
+  };
 
   const adaptarMateriaCatalogoAUI = (matDb) => {
     const meta = matDb?.metadata && typeof matDb.metadata === 'object' ? matDb.metadata : {};
@@ -1611,10 +1502,22 @@ export default function App() {
       .filter((matDb) => {
         if (matDb?.activa === false) return false;
         if ((matDb?.plan || '') !== selectedPlan) return false;
-        if ((matDb?.bloque || '').toLowerCase() !== block.toLowerCase()) return false;
+        const bloqueDbLower = (matDb?.bloque || '').toLowerCase();
+        if (esProfesorado1985 && block.toLowerCase() === 'cfe') {
+          const oriDbCfe = (matDb?.orientacion || '').toLowerCase();
+          const esCfeEnDb =
+            bloqueDbLower === 'cfe' ||
+            (bloqueDbLower === 'cfo' && oriDbCfe === 'profesorado' && esMateriaDidacticaProf1985(matDb));
+          if (!esCfeEnDb) return false;
+        } else if (bloqueDbLower !== block.toLowerCase()) {
+          return false;
+        }
 
         const oriDb = (matDb?.orientacion || 'comun').toLowerCase();
         const oriSel = (selectedOrientation || '').toLowerCase();
+        if (esProfesorado1985 && block.toLowerCase() === 'cfo') {
+          return oriDb === (cfoSubOrientation1985 || 'sociocultural').toLowerCase();
+        }
         if (block.toLowerCase() === 'cfo') {
           return oriDb === oriSel;
         }
@@ -1812,8 +1715,23 @@ export default function App() {
     if (esProfesorado2023) {
       return resolverFuenteBloque(CFE_PROFESORADO_2023_MATERIAS, 'cfo');
     }
+    if (esProfesorado1985) {
+      const subOriObj = planObj.orientaciones?.[cfoSubOrientation1985] || planObj.orientaciones?.['sociocultural'] || {};
+      const baseCfo1985 = (subOriObj.cfo || []).filter(
+        (m) => !esMateriaTesis(m) && !esMateriaDidacticaProf1985(m)
+      );
+      return resolverFuenteBloque(baseCfo1985, 'cfo');
+    }
     const baseCfo = (orientationObj.cfo || []).filter(m => !esMateriaTesis(m));
     return resolverFuenteBloque(baseCfo, 'cfo');
+  };
+
+  const getCfeProfesorado1985 = () => {
+    if (!esProfesorado1985) return [];
+    const prof1985Obj = planObj.orientaciones?.['profesorado'] || {};
+    const fromPlanProf = (prof1985Obj.cfo || []).filter(esMateriaDidacticaProf1985);
+    const baseCfe1985 = fromPlanProf.length > 0 ? fromPlanProf : CFE_PROFESORADO_1985_RESPALDO;
+    return resolverFuenteBloque(baseCfe1985, 'cfe');
   };
 
   const getTesisMaterias = () => {
@@ -1973,6 +1891,7 @@ export default function App() {
 
   const currentCbcList = resolverFuenteBloque(planObj.cbc || [], 'cbc');
   const currentCfoList = getCfoArqueologia1985Ajustado();
+  const currentCfe1985List = getCfeProfesorado1985();
   const currentCfgList = getCfgMateriasActuales();
   const currentIdiomasList = resolverFuenteBloque(planObj.idiomas || [], 'idiomas');
   const currentElectivasBase = (orientationObj.electivas || planObj.electivas || []).map((item) =>
@@ -2005,6 +1924,7 @@ export default function App() {
       case 'cbc': return currentCbcList;
       case 'cfg': return currentCfgList;
       case 'cfo': return currentCfoList;
+      case 'cfe': return esProfesorado1985 ? currentCfe1985List : [];
       case 'electivas': return currentElectivasBase;
       case 'tesis': return getTesisMaterias();
       case 'idiomas': return currentIdiomasList;
@@ -2019,7 +1939,8 @@ export default function App() {
     let list = [
       ...currentCbcList,
       ...currentCfgList,
-      ...currentCfoList
+      ...currentCfoList,
+      ...(esProfesorado1985 ? currentCfe1985List : [])
     ];
     if (currentElectivasBase) list = [...list, ...currentElectivasBase];
 
@@ -2074,7 +1995,10 @@ export default function App() {
   const idiomasIds = new Set(currentIdiomasList.map(i => i.id));
   const cbcIdsSet = new Set(currentCbcList.map(c => c.id));
   const cfgIdsSet = new Set(currentCfgList.map(c => c.id));
-  const cfoIdsSet = new Set(currentCfoList.map(c => c.id));
+  const cfoIdsSet = new Set([
+    ...currentCfoList.map(c => c.id),
+    ...(esProfesorado1985 ? currentCfe1985List.map(c => c.id) : [])
+  ]);
 
   const estadosContadosIds = new Set();
   currentMateriasAll.forEach(m => {
@@ -2383,183 +2307,138 @@ export default function App() {
     const ctx = canvas.getContext('2d');
     const W = 1080;
     const H = 1920;
-    const theme = STORY_BACKGROUNDS.find((b) => b.id === shareBgId) || STORY_BACKGROUNDS[0];
-    let cancelled = false;
 
-    const renderScene = (imgObj) => {
-      if (cancelled) return;
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0, '#0f172a');
+    bgGrad.addColorStop(0.5, '#0c4a6e');
+    bgGrad.addColorStop(1, '#020617');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
 
-      const fbGrad = ctx.createLinearGradient(0, 0, W, H);
-      fbGrad.addColorStop(0, theme.fallbackGrad[0]);
-      fbGrad.addColorStop(0.55, theme.fallbackGrad[1]);
-      fbGrad.addColorStop(1, theme.fallbackGrad[2]);
-      ctx.fillStyle = fbGrad;
-      ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(179, 235, 242, 0.12)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(60, 60, W - 120, H - 120);
 
-      if (imgObj && imgObj.complete && imgObj.naturalWidth > 0 && imgObj.naturalHeight > 0) {
-        const imgRatio = imgObj.naturalWidth / imgObj.naturalHeight;
-        const canvasRatio = W / H;
-        let drawW = W;
-        let drawH = H;
-        let offsetX = 0;
-        let offsetY = 0;
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 34px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('UBA · FFyL · VIDA PUANER', W / 2, 180);
 
-        if (imgRatio > canvasRatio) {
-          drawH = H;
-          drawW = imgRatio * H;
-          offsetX = (W - drawW) / 2;
-        } else {
-          drawW = W;
-          drawH = W / imgRatio;
-          offsetY = (H - drawH) / 2;
-        }
-        ctx.drawImage(imgObj, offsetX, offsetY, drawW, drawH);
-      }
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 64px sans-serif';
+    ctx.fillText('Ciencias Antropológicas', W / 2, 265);
 
-      const veloGrad = ctx.createLinearGradient(0, 0, 0, H);
-      veloGrad.addColorStop(0, theme.overlayGrad[0]);
-      veloGrad.addColorStop(0.5, theme.overlayGrad[1]);
-      veloGrad.addColorStop(1, theme.overlayGrad[2]);
-      ctx.fillStyle = veloGrad;
-      ctx.fillRect(0, 0, W, H);
+    const orientLabel = selectedOrientation === 'sociocultural' ? 'Orientación Sociocultural' : selectedOrientation === 'arqueologia' ? 'Orientación Arqueología' : 'Profesorado';
+    ctx.fillStyle = '#bae6fd';
+    ctx.font = '600 36px sans-serif';
+    ctx.fillText(`Plan ${selectedPlan} · ${orientLabel}`, W / 2, 330);
 
-      ctx.strokeStyle = theme.borderCol;
-      ctx.lineWidth = 3;
-      ctx.strokeRect(60, 60, W - 120, H - 120);
+    const cx = W / 2;
+    const cy = 760;
+    const radius = 270;
+    const lineWidth = 75;
 
-      ctx.fillStyle = theme.accent;
-      ctx.font = 'bold 34px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('UBA · FFyL · VIDA PUANER', W / 2, 180);
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+    ctx.lineWidth = lineWidth;
+    ctx.stroke();
 
-      ctx.fillStyle = theme.textMain;
-      ctx.font = '900 64px sans-serif';
-      ctx.fillText('Ciencias Antropológicas', W / 2, 265);
+    const total = Math.max(totalMaterias, 1);
+    const aprobAngle = (aprobadasCount / total) * Math.PI * 2;
+    const regAngle = (regularizadasCount / total) * Math.PI * 2;
+    const cursAngle = (cursandoCount / total) * Math.PI * 2;
 
-      const orientLabel = selectedOrientation === 'sociocultural' ? 'Orientación Sociocultural' : selectedOrientation === 'arqueologia' ? 'Orientación Arqueología' : 'Profesorado';
-      ctx.fillStyle = theme.subtitle;
-      ctx.font = '600 36px sans-serif';
-      ctx.fillText(`Plan ${selectedPlan} · ${orientLabel}`, W / 2, 330);
+    let startAngle = -Math.PI / 2;
 
-      const cx = W / 2;
-      const cy = 760;
-      const radius = 270;
-      const lineWidth = 75;
-
+    if (aprobadasCount > 0) {
       ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-      ctx.strokeStyle = theme.ringTrack;
+      ctx.arc(cx, cy, radius, startAngle, startAngle + aprobAngle);
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = lineWidth;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      startAngle += aprobAngle;
+    }
+    if (regularizadasCount > 0) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, startAngle, startAngle + regAngle);
+      ctx.strokeStyle = '#f59e0b';
       ctx.lineWidth = lineWidth;
       ctx.stroke();
-
-      const total = Math.max(totalMaterias, 1);
-      const aprobAngle = (aprobadasCount / total) * Math.PI * 2;
-      const regAngle = (regularizadasCount / total) * Math.PI * 2;
-      const cursAngle = (cursandoCount / total) * Math.PI * 2;
-
-      let startAngle = -Math.PI / 2;
-
-      if (aprobadasCount > 0) {
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius, startAngle, startAngle + aprobAngle);
-        ctx.strokeStyle = '#10b981';
-        ctx.lineWidth = lineWidth;
-        ctx.lineCap = 'round';
-        ctx.stroke();
-        startAngle += aprobAngle;
-      }
-      if (regularizadasCount > 0) {
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius, startAngle, startAngle + regAngle);
-        ctx.strokeStyle = '#f59e0b';
-        ctx.lineWidth = lineWidth;
-        ctx.stroke();
-        startAngle += regAngle;
-      }
-      if (cursandoCount > 0) {
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius, startAngle, startAngle + cursAngle);
-        ctx.strokeStyle = '#0284c7';
-        ctx.lineWidth = lineWidth;
-        ctx.stroke();
-      }
-
-      ctx.fillStyle = theme.textMain;
-      ctx.font = '900 130px sans-serif';
-      ctx.fillText(`${porcentajeAvance}%`, cx, cy + 35);
-
-      ctx.fillStyle = theme.textMuted;
-      ctx.font = 'bold 32px sans-serif';
-      ctx.fillText('COMPLETADO', cx, cy + 90);
-
-      const legendY = 1130;
-      ctx.font = 'bold 30px sans-serif';
-      ctx.fillStyle = '#34d399';
-      ctx.fillText(`● Aprobadas: ${aprobadasCount}`, W / 2 - 230, legendY);
-      ctx.fillStyle = '#fbbf24';
-      ctx.fillText(`● Regulares: ${regularizadasCount}`, W / 2 + 230, legendY);
-
-      ctx.fillStyle = theme.cardBg;
+      startAngle += regAngle;
+    }
+    if (cursandoCount > 0) {
       ctx.beginPath();
-      ctx.roundRect(120, 1200, W - 240, 190, 32);
-      ctx.fill();
-
-      ctx.fillStyle = theme.accent;
-      ctx.font = 'bold 28px sans-serif';
-      ctx.fillText('MATERIAS APROBADAS', W / 2 - 210, 1265);
-      ctx.fillText('PROMEDIO UBA', W / 2 + 210, 1265);
-
-      ctx.fillStyle = theme.textMain;
-      ctx.font = '900 64px sans-serif';
-      ctx.fillText(`${aprobadasCount} / ${totalMaterias}`, W / 2 - 210, 1345);
-      ctx.fillText(`${promedioGeneralUBA}`, W / 2 + 210, 1345);
-
-      ctx.fillStyle = theme.quoteColor;
-      ctx.font = 'bold 38px sans-serif';
-      ctx.textAlign = 'center';
-
-      const maxWidth = W - 200;
-      const words = currentQuote.split(' ');
-      let line = '';
-      let lines = [];
-
-      for (let n = 0; n < words.length; n++) {
-        let testLine = line + words[n] + ' ';
-        let metrics = ctx.measureText(testLine);
-        let testWidth = metrics.width;
-        if (testWidth > maxWidth && n > 0) {
-          lines.push(line);
-          line = words[n] + ' ';
-        } else {
-          line = testLine;
-        }
-      }
-      lines.push(line);
-
-      let startQuoteY = lines.length > 1 ? 1470 : 1490;
-      for (let k = 0; k < lines.length; k++) {
-        ctx.fillText(lines[k], W / 2, startQuoteY + (k * 50));
-      }
-
-      ctx.fillStyle = theme.textMuted;
-      ctx.font = '600 28px sans-serif';
-      const userDisplay = session?.nombre && session.nombre !== 'Invitado' ? `${session.nombre} ${session.apellido}` : 'Estudiante de Antropología';
-      ctx.fillText(`${userDisplay} · gestorantropologia.uba`, W / 2, 1800);
-    };
-
-    renderScene(null);
-
-    if (theme.src) {
-      const img = new Image();
-      img.onload = () => renderScene(img);
-      img.onerror = () => renderScene(null);
-      img.src = theme.src;
+      ctx.arc(cx, cy, radius, startAngle, startAngle + cursAngle);
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = lineWidth;
+      ctx.stroke();
     }
 
-    return () => {
-      cancelled = true;
-    };
-  }, [showShareModal, shareBgId, quoteIndex, porcentajeAvance, aprobadasCount, regularizadasCount, cursandoCount, totalMaterias, promedioGeneralUBA, selectedPlan, selectedOrientation, session, currentQuote]);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 130px sans-serif';
+    ctx.fillText(`${porcentajeAvance}%`, cx, cy + 35);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = 'bold 32px sans-serif';
+    ctx.fillText('COMPLETADO', cx, cy + 90);
+
+    const legendY = 1130;
+    ctx.font = 'bold 30px sans-serif';
+    ctx.fillStyle = '#10b981';
+    ctx.fillText(`● Aprobadas: ${aprobadasCount}`, W / 2 - 230, legendY);
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillText(`● Regulares: ${regularizadasCount}`, W / 2 + 230, legendY);
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.beginPath();
+    ctx.roundRect(120, 1200, W - 240, 190, 32);
+    ctx.fill();
+
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 28px sans-serif';
+    ctx.fillText('MATERIAS APROBADAS', W / 2 - 210, 1265);
+    ctx.fillText('PROMEDIO UBA', W / 2 + 210, 1265);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 64px sans-serif';
+    ctx.fillText(`${aprobadasCount} / ${totalMaterias}`, W / 2 - 210, 1345);
+    ctx.fillText(`${promedioGeneralUBA}`, W / 2 + 210, 1345);
+
+    ctx.fillStyle = '#B3EBF2';
+    ctx.font = 'bold 38px sans-serif';
+    ctx.textAlign = 'center';
+    
+    const maxWidth = W - 200;
+    const words = currentQuote.split(' ');
+    let line = '';
+    let lines = [];
+
+    for (let n = 0; n < words.length; n++) {
+      let testLine = line + words[n] + ' ';
+      let metrics = ctx.measureText(testLine);
+      let testWidth = metrics.width;
+      if (testWidth > maxWidth && n > 0) {
+        lines.push(line);
+        line = words[n] + ' ';
+      } else {
+        line = testLine;
+      }
+    }
+    lines.push(line);
+
+    let startQuoteY = lines.length > 1 ? 1470 : 1490;
+    for (let k = 0; k < lines.length; k++) {
+      ctx.fillText(lines[k], W / 2, startQuoteY + (k * 50));
+    }
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = '600 28px sans-serif';
+    const userDisplay = session?.nombre && session.nombre !== 'Invitado' ? `${session.nombre} ${session.apellido}` : 'Estudiante de Antropología';
+    ctx.fillText(`${userDisplay} · gestorantropologia.uba`, W / 2, 1800);
+
+  }, [showShareModal, quoteIndex, porcentajeAvance, aprobadasCount, regularizadasCount, cursandoCount, totalMaterias, promedioGeneralUBA, selectedPlan, selectedOrientation, session, currentQuote]);
 
   const handleDownloadStory = () => {
     if (!canvasRef.current) return;
@@ -3548,6 +3427,9 @@ export default function App() {
                   onChange={(e) => {
                     const nuevoP = e.target.value;
                     setSelectedPlan(nuevoP);
+                    if (nuevoP !== '1985' && activeBlock === 'cfe') {
+                      setActiveBlock('cbc');
+                    }
                     guardarDatosNube(studentData, avatarActual, nuevoP, selectedOrientation);
                   }}
                   className="bg-slate-100 border border-slate-300 text-slate-800 text-xs font-semibold rounded-xl px-3 py-1.5 outline-none"
@@ -3564,6 +3446,9 @@ export default function App() {
                     const nuevaO = e.target.value;
                     setSelectedOrientation(nuevaO);
                     if (nuevaO === 'profesorado' && activeBlock === 'tesis') {
+                      setActiveBlock('cbc');
+                    }
+                    if (nuevaO !== 'profesorado' && activeBlock === 'cfe') {
                       setActiveBlock('cbc');
                     }
                     guardarDatosNube(studentData, avatarActual, selectedPlan, nuevaO);
@@ -3665,6 +3550,9 @@ export default function App() {
               <button onClick={() => { setOnlyFavorites(false); setActiveBlock('cbc'); }} className={`px-4 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-2 ${!onlyFavorites && activeBlock === 'cbc' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'}`}><Layers className="w-4 h-4 text-sky-600" /> CBC</button>
               <button onClick={() => { setOnlyFavorites(false); setActiveBlock('cfg'); }} className={`px-4 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-2 ${!onlyFavorites && activeBlock === 'cfg' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'}`}><Layers className="w-4 h-4 text-sky-600" /> CFG</button>
               <button onClick={() => { setOnlyFavorites(false); setActiveBlock('cfo'); }} className={`px-4 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-2 ${!onlyFavorites && activeBlock === 'cfo' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'}`}><Layers className="w-4 h-4 text-sky-600" /> {etiquetaBloqueEspecifico}</button>
+              {esProfesorado1985 && (
+                <button onClick={() => { setOnlyFavorites(false); setActiveBlock('cfe'); }} className={`px-4 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-2 ${!onlyFavorites && activeBlock === 'cfe' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'}`}><Layers className="w-4 h-4 text-sky-600" /> CFE</button>
+              )}
               <button onClick={() => { setOnlyFavorites(false); setActiveBlock('electivas'); }} className={`px-4 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-2 ${!onlyFavorites && activeBlock === 'electivas' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'}`}><Layers className="w-4 h-4 text-sky-600" /> Electivas / Seminarios</button>
               {selectedOrientation !== 'profesorado' && (
                 <button onClick={() => { setOnlyFavorites(false); setActiveBlock('tesis'); }} className={`px-4 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-2 ${!onlyFavorites && activeBlock === 'tesis' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'}`}><Layers className="w-4 h-4 text-sky-600" /> Tesis</button>
@@ -4835,6 +4723,38 @@ export default function App() {
               <span className="text-xs bg-slate-800 text-slate-300 px-3 py-1 rounded-full border border-slate-700 shrink-0">{currentBlockMaterias.length} materias</span>
             </div>
 
+            {!onlyFavorites && activeBlock === 'cfo' && esProfesorado1985 && (
+              <div className="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200 space-y-2">
+                <label className="text-xs font-bold uppercase text-slate-700 block">
+                  Orientación del CFO (Plan 1985):
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setCfoSubOrientation1985('sociocultural')}
+                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition ${
+                      cfoSubOrientation1985 === 'sociocultural'
+                        ? 'bg-sky-700 text-white border-sky-800 shadow-xs'
+                        : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                    }`}
+                  >
+                    🧭 Orientación Sociocultural
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCfoSubOrientation1985('arqueologia')}
+                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition ${
+                      cfoSubOrientation1985 === 'arqueologia'
+                        ? 'bg-amber-600 text-white border-amber-700 shadow-xs'
+                        : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                    }`}
+                  >
+                    🏺 Orientación Arqueología
+                  </button>
+                </div>
+              </div>
+            )}
+
             <div className="divide-y divide-slate-100">
               {currentBlockMaterias.map((m) => {
                 const st = studentData[selectedPlan]?.[m.id] || studentData[selectedPlan]?.[m.slotId || ''] || { estado: 'pendiente', nota: '', favorita: false };
@@ -5382,33 +5302,6 @@ export default function App() {
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="text-base font-black text-slate-900 flex items-center gap-2"><Sparkles className="w-4 h-4 text-sky-600" /> Historia de Avance</h3>
               <button onClick={() => setShowShareModal(false)} className="text-slate-400 font-bold text-xl">×</button>
-            </div>
-            <div className="space-y-1.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Elegí un fondo de /fondos/:</span>
-              <div className="grid grid-cols-2 gap-1.5 max-h-40 overflow-y-auto pr-1">
-                {STORY_BACKGROUNDS.map((bg) => {
-                  const activo = shareBgId === bg.id;
-                  return (
-                    <button
-                      key={bg.id}
-                      type="button"
-                      onClick={() => setShareBgId(bg.id)}
-                      className={`flex items-center gap-2 px-2.5 py-2 rounded-xl text-[11px] font-bold border transition text-left ${
-                        activo
-                          ? 'bg-slate-900 text-white border-slate-900 ring-2 ring-sky-400 shadow-xs'
-                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                      }`}
-                    >
-                      <img
-                        src={bg.src}
-                        alt={bg.label}
-                        className="w-6 h-8 rounded object-cover shrink-0 border border-slate-300 bg-slate-200"
-                      />
-                      <span className="truncate">{bg.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
             </div>
             <div className="flex justify-center bg-slate-100 p-3 rounded-2xl border border-slate-200 relative">
               <canvas ref={canvasRef} width={1080} height={1920} className="w-56 h-auto rounded-xl shadow-lg border border-slate-300" />
