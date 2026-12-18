@@ -3851,11 +3851,15 @@ export default function App() {
               const rawSt = studentData[selectedPlan]?.[tesisMatRef.id] || {};
               const defaultStartTesis = addMonthsTesisISO(todayTesisISO, -8);
 
+              const tesisLimpiada = Boolean(rawSt.tesisLimpiada);
+
               const stTesis = {
                 inscripcionAprobadaFecha:
-                  rawSt.inscripcionAprobadaFecha !== undefined ? rawSt.inscripcionAprobadaFecha : defaultStartTesis,
+                  rawSt.inscripcionAprobadaFecha !== undefined
+                    ? rawSt.inscripcionAprobadaFecha
+                    : (tesisLimpiada ? '' : defaultStartTesis),
                 prorrogaActiva: Boolean(rawSt.prorrogaActiva),
-                prorrogaMeses: rawSt.prorrogaMeses !== undefined ? Number(rawSt.prorrogaMeses) : 6,
+                prorrogaMeses: rawSt.prorrogaMeses !== undefined ? Number(rawSt.prorrogaMeses) : (tesisLimpiada ? 0 : 6),
                 tesisEntregada: Boolean(rawSt.tesisEntregada),
                 fechaEntrega: rawSt.fechaEntrega || '',
                 fechaDefensa: rawSt.fechaDefensa || '',
@@ -3863,39 +3867,45 @@ export default function App() {
                 tituloPropuesto:
                   rawSt.tituloPropuesto !== undefined
                     ? rawSt.tituloPropuesto
-                    : 'Memorias territoriales y prácticas comunitarias en el borde urbano',
+                    : (tesisLimpiada ? '' : 'Memorias territoriales y prácticas comunitarias en el borde urbano'),
                 orientacion: selectedOrientation === 'arqueologia' ? 'Arqueológica' : 'Sociocultural',
                 directorNombre:
-                  rawSt.directorNombre !== undefined ? rawSt.directorNombre : 'Dra. Mariana Salgado',
+                  rawSt.directorNombre !== undefined
+                    ? rawSt.directorNombre
+                    : (tesisLimpiada ? '' : 'Dra. Mariana Salgado'),
                 directorCategoria:
-                  rawSt.directorCategoria || 'Investigadora CONICET / Prof. Adjunta',
+                  rawSt.directorCategoria || (tesisLimpiada ? '' : 'Investigadora CONICET / Prof. Adjunta'),
                 codirectorNombre: rawSt.codirectorNombre || '',
                 expedienteTAD:
-                  rawSt.expedienteTAD !== undefined ? rawSt.expedienteTAD : 'EX-2026-01482910-UBA-DME#FFYL',
+                  rawSt.expedienteTAD !== undefined
+                    ? rawSt.expedienteTAD
+                    : (tesisLimpiada ? '' : 'EX-2026-01482910-UBA-DME#FFYL'),
                 reqCBCy20Materias:
-                  rawSt.reqCBCy20Materias !== undefined ? Boolean(rawSt.reqCBCy20Materias) : true,
+                  rawSt.reqCBCy20Materias !== undefined ? Boolean(rawSt.reqCBCy20Materias) : !tesisLimpiada,
                 reqCertificadoCBC:
-                  rawSt.reqCertificadoCBC !== undefined ? Boolean(rawSt.reqCertificadoCBC) : true,
+                  rawSt.reqCertificadoCBC !== undefined ? Boolean(rawSt.reqCertificadoCBC) : !tesisLimpiada,
                 reqCensoActualizado:
-                  rawSt.reqCensoActualizado !== undefined ? Boolean(rawSt.reqCensoActualizado) : true,
+                  rawSt.reqCensoActualizado !== undefined ? Boolean(rawSt.reqCensoActualizado) : !tesisLimpiada,
                 reqNotaInscripcionTAD:
-                  rawSt.reqNotaInscripcionTAD !== undefined ? Boolean(rawSt.reqNotaInscripcionTAD) : true,
+                  rawSt.reqNotaInscripcionTAD !== undefined ? Boolean(rawSt.reqNotaInscripcionTAD) : !tesisLimpiada,
                 paginasEscritas:
-                  rawSt.paginasEscritas !== undefined ? Number(rawSt.paginasEscritas) : 34,
+                  rawSt.paginasEscritas !== undefined ? Number(rawSt.paginasEscritas) : (tesisLimpiada ? 0 : 34),
                 paginasObjetivo:
-                  rawSt.paginasObjetivo !== undefined ? Number(rawSt.paginasObjetivo) : 60,
-                fmtTimes12: rawSt.fmtTimes12 !== undefined ? Boolean(rawSt.fmtTimes12) : true,
+                  rawSt.paginasObjetivo !== undefined ? Number(rawSt.paginasObjetivo) : (tesisLimpiada ? 0 : 60),
+                fmtTimes12: rawSt.fmtTimes12 !== undefined ? Boolean(rawSt.fmtTimes12) : !tesisLimpiada,
                 fmtInterlineado15:
-                  rawSt.fmtInterlineado15 !== undefined ? Boolean(rawSt.fmtInterlineado15) : true,
+                  rawSt.fmtInterlineado15 !== undefined ? Boolean(rawSt.fmtInterlineado15) : !tesisLimpiada,
                 fmtMargenes3cm:
-                  rawSt.fmtMargenes3cm !== undefined ? Boolean(rawSt.fmtMargenes3cm) : true,
+                  rawSt.fmtMargenes3cm !== undefined ? Boolean(rawSt.fmtMargenes3cm) : !tesisLimpiada,
                 fmtEstructuraCompleta: Boolean(rawSt.fmtEstructuraCompleta),
                 reqTotalidadPlanAprobado: Boolean(rawSt.reqTotalidadPlanAprobado),
                 tadNota3Temas: Boolean(rawSt.tadNota3Temas),
                 tadDDJJ: Boolean(rawSt.tadDDJJ),
                 tadPdfFinal: Boolean(rawSt.tadPdfFinal),
                 jurado1:
-                  rawSt.jurado1 !== undefined ? rawSt.jurado1 : 'Dra. Mariana Salgado (Directora)',
+                  rawSt.jurado1 !== undefined
+                    ? rawSt.jurado1
+                    : (tesisLimpiada ? '' : 'Dra. Mariana Salgado (Directora)'),
                 jurado2: rawSt.jurado2 || '',
                 jurado3: rawSt.jurado3 || '',
               };
@@ -3947,6 +3957,65 @@ export default function App() {
               const handleSaveTesis = () => {
                 guardarDatosNube(studentData, avatarActual, selectedPlan, selectedOrientation);
                 setToastMessage('¡Libreta de Tesis guardada!');
+                setTimeout(() => setToastMessage(null), 3000);
+              };
+
+              const handleResetTesis = () => {
+                const confirmar = window.confirm(
+                  '¿Limpiar todos los campos de la libreta de Tesis? Solo se reiniciará este bloque.'
+                );
+                if (!confirmar) return;
+
+                setStudentData((prev) => {
+                  const planState = prev[selectedPlan] || {};
+                  const prevMat = planState[tesisMatRef.id] || {};
+                  const updated = {
+                    ...prev,
+                    [selectedPlan]: {
+                      ...planState,
+                      [tesisMatRef.id]: {
+                        favorita: Boolean(prevMat.favorita),
+                        estado: 'pendiente',
+                        nota: '',
+                        tesisLimpiada: true,
+                        activeTesisTab: 'etapa1',
+                        inscripcionAprobadaFecha: '',
+                        prorrogaActiva: false,
+                        prorrogaMeses: 0,
+                        tesisEntregada: false,
+                        fechaEntrega: '',
+                        fechaDefensa: '',
+                        notaFinal: '',
+                        tituloPropuesto: '',
+                        directorNombre: '',
+                        directorCategoria: '',
+                        codirectorNombre: '',
+                        expedienteTAD: '',
+                        reqCBCy20Materias: false,
+                        reqCertificadoCBC: false,
+                        reqCensoActualizado: false,
+                        reqNotaInscripcionTAD: false,
+                        paginasEscritas: 0,
+                        paginasObjetivo: 0,
+                        fmtTimes12: false,
+                        fmtInterlineado15: false,
+                        fmtMargenes3cm: false,
+                        fmtEstructuraCompleta: false,
+                        reqTotalidadPlanAprobado: false,
+                        tadNota3Temas: false,
+                        tadDDJJ: false,
+                        tadPdfFinal: false,
+                        jurado1: '',
+                        jurado2: '',
+                        jurado3: '',
+                      },
+                    },
+                  };
+                  guardarDatosNube(updated, avatarActual, selectedPlan, selectedOrientation);
+                  return updated;
+                });
+
+                setToastMessage('Libreta de Tesis reiniciada a 0.');
                 setTimeout(() => setToastMessage(null), 3000);
               };
 
@@ -4924,6 +4993,14 @@ export default function App() {
                   ¡Cambios guardados en libreta!
                 </span>
               )}
+              <button
+                type="button"
+                onClick={handleResetTesis}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer"
+              >
+                <RefreshCw className="w-4 h-4" />
+                Limpiar campos
+              </button>
               <button
                 type="button"
                 onClick={handleSaveTesis}
