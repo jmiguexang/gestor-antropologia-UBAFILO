@@ -7278,13 +7278,16 @@ export default function App() {
                     {esCFG && promedioExactoCFG !== null && (
                       <div className={`p-3 rounded-xl text-xs font-bold flex items-center gap-2 ${logroPromocion ? 'bg-emerald-100 text-emerald-950 border border-emerald-300' : reprobadoParcialesCFG ? 'bg-red-100 text-red-950 border border-red-300' : 'bg-sky-100 text-sky-950 border border-sky-300'}`}>
                         <Award className="w-4 h-4 shrink-0" />
-                        <span>
-                          Promedio parciales: {promedioExactoCFG.toFixed(2)} · Nota redondeada FFyL: <strong>{notaParcialesCFG}</strong>.{' '}
-                          {logroPromocion && '¡Cumple condiciones de promoción directa (3 parciales, ≥ 7)!'}
-                          {vaAFinalCFG && 'Va a examen final.'}
-                          {reprobadoParcialesCFG && 'Promedio de parciales < 4.'}
-                          {notaDefinitivaCFG !== null && ` · Promedio final definitivo (parciales + finales): ${notaDefinitivaCFG}.`}
-                        </span>
+                        <div className="space-y-0.5">
+                          <div>· Promedio parciales: {promedioExactoCFG.toFixed(2)}</div>
+                          <div>· Nota redondeada: <strong>{notaParcialesCFG}</strong></div>
+                          <div>
+                            {logroPromocion && '· ¡Promocionaste crack  🎉🥳✨ (3 parciales, ≥ 7)!'}
+                            {vaAFinalCFG && '· Va a examen final.'}
+                            {reprobadoParcialesCFG && '· Promedio de parciales < 4.'}
+                            {notaDefinitivaCFG !== null && ` · Promedio final definitivo (parciales + finales): ${notaDefinitivaCFG}.`}
+                          </div>
+                        </div>
                       </div>
                     )}
 
