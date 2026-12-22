@@ -7324,6 +7324,33 @@ export default function App() {
                           <div><label className="text-[10px] font-bold text-slate-500 block mb-1">2do Final</label><input type="number" min="0" max="10" placeholder="Nota" value={st.final2 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'final2', e.target.value)} className="w-full bg-white border border-amber-300 rounded-lg p-1.5 text-xs text-center font-bold" /></div>
                           <div><label className="text-[10px] font-bold text-slate-500 block mb-1">3er Final</label><input type="number" min="0" max="10" placeholder="Nota" value={st.final3 || ''} onChange={(e) => handleUpdateMateria(mat.id, 'final3', e.target.value)} className="w-full bg-white border border-amber-300 rounded-lg p-1.5 text-xs text-center font-bold" /></div>
                         </div>
+                        {(() => {
+                          const notasFinales = [f1, f2, f3].filter((n) => !isNaN(n) && n >= 0);
+                          if (notasFinales.length === 0) return null;
+                          const notaAprobadaFinal = [f1, f2, f3].find((n) => !isNaN(n) && n >= 4);
+                          const ultimaNota = notasFinales[notasFinales.length - 1];
+                          const aprobadoFinal = notaAprobadaFinal !== undefined;
+                          const promFinales = (notasFinales.reduce((a, b) => a + b, 0) / notasFinales.length).toFixed(2);
+                          return (
+                            <div className={`p-3 rounded-xl text-xs font-bold flex items-center gap-2 border ${aprobadoFinal ? 'bg-emerald-100 text-emerald-950 border-emerald-300' : 'bg-red-100 text-red-950 border-red-300'}`}>
+                              <Award className="w-4 h-4 shrink-0" />
+                              <div className="space-y-0.5">
+                                {aprobadoFinal ? (
+                                  <>
+                                    <div>· Final aprobado con: <strong>{notaAprobadaFinal}</strong></div>
+                                    <div>· Promedio finales: {promFinales}</div>
+                                    <div>· ¡Aprobaste el final crack! 🎉🥳✨</div>
+                                  </>
+                                ) : (
+                                  <>
+                                    <div>· Última nota de final: <strong>{ultimaNota}</strong></div>
+                                    <div>· Aplazo / No aprobado (Nota &lt; 4)</div>
+                                  </>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })()}
                       </div>
                     )}
 
