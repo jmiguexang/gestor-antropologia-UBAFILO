@@ -7263,12 +7263,15 @@ export default function App() {
                     {esCBC && promedioExactoCBC !== null && (
                       <div className={`p-3 rounded-xl text-xs font-bold flex items-center gap-2 ${logroPromocion ? 'bg-emerald-100 text-emerald-950 border border-emerald-300' : reprobadoParcialesCBC ? 'bg-red-100 text-red-950 border border-red-300' : 'bg-sky-100 text-sky-950 border border-sky-300'}`}>
                         <Award className="w-4 h-4 shrink-0" />
-                        <span>
-                          Promedio parciales: {promedioExactoCBC.toFixed(2)} · Nota redondeada CBC (UBA XXI): <strong>{notaFinalCBC}</strong>.{' '}
-                          {logroPromocion && '¡Promocionada! (Nota ≥ 7)'}
-                          {vaAFinalIndirectoCBC && 'Va a Final obligatorio (Nota 4 a 6).'}
-                          {reprobadoParcialesCBC && 'Reprobada en parciales (Nota < 4).'}
-                        </span>
+                        <div className="space-y-0.5">
+                          <div>· Promedio parciales: {promedioExactoCBC.toFixed(2)}</div>
+                          <div>· Nota redondeada CBC (UBA XXI): <strong>{notaFinalCBC}</strong></div>
+                          <div>
+                            {logroPromocion && '· ¡Promocionaste crack! (Nota ≥ 7)'}
+                            {vaAFinalIndirectoCBC && '· Va a Final obligatorio (Nota 4 a 6).'}
+                            {reprobadoParcialesCBC && '· Reprobada en parciales (Nota < 4).'}
+                          </div>
+                        </div>
                       </div>
                     )}
 
