@@ -952,6 +952,7 @@ export default function App() {
   const [filtroSemAnio, setFiltroSemAnio] = useState('todos');
   const [filtroSemAnioInput, setFiltroSemAnioInput] = useState('');
   const [filtroSemCuatrimestre, setFiltroSemCuatrimestre] = useState('todos');
+  const [busquedaSemAdmin, setBusquedaSemAdmin] = useState('');
   
   const [showAvatarModal, setShowAvatarModal] = useState(false);
   const [avatarActual, setAvatarActual] = useState(() => {
@@ -2905,7 +2906,14 @@ export default function App() {
   const seminariosFiltrados = seminariosOferta.filter((s) => {
     const matchAnio = !anioFiltroActivo || (s.anio || '').trim().toLowerCase() === anioFiltroActivo.toLowerCase();
     const matchCuatri = filtroSemCuatrimestre === 'todos' || (s.cuatrimestre || '') === filtroSemCuatrimestre;
-    return matchAnio && matchCuatri;
+    const qSem = busquedaSemAdmin.trim().toLowerCase();
+    const codSem = (s.codigo || buscarCodigoPorNombreYCatedra(s.nombre, s.docente) || '').toLowerCase();
+    const matchTexto =
+      !qSem ||
+      (s.nombre || '').toLowerCase().includes(qSem) ||
+      codSem.includes(qSem) ||
+      (s.docente || '').toLowerCase().includes(qSem);
+    return matchAnio && matchCuatri && matchTexto;
   });
 
   if (session.tipo === 'admin') {
@@ -3464,6 +3472,24 @@ export default function App() {
                 </form>
 
                 <div className="space-y-2.5 bg-slate-100 p-3 rounded-xl border border-slate-200">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <input
+                      type="text"
+                      placeholder="Buscar seminario por nombre, código o docente..."
+                      value={busquedaSemAdmin}
+                      onChange={(e) => setBusquedaSemAdmin(e.target.value)}
+                      className="flex-1 min-w-[220px] bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-semibold outline-none focus:ring-2 focus:ring-sky-500"
+                    />
+                    {busquedaSemAdmin && (
+                      <button
+                        type="button"
+                        onClick={() => setBusquedaSemAdmin('')}
+                        className="text-[11px] font-bold text-slate-600 hover:text-slate-900 px-2 py-1"
+                      >
+                        Limpiar
+                      </button>
+                    )}
+                  </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[10px] font-bold uppercase text-slate-600">Año:</span>
                     {['2026', '2025', '2024'].map((yr) => {
