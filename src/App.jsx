@@ -7308,7 +7308,11 @@ export default function App() {
                     {!esCBC && !esCFG && !esIdioma && logroPromocion && (
                       <div className="p-3 rounded-xl text-xs font-bold flex items-center gap-2 bg-emerald-100 text-emerald-950 border border-emerald-300">
                         <Award className="w-4 h-4 shrink-0" />
-                        <span>¡Promocionada! Promedio de parciales: {promedioParcialesCalc.toFixed(1)}</span>
+                        <div className="space-y-0.5">
+                          <div>· Promedio parciales: {promedioParcialesCalc.toFixed(1)}</div>
+                          <div>· Nota redondeada: <strong>{Math.round(promedioParcialesCalc)}</strong></div>
+                          <div>· ¡Promocionaste crack  🎉🥳✨!</div>
+                        </div>
                       </div>
                     )}
 
