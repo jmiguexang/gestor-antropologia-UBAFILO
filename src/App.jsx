@@ -7267,7 +7267,7 @@ export default function App() {
                           <div>· Promedio parciales: {promedioExactoCBC.toFixed(2)}</div>
                           <div>· Nota redondeada CBC (UBA XXI): <strong>{notaFinalCBC}</strong></div>
                           <div>
-                            {logroPromocion && '· ¡Promocionaste crack! (Nota ≥ 7)'}
+                            {logroPromocion && '· ¡Promocionaste crack! 🎉🥳✨ (Nota ≥ 7)'}
                             {vaAFinalIndirectoCBC && '· Va a Final obligatorio (Nota 4 a 6).'}
                             {reprobadoParcialesCBC && '· Reprobada en parciales (Nota < 4).'}
                           </div>
