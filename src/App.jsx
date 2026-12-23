@@ -3276,10 +3276,8 @@ export default function App() {
                     <div className="p-8 text-center text-xs text-slate-400">
                       No hay materias cargadas que coincidan con el filtro actual.
                     </div>
-        );
-      case 'seminarios':
-        return (
-<div className="divide-y divide-slate-100">
+                  ) : (
+                    <div className="divide-y divide-slate-100">
                       {materiasFiltradasAdmin.map((m) => {
                         const meta = m?.metadata && typeof m.metadata === 'object' ? m.metadata : {};
                         const codigoMostrado =
@@ -3365,7 +3363,9 @@ export default function App() {
                   )}
                 </div>
               </>
-            ) : (
+        );
+      case 'seminarios':
+        return (
               <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
                 <div className="flex items-center justify-between border-b pb-3">
                   <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
@@ -4100,7 +4100,7 @@ export default function App() {
               </button>
             </div>
 
-{renderPanelAdminContenido()}}
+{renderPanelAdminContenido()}
           </main>
         </div>
 
