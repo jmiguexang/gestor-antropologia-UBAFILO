@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { PLANS_DATA } from './data/plans';
 import { DonutChart } from './components/DonutChart';
+import EspirituCientifico from './components/EspirituCientifico';
 import { supabase } from './supabaseClient';
 import { 
   BookOpen, Award, AlertCircle, 
@@ -926,6 +927,7 @@ export default function App() {
   const [includeProfesorado, setIncludeProfesorado] = useState(false);
   const [activeBlock, setActiveBlock] = useState('cbc');
   const [onlyFavorites, setOnlyFavorites] = useState(false);
+  const [vistaEspiritu, setVistaEspiritu] = useState(false);
 
   const [activeDetailMateria, setActiveDetailMateria] = useState(null);
 
@@ -4111,6 +4113,42 @@ export default function App() {
     );
   }
 
+  if (vistaEspiritu && session?.tipo !== 'admin') {
+    const planObjEsp = PLANS_DATA[selectedPlan] || PLANS_DATA['2023'];
+    const orientObjEsp = planObjEsp?.orientaciones?.[selectedOrientation] || planObjEsp?.orientaciones?.['sociocultural'];
+    const planStateEsp = studentData[selectedPlan] || {};
+    const materiasParaEspiritu = [
+      ...(planObjEsp?.cbc || []),
+      ...(planObjEsp?.cfg || []),
+      ...(orientObjEsp?.cfo || [])
+    ].map((m) => ({
+      ...m,
+      estado: planStateEsp[m.id]?.estado || 'pendiente'
+    }));
+
+    const sesionesGuardadas = Array.isArray(studentData?._sesionesEstudio)
+      ? studentData._sesionesEstudio
+      : undefined;
+
+    return (
+      <EspirituCientifico
+        materias={materiasParaEspiritu}
+        sesionesIniciales={sesionesGuardadas}
+        onGuardarSesiones={(nuevasSesiones) => {
+          setStudentData((prev) => {
+            const updated = {
+              ...prev,
+              _sesionesEstudio: nuevasSesiones
+            };
+            guardarDatosNube(updated, avatarActual, selectedPlan, selectedOrientation);
+            return updated;
+          });
+        }}
+        onVolver={() => setVistaEspiritu(false)}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 pb-16 flex flex-col justify-between">
       <div>
@@ -4226,6 +4264,9 @@ export default function App() {
               </button>
               <button onClick={() => setShowSeminarioModal(true)} className="flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold transition">
                 <Bookmark className="w-3.5 h-3.5" /> Catálogo Seminarios ({seminariosOferta.length})
+              </button>
+              <button onClick={() => setVistaEspiritu(true)} className="flex items-center gap-1.5 bg-gradient-to-r from-fuchsia-600 to-cyan-600 hover:from-fuchsia-500 hover:to-cyan-500 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-sm transition">
+                <Sparkles className="w-3.5 h-3.5" /> Formación del espíritu científico
               </button>
             </div>
           </div>
