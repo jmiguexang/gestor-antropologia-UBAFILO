@@ -7359,7 +7359,7 @@ export default function App() {
                                     {promedioFinalCombinado !== null && (
                                       <div>· Promedio final: <strong>{promedioFinalCombinado}</strong></div>
                                     )}
-                                    <div>· ¡Aprobaste la materia capx, crack, genix, ídolx, artista, master, campeónx, máquina, ! 🎉🥳✨</div>
+                                    <div>· ¡Aprobaste la materia capx, crack, genix, ídolx, artista, master, campeónx, máquina! 🎉🥳✨</div>
                                   </>
                                 ) : (
                                   <>
