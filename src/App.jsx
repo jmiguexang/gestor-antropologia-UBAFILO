@@ -2006,7 +2006,11 @@ export default function App() {
             : (instanciasParciales.length === 1 ? instanciasParciales[0] : null);
 
           if (notaAprobadaFinal !== undefined) {
-            updatedMat.nota = notaAprobadaFinal.toString();
+            if (reg === 'final' && promParcialesExacto !== null) {
+              updatedMat.nota = redondearUBAXXI((promParcialesExacto + notaAprobadaFinal) / 2).toString();
+            } else {
+              updatedMat.nota = notaAprobadaFinal.toString();
+            }
           } else if (promParcialesExacto !== null) {
             const notaEnteraCBC = redondearUBAXXI(promParcialesExacto);
             updatedMat.nota = notaEnteraCBC.toString();
@@ -2032,7 +2036,8 @@ export default function App() {
           if (notaAprobadaFinal !== undefined && intentosFinales.length > 0) {
             const promFinales = intentosFinales.reduce((a, b) => a + b, 0) / intentosFinales.length;
             if (promParcialesExacto !== null) {
-              const notaDefinitiva = redondearFFyL((promParcialesExacto + promFinales) / 2);
+              const baseFinal = reg === 'final' ? notaAprobadaFinal : promFinales;
+              const notaDefinitiva = redondearFFyL((promParcialesExacto + baseFinal) / 2);
               updatedMat.nota = notaDefinitiva.toString();
             } else {
               updatedMat.nota = redondearFFyL(promFinales).toString();
@@ -2052,7 +2057,13 @@ export default function App() {
           }
         } else {
           if (notaAprobadaFinal !== undefined) {
-            updatedMat.nota = notaAprobadaFinal.toString();
+            const parcialesBase = [p1, p2, p3].filter((n) => !isNaN(n) && n >= 0);
+            if (reg === 'final' && parcialesBase.length > 0) {
+              const promParc = parcialesBase.reduce((a, b) => a + b, 0) / parcialesBase.length;
+              updatedMat.nota = redondearFFyL((promParc + notaAprobadaFinal) / 2).toString();
+            } else {
+              updatedMat.nota = notaAprobadaFinal.toString();
+            }
           } else if (reg === 'promocion') {
             const validas = [p1, p2, p3].filter(n => !isNaN(n) && n >= 1);
             if (validas.length > 0) {
@@ -7331,6 +7342,13 @@ export default function App() {
                           const ultimaNota = notasFinales[notasFinales.length - 1];
                           const aprobadoFinal = notaAprobadaFinal !== undefined;
                           const promFinales = (notasFinales.reduce((a, b) => a + b, 0) / notasFinales.length).toFixed(2);
+                          const parcialesCargados = [p1, p2, p3].filter((n) => !isNaN(n) && n >= 0);
+                          const promParcialesNum = parcialesCargados.length > 0
+                            ? parcialesCargados.reduce((a, b) => a + b, 0) / parcialesCargados.length
+                            : null;
+                          const promedioFinalCombinado = (!esPromocional && aprobadoFinal && promParcialesNum !== null)
+                            ? ((promParcialesNum + notaAprobadaFinal) / 2).toFixed(2)
+                            : null;
                           return (
                             <div className={`p-3 rounded-xl text-xs font-bold flex items-center gap-2 border ${aprobadoFinal ? 'bg-emerald-100 text-emerald-950 border-emerald-300' : 'bg-red-100 text-red-950 border-red-300'}`}>
                               <Award className="w-4 h-4 shrink-0" />
@@ -7339,6 +7357,9 @@ export default function App() {
                                   <>
                                     <div>· Final aprobado con: <strong>{notaAprobadaFinal}</strong></div>
                                     <div>· Promedio finales: {promFinales}</div>
+                                    {promedioFinalCombinado !== null && (
+                                      <div>· Promedio final ((parciales + final) / 2): <strong>{promedioFinalCombinado}</strong></div>
+                                    )}
                                     <div>· ¡Aprobaste el final crack! 🎉🥳✨</div>
                                   </>
                                 ) : (
