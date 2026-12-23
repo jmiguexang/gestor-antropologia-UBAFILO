@@ -953,6 +953,11 @@ export default function App() {
   const [filtroSemAnioInput, setFiltroSemAnioInput] = useState('');
   const [filtroSemCuatrimestre, setFiltroSemCuatrimestre] = useState('todos');
   const [busquedaSemAdmin, setBusquedaSemAdmin] = useState('');
+
+  const [estudiantesAdmin, setEstudiantesAdmin] = useState([]);
+  const [loadingEstudiantesAdmin, setLoadingEstudiantesAdmin] = useState(false);
+  const [busquedaEstudianteAdmin, setBusquedaEstudianteAdmin] = useState('');
+  const [estudianteDetalleAdmin, setEstudianteDetalleAdmin] = useState(null);
   
   const [showAvatarModal, setShowAvatarModal] = useState(false);
   const [avatarActual, setAvatarActual] = useState(() => {
@@ -1200,7 +1205,9 @@ export default function App() {
     cargarMateriasDesdeSupabase();
     cargarCatalogoSeminarios();
 
-    if (session.tipo === 'registrado') {
+    if (session.tipo === 'admin') {
+      cargarEstudiantesAdmin();
+    } else if (session.tipo === 'registrado') {
       cargarDatosNube(session.email);
     } else if (session.tipo === 'invitado') {
       const savedGuest = localStorage.getItem('antropologia_guest_data');
@@ -1209,6 +1216,68 @@ export default function App() {
       }
     }
   }, [session]);
+
+  const cargarEstudiantesAdmin = async () => {
+    if (session?.tipo !== 'admin' || !session?.usuario || !session?.password) return;
+    setLoadingEstudiantesAdmin(true);
+    try {
+      const { data: rpcData, error: rpcError } = await supabase.rpc('admin_listar_estudiantes', {
+        p_usuario: session.usuario,
+        p_password: session.password
+      });
+
+      if (!rpcError && Array.isArray(rpcData)) {
+        setEstudiantesAdmin(rpcData);
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from('estudiantes')
+        .select('id, email, nombre, apellido, plan_actual, orientacion_actual, avatar, datos_academicos, actualizado_en')
+        .order('actualizado_en', { ascending: false });
+
+      if (error) {
+        console.error('Error cargando estudiantes en admin:', error);
+        setEstudiantesAdmin([]);
+        return;
+      }
+      setEstudiantesAdmin(Array.isArray(data) ? data : []);
+    } catch (err) {
+      console.error('Error cargando estudiantes en admin:', err);
+      setEstudiantesAdmin([]);
+    } finally {
+      setLoadingEstudiantesAdmin(false);
+    }
+  };
+
+  const handleEliminarEstudianteAdmin = async (est) => {
+    if (session?.tipo !== 'admin' || !session?.usuario || !session?.password) return;
+    const confirmar = window.confirm(`¿Eliminar al estudiante "${est.nombre || ''} ${est.apellido || ''}" (${est.email})? Esta acción no se puede deshacer.`);
+    if (!confirmar) return;
+
+    try {
+      const { error: rpcError } = await supabase.rpc('admin_eliminar_estudiante', {
+        p_usuario: session.usuario,
+        p_password: session.password,
+        p_email: est.email
+      });
+
+      if (rpcError) {
+        const { error: delError } = await supabase.from('estudiantes').delete().eq('email', est.email);
+        if (delError) {
+          alert(`No se pudo eliminar el estudiante: ${delError.message}`);
+          return;
+        }
+      }
+
+      setEstudiantesAdmin((prev) => prev.filter((item) => item.email !== est.email));
+      if (estudianteDetalleAdmin?.email === est.email) setEstudianteDetalleAdmin(null);
+      setToastMessage('Estudiante eliminado.');
+      setTimeout(() => setToastMessage(null), 3000);
+    } catch (err) {
+      alert('Error al eliminar el estudiante.');
+    }
+  };
 
   const cargarDatosNube = async (email) => {
     setLoadingCloud(true);
@@ -2969,7 +3038,7 @@ export default function App() {
                     </span>
                   </div>
                   <h1 className="text-lg font-black tracking-tight">
-                    {vistaAdmin === 'materias' ? 'Catálogo de Materias' : 'Catálogo de Seminarios'}
+                    {vistaAdmin === 'materias' ? 'Catálogo de Materias' : vistaAdmin === 'seminarios' ? 'Catálogo de Seminarios' : vistaAdmin === 'reportes' ? 'Reportes y Estadísticas' : 'Gestión de Estudiantes'}
                   </h1>
                 </div>
               </div>
@@ -3009,6 +3078,28 @@ export default function App() {
                 }`}
               >
                 <Bookmark className="w-4 h-4 text-sky-400" /> Catálogo de Seminarios ({seminariosOferta.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => { setVistaAdmin('estudiantes'); cargarEstudiantesAdmin(); }}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${
+                  vistaAdmin === 'estudiantes'
+                    ? 'bg-slate-900 text-white shadow-sm'
+                    : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                <Users className="w-4 h-4 text-sky-400" /> Estudiantes ({estudiantesAdmin.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => { setVistaAdmin('reportes'); cargarEstudiantesAdmin(); }}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${
+                  vistaAdmin === 'reportes'
+                    ? 'bg-slate-900 text-white shadow-sm'
+                    : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                <Award className="w-4 h-4 text-sky-400" /> Reportes
               </button>
             </div>
 
@@ -3623,7 +3714,383 @@ export default function App() {
                   )}
                 </div>
               </div>
-            )}
+            ) : vistaAdmin === 'reportes' ? (() => {
+              const ahoraMs = Date.now();
+              const msPorDia = 1000 * 60 * 60 * 24;
+
+              const obtenerResumenEstudiante = (est) => {
+                const datos = est?.datos_academicos && typeof est.datos_academicos === 'object' ? est.datos_academicos : {};
+                const planKey = est?.plan_actual === '1985' ? '1985' : '2023';
+                const orientKey = (est?.orientacion_actual || 'sociocultural').toLowerCase();
+                const planMap = datos[planKey] && typeof datos[planKey] === 'object' ? datos[planKey] : {};
+
+                let aprobadas = 0;
+                let regularizadas = 0;
+                let cursando = 0;
+                let favoritas = 0;
+                let tieneActividadTesis = false;
+                let totalCargadas = 0;
+
+                Object.entries(planMap).forEach(([k, v]) => {
+                  if (k.startsWith('_') || !v || typeof v !== 'object') return;
+                  totalCargadas++;
+                  if (v.favorita) favoritas++;
+                  if (v.estado === 'aprobada') aprobadas++;
+                  else if (v.estado === 'regularizada') regularizadas++;
+                  else if (v.estado === 'cursando') cursando++;
+                  if (k.toLowerCase().includes('tesis') && (v.estado === 'cursando' || v.estado === 'regularizada' || v.estado === 'aprobada' || v.inscripcionAprobadaFecha)) {
+                    tieneActividadTesis = true;
+                  }
+                });
+
+                const denomMaterias = planKey === '1985' ? 30 : orientKey === 'profesorado' ? 28 : 30;
+                const pctAvance = Math.min(100, Math.round((aprobadas / denomMaterias) * 100));
+
+                const actDate = est?.actualizado_en ? new Date(est.actualizado_en).getTime() : null;
+                const diasDesdeAct = actDate && !Number.isNaN(actDate) ? Math.floor((ahoraMs - actDate) / msPorDia) : null;
+
+                return {
+                  email: est?.email || '',
+                  nombre: `${est?.nombre || ''} ${est?.apellido || ''}`.trim() || 'Sin nombre',
+                  plan: planKey,
+                  orientacion: orientKey,
+                  aprobadas,
+                  regularizadas,
+                  cursando,
+                  favoritas,
+                  totalCargadas,
+                  pctAvance,
+                  tieneActividadTesis,
+                  diasDesdeAct,
+                  actualizadoEn: est?.actualizado_en || ''
+                };
+              };
+
+              const resumenes = estudiantesAdmin.map(obtenerResumenEstudiante);
+              const totalEst = resumenes.length;
+              const activos7 = resumenes.filter((r) => r.diasDesdeAct !== null && r.diasDesdeAct <= 7).length;
+              const activos30 = resumenes.filter((r) => r.diasDesdeAct !== null && r.diasDesdeAct <= 30).length;
+              const sinActividad = resumenes.filter((r) => r.totalCargadas === 0).length;
+              const promedioAvance = totalEst > 0 ? Math.round(resumenes.reduce((a, b) => a + b.pctAvance, 0) / totalEst) : 0;
+              const enEtapaTesis = resumenes.filter((r) => r.tieneActividadTesis).length;
+
+              const plan2023 = resumenes.filter((r) => r.plan === '2023').length;
+              const plan1985 = resumenes.filter((r) => r.plan === '1985').length;
+
+              const oriSocio = resumenes.filter((r) => r.orientacion === 'sociocultural').length;
+              const oriArq = resumenes.filter((r) => r.orientacion === 'arqueologia').length;
+              const oriProf = resumenes.filter((r) => r.orientacion === 'profesorado').length;
+
+              const tramosAvance = [
+                { label: '0% – 25%', count: resumenes.filter((r) => r.pctAvance <= 25).length, color: 'bg-slate-400' },
+                { label: '26% – 50%', count: resumenes.filter((r) => r.pctAvance > 25 && r.pctAvance <= 50).length, color: 'bg-sky-500' },
+                { label: '51% – 75%', count: resumenes.filter((r) => r.pctAvance > 50 && r.pctAvance <= 75).length, color: 'bg-indigo-500' },
+                { label: '76% – 99%', count: resumenes.filter((r) => r.pctAvance > 75 && r.pctAvance < 100).length, color: 'bg-amber-500' },
+                { label: '100% (Egresadx)', count: resumenes.filter((r) => r.pctAvance >= 100).length, color: 'bg-emerald-500' }
+              ];
+
+              const pctBar = (n) => (totalEst > 0 ? Math.round((n / totalEst) * 100) : 0);
+
+              const exportarCSVReportes = () => {
+                const headers = ['Nombre', 'Email', 'Plan', 'Orientacion', 'Aprobadas', 'Regularizadas', 'Cursando', 'Avance_Pct_Est', 'Tesis_Activa', 'Ultima_Actualizacion'];
+                const rows = resumenes.map((r) => [
+                  `"${r.nombre.replace(/"/g, '""')}"`,
+                  `"${r.email.replace(/"/g, '""')}"`,
+                  r.plan,
+                  r.orientacion,
+                  r.aprobadas,
+                  r.regularizadas,
+                  r.cursando,
+                  r.pctAvance,
+                  r.tieneActividadTesis ? 'Si' : 'No',
+                  r.actualizadoEn ? new Date(r.actualizadoEn).toISOString() : ''
+                ]);
+                const csv = [headers.join(','), ...rows.map((row) => row.join(','))].join('\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `reporte-estudiantes-antropologia-${new Date().toISOString().slice(0, 10)}.csv`;
+                link.click();
+                URL.revokeObjectURL(url);
+              };
+
+              return (
+                <div className="space-y-5">
+                  <div className="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+                    <div>
+                      <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
+                        <Award className="w-5 h-5 text-sky-600" /> Reportes y Estadísticas (Solo Administrador)
+                      </h2>
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        Resumen agregado sobre {totalEst} estudiantes registrados en la base de datos.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={cargarEstudiantesAdmin}
+                        className="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3.5 py-2 rounded-xl transition"
+                      >
+                        <RefreshCw className={`w-3.5 h-3.5 ${loadingEstudiantesAdmin ? 'animate-spin' : ''}`} /> Actualizar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={exportarCSVReportes}
+                        className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition"
+                      >
+                        <Download className="w-3.5 h-3.5" /> Exportar CSV
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+                    <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+                      <span className="text-[10px] font-bold uppercase text-slate-500">Registrados</span>
+                      <p className="text-2xl font-black text-slate-900 mt-1">{totalEst}</p>
+                    </div>
+                    <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+                      <span className="text-[10px] font-bold uppercase text-emerald-700">Activos (7 días)</span>
+                      <p className="text-2xl font-black text-emerald-900 mt-1">{activos7}</p>
+                    </div>
+                    <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+                      <span className="text-[10px] font-bold uppercase text-sky-700">Activos (30 días)</span>
+                      <p className="text-2xl font-black text-sky-900 mt-1">{activos30}</p>
+                    </div>
+                    <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+                      <span className="text-[10px] font-bold uppercase text-indigo-700">Avance promedio</span>
+                      <p className="text-2xl font-black text-indigo-900 mt-1">{promedioAvance}%</p>
+                    </div>
+                    <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+                      <span className="text-[10px] font-bold uppercase text-amber-700">En Tesis / Sin carga</span>
+                      <p className="text-2xl font-black text-amber-900 mt-1">{enEtapaTesis} <span className="text-xs font-bold text-slate-400">/ {sinActividad}</span></p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-2xs">
+                      <h3 className="text-xs font-black uppercase text-slate-700">Distribución por Plan</h3>
+                      {[
+                        { label: 'Plan 2023', count: plan2023, color: 'bg-sky-600' },
+                        { label: 'Plan 1985', count: plan1985, color: 'bg-amber-500' }
+                      ].map((item) => (
+                        <div key={item.label} className="space-y-1">
+                          <div className="flex justify-between text-xs font-bold text-slate-700">
+                            <span>{item.label}</span>
+                            <span>{item.count} ({pctBar(item.count)}%)</span>
+                          </div>
+                          <div className="h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div style={{ width: `${pctBar(item.count)}%` }} className={`h-full ${item.color}`} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-2xs">
+                      <h3 className="text-xs font-black uppercase text-slate-700">Distribución por Orientación</h3>
+                      {[
+                        { label: 'Sociocultural', count: oriSocio, color: 'bg-sky-600' },
+                        { label: 'Arqueología', count: oriArq, color: 'bg-amber-500' },
+                        { label: 'Profesorado', count: oriProf, color: 'bg-emerald-600' }
+                      ].map((item) => (
+                        <div key={item.label} className="space-y-1">
+                          <div className="flex justify-between text-xs font-bold text-slate-700">
+                            <span>{item.label}</span>
+                            <span>{item.count} ({pctBar(item.count)}%)</span>
+                          </div>
+                          <div className="h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div style={{ width: `${pctBar(item.count)}%` }} className={`h-full ${item.color}`} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-2.5 shadow-2xs">
+                      <h3 className="text-xs font-black uppercase text-slate-700">Tramos de Avance (Estimado)</h3>
+                      {tramosAvance.map((t) => (
+                        <div key={t.label} className="space-y-1">
+                          <div className="flex justify-between text-[11px] font-bold text-slate-700">
+                            <span>{t.label}</span>
+                            <span>{t.count} ({pctBar(t.count)}%)</span>
+                          </div>
+                          <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                            <div style={{ width: `${pctBar(t.count)}%` }} className={`h-full ${t.color}`} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              );
+            })() : (() => {
+              const qEst = busquedaEstudianteAdmin.trim().toLowerCase();
+              const filtradosEst = estudiantesAdmin.filter((est) => {
+                if (!qEst) return true;
+                const full = `${est.nombre || ''} ${est.apellido || ''} ${est.email || ''} ${est.plan_actual || ''} ${est.orientacion_actual || ''}`.toLowerCase();
+                return full.includes(qEst);
+              });
+
+              const conPlan2023 = estudiantesAdmin.filter((e) => (e.plan_actual || '2023') === '2023').length;
+              const conPlan1985 = estudiantesAdmin.filter((e) => e.plan_actual === '1985').length;
+
+              const contarAprobadasEst = (est) => {
+                const datos = est?.datos_academicos && typeof est.datos_academicos === 'object' ? est.datos_academicos : {};
+                const planKey = est?.plan_actual || '2023';
+                const planMap = datos[planKey] && typeof datos[planKey] === 'object' ? datos[planKey] : {};
+                return Object.values(planMap).filter((m) => m && m.estado === 'aprobada').length;
+              };
+
+              return (
+                <div className="space-y-5">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+                      <span className="text-[10px] font-bold uppercase text-slate-500">Total Registrados</span>
+                      <p className="text-2xl font-black text-slate-900 mt-1">{estudiantesAdmin.length}</p>
+                    </div>
+                    <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+                      <span className="text-[10px] font-bold uppercase text-sky-700">Plan 2023</span>
+                      <p className="text-2xl font-black text-sky-900 mt-1">{conPlan2023}</p>
+                    </div>
+                    <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+                      <span className="text-[10px] font-bold uppercase text-amber-700">Plan 1985</span>
+                      <p className="text-2xl font-black text-amber-900 mt-1">{conPlan1985}</p>
+                    </div>
+                  </div>
+
+                  <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div className="bg-slate-900 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <h2 className="text-sm font-bold uppercase tracking-wide flex items-center gap-2">
+                        <Users className="w-4 h-4 text-sky-400" /> Estudiantes Registrados ({filtradosEst.length})
+                      </h2>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          placeholder="Buscar nombre, correo, plan..."
+                          value={busquedaEstudianteAdmin}
+                          onChange={(e) => setBusquedaEstudianteAdmin(e.target.value)}
+                          className="bg-slate-800 border border-slate-700 text-white text-xs rounded-xl px-3 py-1.5 outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={cargarEstudiantesAdmin}
+                          className="flex items-center gap-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 text-xs font-bold px-3 py-1.5 rounded-xl transition"
+                        >
+                          <RefreshCw className={`w-3.5 h-3.5 ${loadingEstudiantesAdmin ? 'animate-spin' : ''}`} /> Actualizar
+                        </button>
+                      </div>
+                    </div>
+
+                    {loadingEstudiantesAdmin ? (
+                      <div className="p-8 text-center text-xs text-slate-500 flex items-center justify-center gap-2">
+                        <Loader2 className="w-4 h-4 animate-spin text-sky-600" /> Cargando estudiantes...
+                      </div>
+                    ) : filtradosEst.length === 0 ? (
+                      <div className="p-8 text-center text-xs text-slate-400">
+                        No hay estudiantes que coincidan con la búsqueda.
+                      </div>
+                    ) : (
+                      <div className="divide-y divide-slate-100">
+                        {filtradosEst.map((est) => {
+                          const aprobEst = contarAprobadasEst(est);
+                          const fechaAct = est.actualizado_en
+                            ? new Date(est.actualizado_en).toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' })
+                            : '—';
+                          return (
+                            <div key={est.email} className="p-4 hover:bg-slate-50 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                              <div className="space-y-1">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <span className="text-sm font-bold text-slate-900">
+                                    {est.nombre} {est.apellido}
+                                  </span>
+                                  <span className="text-[10px] font-black px-2 py-0.5 rounded bg-sky-100 text-sky-900 border border-sky-200">
+                                    Plan {est.plan_actual || '2023'}
+                                  </span>
+                                  {est.orientacion_actual && (
+                                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700 capitalize">
+                                      {est.orientacion_actual}
+                                    </span>
+                                  )}
+                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                    {aprobEst} aprobadas
+                                  </span>
+                                </div>
+                                <p className="text-xs text-slate-500">{est.email} · Última act.: {fechaAct}</p>
+                              </div>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => setEstudianteDetalleAdmin(est)}
+                                  className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl transition"
+                                >
+                                  Ver detalle
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleEliminarEstudianteAdmin(est)}
+                                  title="Eliminar estudiante"
+                                  className="p-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-xl transition"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+
+                  {estudianteDetalleAdmin && (
+                    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+                      <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[85vh] overflow-y-auto">
+                        <div className="flex items-center justify-between border-b pb-3">
+                          <div>
+                            <h3 className="text-base font-black text-slate-900">
+                              {estudianteDetalleAdmin.nombre} {estudianteDetalleAdmin.apellido}
+                            </h3>
+                            <p className="text-xs text-slate-500">{estudianteDetalleAdmin.email}</p>
+                          </div>
+                          <button onClick={() => setEstudianteDetalleAdmin(null)} className="text-slate-400 font-bold text-xl">×</button>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2 text-xs">
+                          <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <span className="text-[10px] font-bold uppercase text-slate-500 block">Plan</span>
+                            <strong className="text-slate-900">{estudianteDetalleAdmin.plan_actual || '2023'}</strong>
+                          </div>
+                          <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <span className="text-[10px] font-bold uppercase text-slate-500 block">Orientación</span>
+                            <strong className="text-slate-900 capitalize">{estudianteDetalleAdmin.orientacion_actual || 'sociocultural'}</strong>
+                          </div>
+                        </div>
+                        <div className="space-y-1.5">
+                          <span className="text-[10px] font-bold uppercase text-slate-500 block">Materias registradas por plan</span>
+                          {['2023', '1985'].map((pKey) => {
+                            const mapa = estudianteDetalleAdmin?.datos_academicos?.[pKey] || {};
+                            const entries = Object.entries(mapa).filter(([k]) => !k.startsWith('_'));
+                            const aprob = entries.filter(([, v]) => v?.estado === 'aprobada').length;
+                            const curs = entries.filter(([, v]) => v?.estado === 'cursando').length;
+                            const reg = entries.filter(([, v]) => v?.estado === 'regularizada').length;
+                            return (
+                              <div key={pKey} className="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs flex items-center justify-between">
+                                <span className="font-bold text-slate-800">Plan {pKey}</span>
+                                <span className="text-slate-600">{aprob} aprob. · {reg} reg. · {curs} curs.</span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setEstudianteDetalleAdmin(null)}
+                          className="w-full bg-slate-900 text-white text-xs font-bold py-2.5 rounded-xl"
+                        >
+                          Cerrar
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
           </main>
         </div>
 
