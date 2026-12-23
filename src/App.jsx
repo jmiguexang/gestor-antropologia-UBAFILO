@@ -7294,9 +7294,8 @@ export default function App() {
                           <div>· Nota redondeada: <strong>{notaParcialesCFG}</strong></div>
                           <div>
                             {logroPromocion && '· ¡Promocionaste crack  🎉🥳✨ (3 parciales, ≥ 7)!'}
-                            {vaAFinalCFG && '· Va a examen final.'}
+                            {vaAFinalCFG && '· Vas a examen final 💪'}
                             {reprobadoParcialesCFG && '· Promedio de parciales < 4.'}
-                            {notaDefinitivaCFG !== null && ` · Promedio final definitivo (parciales + finales): ${notaDefinitivaCFG}.`}
                           </div>
                         </div>
                       </div>
@@ -7358,9 +7357,9 @@ export default function App() {
                                     <div>· Final aprobado con: <strong>{notaAprobadaFinal}</strong></div>
                                     <div>· Promedio finales: {promFinales}</div>
                                     {promedioFinalCombinado !== null && (
-                                      <div>· Promedio final ((parciales + final) / 2): <strong>{promedioFinalCombinado}</strong></div>
+                                      <div>· Promedio final: <strong>{promedioFinalCombinado}</strong></div>
                                     )}
-                                    <div>· ¡Aprobaste el final crack! 🎉🥳✨</div>
+                                    <div>· ¡Aprobaste la materia capx, crack, genix, ídolx, artista, master, campeónx, máquina, ! 🎉🥳✨</div>
                                   </>
                                 ) : (
                                   <>
