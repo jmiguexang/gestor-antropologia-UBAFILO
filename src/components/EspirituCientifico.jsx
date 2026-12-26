@@ -340,17 +340,36 @@ function ArbolCerebroVivo({
 export default function EspirituCientifico({
   materias = [],
   sesionesIniciales,
+  userKey = 'invitado',
   onGuardarSesiones,
   onVolver
 }) {
+  const storageKey = `${STORAGE_KEY_FALLBACK}_${String(userKey || 'invitado').trim().toLowerCase()}`;
+
   const [sesiones, setSesiones] = useState(() => {
     if (Array.isArray(sesionesIniciales)) return sesionesIniciales;
     try {
-      const saved = localStorage.getItem(STORAGE_KEY_FALLBACK);
+      const saved = localStorage.getItem(storageKey);
       if (saved) return JSON.parse(saved);
     } catch (e) {}
     return [];
   });
+
+  useEffect(() => {
+    if (Array.isArray(sesionesIniciales)) {
+      setSesiones(sesionesIniciales);
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(sesionesIniciales));
+      } catch (e) {}
+      return;
+    }
+    try {
+      const saved = localStorage.getItem(storageKey);
+      setSesiones(saved ? JSON.parse(saved) : []);
+    } catch (e) {
+      setSesiones([]);
+    }
+  }, [storageKey, sesionesIniciales]);
 
   const [materiaId, setMateriaId] = useState('general');
   const [categoriaActiva, setCategoriaActiva] = useState('lectura');
@@ -380,7 +399,7 @@ export default function EspirituCientifico({
   const persistir = (nuevas) => {
     setSesiones(nuevas);
     try {
-      localStorage.setItem(STORAGE_KEY_FALLBACK, JSON.stringify(nuevas));
+      localStorage.setItem(storageKey, JSON.stringify(nuevas));
     } catch (e) {}
     if (typeof onGuardarSesiones === 'function') {
       onGuardarSesiones(nuevas);
