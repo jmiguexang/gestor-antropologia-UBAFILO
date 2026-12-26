@@ -23,10 +23,9 @@ const CATEGORIAS = [
     label: 'Lectura',
     parte: 'Raíces',
     color: '#06b6d4',
-    glow: 'rgba(6, 182, 212, 0.65)',
+    glow: 'rgba(6, 182, 212, 0.7)',
     bgClass: 'bg-cyan-500/15 border-cyan-400/40 text-cyan-200',
     activeClass: 'bg-cyan-500 text-slate-950 border-cyan-200 shadow-lg shadow-cyan-500/30',
-    barClass: 'bg-cyan-400',
     icon: BookOpen
   },
   {
@@ -34,10 +33,9 @@ const CATEGORIAS = [
     label: 'Apuntes',
     parte: 'Tronco',
     color: '#d946ef',
-    glow: 'rgba(217, 70, 239, 0.65)',
+    glow: 'rgba(217, 70, 239, 0.7)',
     bgClass: 'bg-fuchsia-500/15 border-fuchsia-400/40 text-fuchsia-200',
     activeClass: 'bg-fuchsia-500 text-slate-950 border-fuchsia-200 shadow-lg shadow-fuchsia-500/30',
-    barClass: 'bg-fuchsia-400',
     icon: Edit3
   },
   {
@@ -45,10 +43,9 @@ const CATEGORIAS = [
     label: 'Resúmenes',
     parte: 'Copa',
     color: '#f59e0b',
-    glow: 'rgba(245, 158, 11, 0.65)',
+    glow: 'rgba(245, 158, 11, 0.7)',
     bgClass: 'bg-amber-500/15 border-amber-400/40 text-amber-200',
     activeClass: 'bg-amber-500 text-slate-950 border-amber-200 shadow-lg shadow-amber-500/30',
-    barClass: 'bg-amber-400',
     icon: FileText
   },
   {
@@ -56,10 +53,9 @@ const CATEGORIAS = [
     label: 'Repaso',
     parte: 'Sinapsis',
     color: '#10b981',
-    glow: 'rgba(16, 185, 129, 0.65)',
+    glow: 'rgba(16, 185, 129, 0.7)',
     bgClass: 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200',
     activeClass: 'bg-emerald-500 text-slate-950 border-emerald-200 shadow-lg shadow-emerald-500/30',
-    barClass: 'bg-emerald-400',
     icon: RefreshCw
   }
 ];
@@ -87,7 +83,7 @@ const formatHoras = (minutos) => {
   return `${(m / 60).toFixed(1)} h`;
 };
 
-function ArbolCerebroCanvas({
+function ArbolCerebroVivo({
   porCategoria,
   totalMinutos,
   corriendo,
@@ -135,66 +131,6 @@ function ArbolCerebroCanvas({
     resize();
     window.addEventListener('resize', resize);
 
-    // Precalcular nodos del árbol-cerebro en coordenadas normalizadas (-1..1)
-    const raíces = [];
-    for (let i = 0; i < 18; i++) {
-      const t = i / 17;
-      const spread = (t - 0.5) * 2.1;
-      raíces.push({
-        spread,
-        depth: 0.45 + Math.abs(Math.sin(i * 1.9)) * 0.45,
-        curve: (Math.random() - 0.5) * 0.35,
-        phase: Math.random() * Math.PI * 2,
-        sub: i % 2 === 0
-      });
-    }
-
-    const ramas = [];
-    for (let i = 0; i < 22; i++) {
-      const side = i % 2 === 0 ? -1 : 1;
-      const angleBase = -Math.PI / 2 + side * (0.22 + (Math.floor(i / 2) / 11) * 1.15);
-      ramas.push({
-        side,
-        angle: angleBase,
-        len: 0.42 + Math.abs(Math.cos(i * 2.3)) * 0.48,
-        bend: side * (0.14 + (i % 3) * 0.08),
-        colorIdx: i % 4
-      });
-    }
-
-    // Nodos sinápticos dentro de la copa cerebral (dos hemisferios)
-    const nodos = [];
-    for (let i = 0; i < 48; i++) {
-      const side = i < 24 ? -1 : 1;
-      const a = Math.random() * Math.PI * 2;
-      const r = Math.sqrt(Math.random());
-      const nx = side * 0.42 + Math.cos(a) * r * 0.46;
-      const ny = -0.15 + Math.sin(a) * r * 0.52;
-      nodos.push({
-        nx,
-        ny,
-        side,
-        cat: ['lectura', 'apuntes', 'resumenes', 'repaso'][i % 4],
-        r: 1.8 + Math.random() * 2.4,
-        phase: Math.random() * Math.PI * 2
-      });
-    }
-
-    // Conexiones entre nodos cercanos del mismo hemisferio + cuerpo calloso
-    const enlaces = [];
-    for (let i = 0; i < nodos.length; i++) {
-      for (let j = i + 1; j < nodos.length; j++) {
-        const dx = nodos[i].nx - nodos[j].nx;
-        const dy = nodos[i].ny - nodos[j].ny;
-        const d = Math.hypot(dx, dy);
-        if ((nodos[i].side === nodos[j].side && d < 0.34) || (nodos[i].side !== nodos[j].side && Math.abs(nodos[i].nx) < 0.2 && d < 0.28)) {
-          enlaces.push({ a: i, b: j, len: d });
-        }
-      }
-    }
-
-    const pulsos = [];
-    const destellos = [];
     const coloresPorCat = {
       lectura: '#06b6d4',
       apuntes: '#d946ef',
@@ -202,222 +138,119 @@ function ArbolCerebroCanvas({
       repaso: '#10b981'
     };
 
-    const spawnPulso = (catForzado) => {
+    const particulas = [];
+    const pulsos = [];
+    const destellos = [];
+
+    for (let i = 0; i < 42; i++) {
+      particulas.push({
+        x: Math.random(),
+        y: Math.random(),
+        r: 1 + Math.random() * 2.2,
+        vy: -0.0005 - Math.random() * 0.0012,
+        vx: (Math.random() - 0.5) * 0.0006,
+        alpha: 0.25 + Math.random() * 0.65,
+        color: ['#06b6d4', '#d946ef', '#f59e0b', '#10b981'][i % 4],
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    const spawnPulso = () => {
       const st = stateRef.current;
       const cats = ['lectura', 'apuntes', 'resumenes', 'repaso'];
-      const cat = catForzado || (st.corriendo ? (Math.random() < 0.55 ? st.categoriaActiva : cats[Math.floor(Math.random() * 4)]) : cats[Math.floor(Math.random() * 4)]);
-      const enlace = enlaces[Math.floor(Math.random() * enlaces.length)];
-      if (!enlace) return;
-      const invert = Math.random() < 0.5;
+      const cat = st.corriendo
+        ? Math.random() < 0.55
+          ? st.categoriaActiva
+          : cats[Math.floor(Math.random() * 4)]
+        : cats[Math.floor(Math.random() * 4)];
+
+      // Nacen en la base/raíces y suben hacia la copa cerebral
+      const startX = 0.2 + Math.random() * 0.6;
+      const startY = 0.88 + Math.random() * 0.08;
+      const targetX = 0.18 + Math.random() * 0.64;
+      const targetY = 0.16 + Math.random() * 0.36;
+
       pulsos.push({
-        from: invert ? enlace.b : enlace.a,
-        to: invert ? enlace.a : enlace.b,
+        x: startX,
+        y: startY,
+        sx: startX,
+        sy: startY,
+        cx: 0.45 + Math.random() * 0.1,
+        cy: 0.56 + (Math.random() - 0.5) * 0.1,
+        tx: targetX,
+        ty: targetY,
         t: 0,
-        speed: (st.corriendo ? 0.028 : 0.014) + Math.random() * 0.018,
+        speed: (st.corriendo ? 0.015 : 0.007) + Math.random() * 0.009,
         color: coloresPorCat[cat]
       });
     };
 
     let frame = 0;
 
-    const drawBrainPath = (ctx, rx, ry) => {
-      ctx.beginPath();
-      // Contorno orgánico de dos hemisferios cerebrales
-      ctx.moveTo(0, -ry * 0.88);
-      ctx.bezierCurveTo(-rx * 0.35, -ry * 1.12, -rx * 0.92, -ry * 0.88, -rx * 0.98, -ry * 0.35);
-      ctx.bezierCurveTo(-rx * 1.12, ry * 0.12, -rx * 0.92, ry * 0.68, -rx * 0.42, ry * 0.72);
-      ctx.bezierCurveTo(-rx * 0.18, ry * 0.74, -rx * 0.08, ry * 0.58, 0, ry * 0.52);
-      ctx.bezierCurveTo(rx * 0.08, ry * 0.58, rx * 0.18, ry * 0.74, rx * 0.42, ry * 0.72);
-      ctx.bezierCurveTo(rx * 0.92, ry * 0.68, rx * 1.12, ry * 0.12, rx * 0.98, -ry * 0.35);
-      ctx.bezierCurveTo(rx * 0.92, -ry * 0.88, rx * 0.35, -ry * 1.12, 0, -ry * 0.88);
-      ctx.closePath();
-    };
-
     const render = () => {
       const st = stateRef.current;
       frame++;
       const tSec = frame * 0.016;
-      const intensidad = Math.min(1, st.totalMinutos / 900);
-      const speedMult = st.reducirAnimacion ? 0.15 : st.corriendo ? 1.5 : 0.9;
-      const beat = st.reducirAnimacion ? 1 : 1 + Math.sin(tSec * (st.corriendo ? 3.2 : 1.7)) * (0.018 + intensidad * 0.02);
-
       ctx.clearRect(0, 0, w, h);
 
-      // Fondo radial profundo
-      const bg = ctx.createRadialGradient(w * 0.5, h * 0.4, 12, w * 0.5, h * 0.45, Math.max(w, h) * 0.68);
-      bg.addColorStop(0, 'rgba(30, 27, 75, 0.55)');
-      bg.addColorStop(0.5, 'rgba(15, 23, 42, 0.25)');
-      bg.addColorStop(1, 'rgba(2, 6, 23, 0)');
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, w, h);
-
-      const cx = w * 0.5;
-      const crownY = h * 0.39;
-      const trunkBaseY = h * 0.76;
-      const rx = Math.min(w * 0.37, 155) * (0.94 + intensidad * 0.12);
-      const ry = Math.min(h * 0.29, 118) * (0.94 + intensidad * 0.12);
-
-      // Aura psicodélica detrás de la copa
-      const aura = ctx.createRadialGradient(cx, crownY, rx * 0.1, cx, crownY, rx * 1.45);
-      aura.addColorStop(0, st.corriendo ? 'rgba(217, 70, 239, 0.26)' : 'rgba(6, 182, 212, 0.16)');
-      aura.addColorStop(0.45, 'rgba(245, 158, 11, 0.11)');
-      aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = aura;
-      ctx.beginPath();
-      ctx.arc(cx, crownY, rx * 1.45, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 1) RAÍCES ELÉCTRICAS (Lectura · cian/violeta)
-      const rootGrowth = 0.75 + Math.min(0.45, (st.porCategoria.lectura || 0) / 240);
-      ctx.save();
-      raíces.forEach((r, i) => {
-        const endX = cx + r.spread * rx * 0.95 * rootGrowth;
-        const endY = trunkBaseY + h * 0.17 * r.depth * rootGrowth;
-        const cpX = cx + r.spread * rx * 0.42 + Math.sin(tSec * speedMult + r.phase) * 5;
-        const cpY = trunkBaseY + (endY - trunkBaseY) * 0.45;
-
-        const grad = ctx.createLinearGradient(cx, trunkBaseY, endX, endY);
-        grad.addColorStop(0, 'rgba(217, 70, 239, 0.72)');
-        grad.addColorStop(0.45, 'rgba(6, 182, 212, 0.68)');
-        grad.addColorStop(1, 'rgba(6, 182, 212, 0.08)');
-
+      // Partículas ambientales flotantes
+      particulas.forEach((p) => {
+        if (!st.reducirAnimacion) {
+          p.y += p.vy * (st.corriendo ? 2.2 : 1);
+          p.x += p.vx;
+          if (p.y < -0.05) {
+            p.y = 1.05;
+            p.x = Math.random();
+          }
+          if (p.x < 0 || p.x > 1) p.vx *= -1;
+        }
+        const glow = 0.55 + Math.sin(tSec * 2 + p.phase) * 0.45;
         ctx.beginPath();
-        ctx.moveTo(cx + (r.spread * 8), trunkBaseY - 4);
-        ctx.quadraticCurveTo(cpX, cpY, endX, endY);
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = r.sub ? 1.8 : 1.1;
-        ctx.shadowColor = '#06b6d4';
-        ctx.shadowBlur = st.corriendo ? 9 : 5;
-        ctx.stroke();
+        ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = p.alpha * glow * (st.corriendo ? 1 : 0.65);
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = st.corriendo ? 12 : 6;
+        ctx.fill();
       });
-      ctx.restore();
+      ctx.globalAlpha = 1;
 
-      // 2) TRONCO SINÁPTICO (Apuntes · magenta/violeta/cian)
-      const trunkW = 18 + Math.min(14, (st.porCategoria.apuntes || 0) / 45);
-      ctx.save();
-      const tGrad = ctx.createLinearGradient(cx, trunkBaseY, cx, crownY + ry * 0.3);
-      tGrad.addColorStop(0, '#06b6d4');
-      tGrad.addColorStop(0.5, '#a855f7');
-      tGrad.addColorStop(1, '#d946ef');
-      ctx.strokeStyle = tGrad;
-      ctx.lineCap = 'round';
-      ctx.lineWidth = trunkW;
-      ctx.shadowColor = 'rgba(217, 70, 239, 0.55)';
-      ctx.shadowBlur = 14;
-      ctx.beginPath();
-      ctx.moveTo(cx, trunkBaseY);
-      ctx.bezierCurveTo(cx - 8, trunkBaseY - 32, cx + 8, crownY + ry * 0.65, cx, crownY + ry * 0.25);
-      ctx.stroke();
-
-      // Hebras internas de corriente subiendo por el tronco
-      for (let s = 0; s < 5; s++) {
-        const off = (s - 2) * (trunkW * 0.16);
-        const wave = Math.sin(tSec * 2.2 * speedMult + s) * 3.5;
-        ctx.beginPath();
-        ctx.moveTo(cx + off, trunkBaseY);
-        ctx.bezierCurveTo(cx + off + wave, trunkBaseY - 34, cx + off - wave, crownY + ry * 0.62, cx + off * 0.7, crownY + ry * 0.24);
-        ctx.strokeStyle = s % 2 === 0 ? 'rgba(103, 232, 249, 0.75)' : 'rgba(240, 171, 252, 0.75)';
-        ctx.lineWidth = 1.25;
-        ctx.shadowBlur = 6;
-        ctx.stroke();
-      }
-      ctx.restore();
-
-      // 3) COPA CEREBRAL (latido + ramas + red sináptica + pulsos)
-      ctx.save();
-      ctx.translate(cx, crownY);
-      ctx.scale(beat, beat);
-
-      // Silueta luminosa del cerebro
-      drawBrainPath(ctx, rx, ry);
-      const fillBrain = ctx.createRadialGradient(0, -ry * 0.1, 8, 0, 0, rx * 1.1);
-      fillBrain.addColorStop(0, 'rgba(30, 27, 75, 0.72)');
-      fillBrain.addColorStop(0.55, 'rgba(15, 23, 42, 0.68)');
-      fillBrain.addColorStop(1, 'rgba(8, 47, 73, 0.45)');
-      ctx.fillStyle = fillBrain;
-      ctx.fill();
-
-      const rimGrad = ctx.createLinearGradient(-rx, -ry, rx, ry);
-      rimGrad.addColorStop(0, '#06b6d4');
-      rimGrad.addColorStop(0.35, '#d946ef');
-      rimGrad.addColorStop(0.7, '#f59e0b');
-      rimGrad.addColorStop(1, '#10b981');
-      ctx.strokeStyle = rimGrad;
-      ctx.lineWidth = st.corriendo ? 2.8 : 2;
-      ctx.shadowColor = st.corriendo ? '#d946ef' : '#06b6d4';
-      ctx.shadowBlur = st.corriendo ? 18 : 10;
-      ctx.stroke();
-
-      // Fisura interhemisférica
-      ctx.shadowBlur = 4;
-      ctx.beginPath();
-      ctx.moveTo(0, -ry * 0.86);
-      ctx.bezierCurveTo(-4, -ry * 0.25, 4, ry * 0.1, 0, ry * 0.5);
-      ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-
-      // Ramas saliendo hacia la copa dentro/alrededor del cerebro
-      ramas.forEach((b, i) => {
-        const bx = Math.cos(b.angle) * rx * b.len * 1.04;
-        const by = Math.sin(b.angle) * ry * b.len * 0.96 - ry * 0.05;
-        const cpx = bx * 0.45 + b.bend * rx * 0.35;
-        const cpy = ry * 0.28 + (by - ry * 0.28) * 0.55;
-        const col = CATEGORIAS[b.colorIdx].color;
-        ctx.beginPath();
-        ctx.moveTo(0, ry * 0.3);
-        ctx.quadraticCurveTo(cpx, cpy, bx, by);
-        ctx.strokeStyle = `${col}66`;
-        ctx.lineWidth = 1.3;
-        ctx.shadowColor = col;
-        ctx.shadowBlur = 4;
-        ctx.stroke();
-      });
-
-      // Enlaces sinápticos
-      ctx.shadowBlur = 0;
-      enlaces.forEach((e) => {
-        const na = nodos[e.a];
-        const nb = nodos[e.b];
-        ctx.beginPath();
-        ctx.moveTo(na.nx * rx, na.ny * ry);
-        ctx.lineTo(nb.nx * rx, nb.ny * ry);
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
-        ctx.lineWidth = 0.85;
-        ctx.stroke();
-      });
-
-      // Pulsos eléctricos viajando entre neuronas
-      if (!st.reducirAnimacion && Math.random() < (st.corriendo ? 0.38 : 0.16) && pulsos.length < 34) {
+      // Pulsos eléctricos desde las raíces hacia la copa
+      if (!st.reducirAnimacion && Math.random() < (st.corriendo ? 0.28 : 0.09) && pulsos.length < 26) {
         spawnPulso();
       }
 
       for (let i = pulsos.length - 1; i >= 0; i--) {
         const p = pulsos[i];
-        p.t += p.speed * (st.reducirAnimacion ? 0.3 : 1);
-        const na = nodos[p.from];
-        const nb = nodos[p.to];
-        const px = (na.nx + (nb.nx - na.nx) * p.t) * rx;
-        const py = (na.ny + (nb.ny - na.ny) * p.t) * ry;
+        p.t += p.speed;
+        const u = 1 - p.t;
+        const px = (u * u * p.sx + 2 * u * p.t * p.cx + p.t * p.t * p.tx) * w;
+        const py = (u * u * p.sy + 2 * u * p.t * p.cy + p.t * p.t * p.ty) * h;
 
         ctx.beginPath();
-        ctx.arc(px, py, st.corriendo ? 3.2 : 2.4, 0, Math.PI * 2);
+        ctx.arc(px, py, st.corriendo ? 3.2 : 2.2, 0, Math.PI * 2);
         ctx.fillStyle = '#ffffff';
         ctx.shadowColor = p.color;
-        ctx.shadowBlur = 12;
+        ctx.shadowBlur = 14;
         ctx.fill();
 
         if (p.t >= 1) {
-          destellos.push({ x: nb.nx * rx, y: nb.ny * ry, r: 2, alpha: 0.9, color: p.color });
+          destellos.push({
+            x: px,
+            y: py,
+            r: 2,
+            alpha: 0.9,
+            color: p.color
+          });
           pulsos.splice(i, 1);
         }
       }
 
-      // Destellos de sinapsis
+      // Destellos de sinapsis al llegar a la copa
       for (let i = destellos.length - 1; i >= 0; i--) {
         const d = destellos[i];
-        d.r += 0.9;
-        d.alpha -= 0.045;
+        d.r += 1.1;
+        d.alpha -= 0.04;
         if (d.alpha <= 0) {
           destellos.splice(i, 1);
           continue;
@@ -428,25 +261,10 @@ function ArbolCerebroCanvas({
         ctx.globalAlpha = d.alpha;
         ctx.lineWidth = 1.6;
         ctx.shadowColor = d.color;
-        ctx.shadowBlur = 10;
+        ctx.shadowBlur = 12;
         ctx.stroke();
         ctx.globalAlpha = 1;
       }
-
-      // Nodos neuronales respirando
-      nodos.forEach((n) => {
-        const glow = 0.55 + Math.sin(tSec * 2.6 * speedMult + n.phase) * 0.4;
-        const col = coloresPorCat[n.cat];
-        ctx.beginPath();
-        ctx.arc(n.nx * rx, n.ny * ry, n.r * (0.85 + glow * 0.35), 0, Math.PI * 2);
-        ctx.fillStyle = col;
-        ctx.globalAlpha = Math.max(0.3, glow);
-        ctx.shadowColor = col;
-        ctx.shadowBlur = 8;
-        ctx.fill();
-      });
-      ctx.globalAlpha = 1;
-      ctx.restore();
 
       if (!st.reducirAnimacion) {
         rafRef.current = window.requestAnimationFrame(render);
@@ -463,14 +281,55 @@ function ArbolCerebroCanvas({
     };
   }, [reducirAnimacion]);
 
+  const catActivaObj = CATEGORIAS.find((c) => c.id === categoriaActiva) || CATEGORIAS[0];
+  const intensidad = Math.min(1, totalMinutos / 900);
+
   return (
-    <div className="relative w-full h-[320px] sm:h-[360px] rounded-2xl overflow-hidden bg-slate-950 border border-slate-800/80">
-      <canvas ref={canvasRef} className="w-full h-full block" />
-      <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[10px] font-semibold text-slate-300/90 pointer-events-none">
-        <span className="px-2 py-0.5 rounded-full bg-slate-950/75 border border-slate-700/80">
-          {corriendo ? '⚡ Sinapsis activa' : 'En reposo orgánico'}
+    <div className="relative w-full h-[330px] sm:h-[370px] rounded-2xl overflow-hidden bg-slate-950 border border-slate-800/90 flex items-center justify-center">
+      {/* Aura psicodélica de fondo */}
+      <div
+        className={`absolute inset-0 pointer-events-none transition-opacity duration-700 ${
+          !reducirAnimacion && corriendo ? 'animate-pulse' : ''
+        }`}
+        style={{
+          background: `radial-gradient(circle at 50% 42%, ${catActivaObj.glow} 0%, rgba(168,85,247,0.18) 38%, rgba(2,6,23,0.92) 78%)`,
+          opacity: corriendo ? 0.55 : 0.28 + intensidad * 0.2
+        }}
+      />
+
+      {/* Ilustración principal (guardar en public/fondos/arbol-cerebro.jpg) */}
+      <img
+        src="/fondos/arbol-cerebro.jpg"
+        alt="Árbol-Cerebro psicodélico"
+        className={`relative z-0 w-full h-full object-cover object-center transition-transform duration-700 select-none ${
+          !reducirAnimacion && corriendo ? 'animate-pulse' : ''
+        }`}
+        style={{
+          transform: `scale(${1 + intensidad * 0.04})`,
+          filter: corriendo
+            ? 'saturate(1.35) contrast(1.08) brightness(1.08)'
+            : `saturate(${0.95 + intensidad * 0.35}) brightness(${0.92 + intensidad * 0.14})`
+        }}
+      />
+
+      {/* Oscurecimiento suave en bordes para integrar */}
+      <div
+        className="absolute inset-0 pointer-events-none z-10"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 45%, rgba(2,6,23,0) 45%, rgba(2,6,23,0.72) 100%)'
+        }}
+      />
+
+      {/* Capa eléctrica interactiva en tiempo real */}
+      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full block z-20 pointer-events-none" />
+
+      {/* Etiquetas discretas */}
+      <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[10px] font-semibold text-slate-200 z-30 pointer-events-none">
+        <span className="px-2.5 py-0.5 rounded-full bg-slate-950/80 border border-slate-700/80 backdrop-blur-sm">
+          {corriendo ? `⚡ Sinapsis activa · ${catActivaObj.label}` : 'En reposo orgánico'}
         </span>
-        <span className="px-2 py-0.5 rounded-full bg-slate-950/75 border border-slate-700/80">
+        <span className="px-2.5 py-0.5 rounded-full bg-slate-950/80 border border-slate-700/80 backdrop-blur-sm">
           {totalMinutos} min acumulados
         </span>
       </div>
@@ -493,18 +352,15 @@ export default function EspirituCientifico({
     return [];
   });
 
-  // Flujo único: elegís materia + categoría -> cronómetro o botón "+ Cargar tiempo"
   const [materiaId, setMateriaId] = useState('general');
   const [categoriaActiva, setCategoriaActiva] = useState('lectura');
   const [corriendo, setCorriendo] = useState(false);
   const [segundos, setSegundos] = useState(0);
 
-  // Carga manual discreta
   const [mostrarManual, setMostrarManual] = useState(false);
   const [manualMinutos, setManualMinutos] = useState('30');
   const [manualFecha, setManualFecha] = useState(() => new Date().toISOString().slice(0, 10));
 
-  // UI
   const [filtroRanking, setFiltroRanking] = useState('todas');
   const [mostrarHistorial, setMostrarHistorial] = useState(false);
   const [reducirAnimacion, setReducirAnimacion] = useState(false);
@@ -679,7 +535,7 @@ export default function EspirituCientifico({
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-          {/* Árbol-Cerebro animado */}
+          {/* Árbol-Cerebro ilustrado + capa eléctrica */}
           <div className="lg:col-span-6 bg-slate-900/75 border border-slate-800 rounded-3xl p-4 sm:p-5 flex flex-col gap-3 shadow-xl">
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/40">
@@ -690,7 +546,7 @@ export default function EspirituCientifico({
               </span>
             </div>
 
-            <ArbolCerebroCanvas
+            <ArbolCerebroVivo
               porCategoria={stats.porCategoria}
               totalMinutos={stats.totalMinutos}
               corriendo={corriendo}
@@ -711,7 +567,7 @@ export default function EspirituCientifico({
             </div>
           </div>
 
-          {/* Un solo flujo de estudio */}
+          {/* Flujo único de estudio */}
           <div className="lg:col-span-6 bg-slate-900/75 border border-slate-800 rounded-3xl p-5 flex flex-col justify-between gap-4 shadow-xl">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
@@ -867,7 +723,7 @@ export default function EspirituCientifico({
           </div>
         </div>
 
-        {/* Comparativa limpia por materia */}
+        {/* Comparativa por materia */}
         <section className="bg-slate-900/75 border border-slate-800 rounded-3xl p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-black uppercase tracking-wide flex items-center gap-2 text-amber-300">
