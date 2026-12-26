@@ -4130,10 +4130,17 @@ export default function App() {
       ? studentData._sesionesEstudio
       : undefined;
 
+    const userKeyEsp =
+      session?.tipo === 'registrado' && session?.email
+        ? session.email.trim().toLowerCase()
+        : 'invitado';
+
     return (
       <EspirituCientifico
+        key={`${session?.tipo || 'guest'}-${userKeyEsp}`}
+        userKey={userKeyEsp}
         materias={materiasParaEspiritu}
-        sesionesIniciales={sesionesGuardadas}
+        sesionesIniciales={sesionesGuardadas || []}
         onGuardarSesiones={(nuevasSesiones) => {
           setStudentData((prev) => {
             const updated = {
