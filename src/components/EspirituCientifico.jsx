@@ -14,7 +14,10 @@ import {
   Sparkles,
   Award,
   BarChart3,
-  X
+  X,
+  Share2,
+  Download,
+  Check
 } from 'lucide-react';
 
 const CATEGORIAS = [
@@ -385,11 +388,37 @@ export default function EspirituCientifico({
   const [reducirAnimacion, setReducirAnimacion] = useState(false);
   const [aviso, setAviso] = useState('');
 
+  // Modal para compartir tarjeta de estudio
+  const [mostrarCompartir, setMostrarCompartir] = useState(false);
+  const [generandoTarjeta, setGenerandoTarjeta] = useState(false);
+  const [copiadoTexto, setCopiadoTexto] = useState(false);
+  const cerebroContainerRef = useRef(null);
+
+  // Solo materias pendientes, regularizadas o cursando (excluir aprobadas)
+  const materiasEstudiables = useMemo(() => {
+    const vistos = new Set();
+    return (Array.isArray(materias) ? materias : []).filter((m) => {
+      if (!m || !m.id) return false;
+      const estado = String(m.estado || 'pendiente').toLowerCase();
+      if (estado === 'aprobada') return false;
+      const key = String(m.id);
+      if (vistos.has(key)) return false;
+      vistos.add(key);
+      return true;
+    });
+  }, [materias]);
+
   useEffect(() => {
     if (!corriendo) return;
     const id = setInterval(() => setSegundos((s) => s + 1), 1000);
     return () => clearInterval(id);
   }, [corriendo]);
+
+  useEffect(() => {
+    if (materiaId !== 'general' && !materiasEstudiables.some((m) => String(m.id) === String(materiaId))) {
+      setMateriaId('general');
+    }
+  }, [materiasEstudiables, materiaId]);
 
   const notificar = (txt) => {
     setAviso(txt);
@@ -410,7 +439,7 @@ export default function EspirituCientifico({
     if (!id || id === 'general') {
       return { id: 'general', name: 'Estudio general / Sin materia' };
     }
-    const found = materias.find((m) => String(m.id) === String(id));
+    const found = materiasEstudiables.find((m) => String(m.id) === String(id)) || materias.find((m) => String(m.id) === String(id));
     return found
       ? { id: found.id, name: found.name || found.nombre || 'Materia' }
       : { id, name: 'Materia' };
@@ -534,15 +563,24 @@ export default function EspirituCientifico({
             </h1>
           </div>
 
-          <label className="flex items-center gap-2 text-[11px] text-slate-400 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={reducirAnimacion}
-              onChange={(e) => setReducirAnimacion(e.target.checked)}
-              className="rounded border-slate-600 bg-slate-900"
-            />
-            Calma visual
-          </label>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setMostrarCompartir(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500/20 to-fuchsia-500/20 hover:from-cyan-500/30 hover:to-fuchsia-500/30 border border-cyan-400/40 text-xs font-bold text-cyan-200 transition"
+            >
+              <Share2 className="w-3.5 h-3.5" /> Compartir
+            </button>
+            <label className="flex items-center gap-2 text-[11px] text-slate-400 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={reducirAnimacion}
+                onChange={(e) => setReducirAnimacion(e.target.checked)}
+                className="rounded border-slate-600 bg-slate-900"
+              />
+              Calma visual
+            </label>
+          </div>
         </div>
       </header>
 
@@ -613,11 +651,14 @@ export default function EspirituCientifico({
                   className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-100 outline-none focus:border-cyan-400"
                 >
                   <option value="general">Estudio general / Sin materia</option>
-                  {materias.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.name || m.nombre}
-                    </option>
-                  ))}
+                  {materiasEstudiables.map((m) => {
+                    const estLabel = m.estado === 'cursando' ? 'Cursando' : m.estado === 'regularizada' ? 'Regular' : 'Pendiente';
+                    return (
+                      <option key={m.id} value={m.id}>
+                        {m.name || m.nombre} ({estLabel})
+                      </option>
+                    );
+                  })}
                 </select>
               </div>
 
@@ -849,6 +890,248 @@ export default function EspirituCientifico({
           )}
         </section>
       </main>
+
+      {mostrarCompartir && (() => {
+        const resumenTexto = [
+          `🧠 Formación del espíritu científico · Nv. ${stats.nivel.nivel} (${stats.nivel.nombre})`,
+          `⏱️ Total: ${formatHoras(stats.totalMinutos)}`,
+          `📖 Lectura: ${formatHoras(stats.porCategoria.lectura)}`,
+          `✍️ Apuntes: ${formatHoras(stats.porCategoria.apuntes)}`,
+          `🗂️ Resúmenes: ${formatHoras(stats.porCategoria.resumenes)}`,
+          `🔁 Repaso: ${formatHoras(stats.porCategoria.repaso)}`
+        ].join('\n');
+
+        const construirCanvasTarjeta = async () => {
+          const W = 1080;
+          const H = 1350;
+          const canvas = document.createElement('canvas');
+          canvas.width = W;
+          canvas.height = H;
+          const ctx = canvas.getContext('2d');
+
+          const bg = ctx.createLinearGradient(0, 0, W, H);
+          bg.addColorStop(0, '#020617');
+          bg.addColorStop(0.5, '#0f172a');
+          bg.addColorStop(1, '#1e1b4b');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, W, H);
+
+          // Dibujar ilustración base si está disponible
+          try {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            await new Promise((resolve) => {
+              img.onload = resolve;
+              img.onerror = resolve;
+              img.src = '/fondos/arbol-cerebro.jpg';
+            });
+            if (img.naturalWidth > 0) {
+              const scale = Math.max(W / img.naturalWidth, (H * 0.62) / img.naturalHeight);
+              const dw = img.naturalWidth * scale;
+              const dh = img.naturalHeight * scale;
+              ctx.save();
+              ctx.globalAlpha = 0.88;
+              ctx.drawImage(img, (W - dw) / 2, 170, dw, dh);
+              ctx.restore();
+            }
+          } catch (e) {}
+
+          // Superponer frame actual del canvas animado si existe
+          const liveCanvas = cerebroContainerRef.current?.querySelector('canvas');
+          if (liveCanvas) {
+            try {
+              ctx.save();
+              ctx.globalAlpha = 0.92;
+              ctx.drawImage(liveCanvas, 90, 190, W - 180, 680);
+              ctx.restore();
+            } catch (e) {}
+          }
+
+          // Velo superior e inferior para legibilidad
+          const topGrad = ctx.createLinearGradient(0, 0, 0, 260);
+          topGrad.addColorStop(0, 'rgba(2,6,23,0.92)');
+          topGrad.addColorStop(1, 'rgba(2,6,23,0)');
+          ctx.fillStyle = topGrad;
+          ctx.fillRect(0, 0, W, 260);
+
+          const botGrad = ctx.createLinearGradient(0, 760, 0, H);
+          botGrad.addColorStop(0, 'rgba(2,6,23,0)');
+          botGrad.addColorStop(0.32, 'rgba(2,6,23,0.88)');
+          botGrad.addColorStop(1, 'rgba(2,6,23,0.98)');
+          ctx.fillStyle = botGrad;
+          ctx.fillRect(0, 760, W, H - 760);
+
+          ctx.fillStyle = '#67e8f9';
+          ctx.font = 'bold 28px sans-serif';
+          ctx.fillText('FORMACIÓN DEL ESPÍRITU CIENTÍFICO', 72, 96);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 46px sans-serif';
+          ctx.fillText(`Nv. ${stats.nivel.nivel} · ${stats.nivel.nombre}`, 72, 154);
+
+          ctx.fillStyle = '#f0abfc';
+          ctx.font = 'bold 38px sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(formatHoras(stats.totalMinutos), W - 72, 134);
+          ctx.textAlign = 'left';
+
+          // Tarjetas de horas por categoría
+          const items = [
+            { label: 'Lectura', val: formatHoras(stats.porCategoria.lectura), col: '#06b6d4' },
+            { label: 'Apuntes', val: formatHoras(stats.porCategoria.apuntes), col: '#d946ef' },
+            { label: 'Resúmenes', val: formatHoras(stats.porCategoria.resumenes), col: '#f59e0b' },
+            { label: 'Repaso', val: formatHoras(stats.porCategoria.repaso), col: '#10b981' }
+          ];
+
+          const gap = 24;
+          const cardW = (W - 144 - gap) / 2;
+          const cardH = 140;
+
+          items.forEach((it, idx) => {
+            const colIdx = idx % 2;
+            const rowIdx = Math.floor(idx / 2);
+            const x = 72 + colIdx * (cardW + gap);
+            const y = 940 + rowIdx * (cardH + gap);
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+            ctx.strokeStyle = it.col;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(x, y, cardW, cardH, 24);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = it.col;
+            ctx.beginPath();
+            ctx.arc(x + 34, y + 48, 10, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = 'bold 26px sans-serif';
+            ctx.fillText(it.label, x + 58, y + 57);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '900 42px sans-serif';
+            ctx.fillText(it.val, x + 34, y + 112);
+          });
+
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '600 24px sans-serif';
+          ctx.fillText('UBA · FFyL · Gestor de Antropología', 72, H - 64);
+
+          return canvas;
+        };
+
+        const handleDescargarTarjeta = async () => {
+          setGenerandoTarjeta(true);
+          try {
+            const canvas = await construirCanvasTarjeta();
+            const link = document.createElement('a');
+            link.download = `espiritu-cientifico-${new Date().toISOString().slice(0, 10)}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            notificar('Tarjeta PNG descargada');
+          } finally {
+            setGenerandoTarjeta(false);
+          }
+        };
+
+        const handleCompartirNativo = async () => {
+          setGenerandoTarjeta(true);
+          try {
+            const canvas = await construirCanvasTarjeta();
+            const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+            if (blob && navigator.share) {
+              const file = new File([blob], 'espiritu-cientifico.png', { type: 'image/png' });
+              if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+                await navigator.share({
+                  title: 'Formación del espíritu científico',
+                  text: resumenTexto,
+                  files: [file]
+                });
+                return;
+              }
+            }
+            if (navigator.share) {
+              await navigator.share({ title: 'Formación del espíritu científico', text: resumenTexto });
+            } else {
+              await handleDescargarTarjeta();
+            }
+          } catch (e) {
+            // usuario canceló o navegador no soporta archivos
+          } finally {
+            setGenerandoTarjeta(false);
+          }
+        };
+
+        const handleCopiarResumen = async () => {
+          try {
+            await navigator.clipboard.writeText(resumenTexto);
+            setCopiadoTexto(true);
+            setTimeout(() => setCopiadoTexto(false), 2000);
+          } catch (e) {}
+        };
+
+        return (
+          <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-black text-white flex items-center gap-2">
+                  <Share2 className="w-4 h-4 text-cyan-400" /> Compartir mi cerebro de estudio
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setMostrarCompartir(false)}
+                  className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div ref={cerebroContainerRef}>
+                <ArbolCerebroVivo
+                  porCategoria={stats.porCategoria}
+                  totalMinutos={stats.totalMinutos}
+                  corriendo={corriendo}
+                  categoriaActiva={categoriaActiva}
+                  reducirAnimacion={reducirAnimacion}
+                />
+              </div>
+
+              <pre className="bg-slate-950 border border-slate-800 rounded-2xl p-3 text-[11px] text-slate-200 whitespace-pre-wrap font-sans">
+                {resumenTexto}
+              </pre>
+
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  disabled={generandoTarjeta}
+                  onClick={handleCompartirNativo}
+                  className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-black transition disabled:opacity-50"
+                >
+                  <Share2 className="w-3.5 h-3.5" /> Redes
+                </button>
+                <button
+                  type="button"
+                  disabled={generandoTarjeta}
+                  onClick={handleDescargarTarjeta}
+                  className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-700 transition disabled:opacity-50"
+                >
+                  <Download className="w-3.5 h-3.5" /> PNG
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCopiarResumen}
+                  className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-fuchsia-200 text-xs font-bold border border-slate-700 transition"
+                >
+                  {copiadoTexto ? <Check className="w-3.5 h-3.5" /> : <Sparkles className="w-3.5 h-3.5" />}
+                  {copiadoTexto ? 'Copiado' : 'Copiar'}
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }
