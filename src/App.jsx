@@ -2245,10 +2245,68 @@ export default function App() {
 
   const currentMateriasAll = getAllMaterias();
   
+  const getElectivasYSeminariosElegidos = () => {
+    const planState = studentData[selectedPlan] || {};
+    const elegidos = [];
+    const vistosIds = new Set();
+
+    const agregarSiNoExiste = (item) => {
+      if (!item || !item.id || vistosIds.has(item.id)) return;
+      vistosIds.add(item.id);
+      elegidos.push(item);
+    };
+
+    // 1. Seminarios y electivas agregados a la cursada (electiva-sem-*)
+    getSeminariosAgregadosAlBloqueElectivas().forEach(agregarSiNoExiste);
+
+    // 2. Electivas y seminarios/PST elegidos en CFG, CFO y CFE (excluyendo CBC)
+    const bloquesNoCbc = [
+      ...currentCfgList,
+      ...currentCfoList,
+      ...(esProfesorado1985 ? currentCfe1985List : [])
+    ];
+
+    bloquesNoCbc.forEach((m) => {
+      const st = planState[m.id] || planState[m.slotId || ''] || {};
+      const nombreLower = (m.name || '').toLowerCase();
+      const tieneCustomName = Boolean((st.customName || '').trim());
+      const tieneAreaCFO = Boolean((st.materiaAreaTematicaCFO || '').trim());
+      const esSeminarioO_PST =
+        Boolean(st.desdeCatalogoSeminarios) ||
+        esSlotPstCFO(nombreLower) ||
+        esSlotSeminarioOrientacionCFO(nombreLower) ||
+        nombreLower.includes('seminario');
+      const esElectivaCarrera =
+        Boolean(m.esElectivaProfesoradoCFG) ||
+        Boolean(m.esElectivaCsEducacionCFE) ||
+        nombreLower.includes('electiva') ||
+        nombreLower.includes('área temática') ||
+        nombreLower.includes('area tematica') ||
+        nombreLower.includes('optativa') ||
+        nombreLower.includes('cualquier orientación') ||
+        nombreLower.includes('cualquier orientacion');
+
+      const fueElegidaPorEstudiante =
+        (esSeminarioO_PST && (Boolean(st.desdeCatalogoSeminarios) || tieneCustomName)) ||
+        (esElectivaCarrera && (tieneCustomName || tieneAreaCFO));
+
+      if (fueElegidaPorEstudiante) {
+        agregarSiNoExiste({
+          ...m,
+          bloque: 'electivas'
+        });
+      }
+    });
+
+    return elegidos;
+  };
+
   const getBlockMateriasExtended = (block) => {
     let base = getBlockMaterias(block);
     if (block === 'electivas') {
-      return [...base, ...getSeminariosAgregadosAlBloqueElectivas()];
+      const elegidos = getElectivasYSeminariosElegidos();
+      const vistos = new Set(base.map((x) => x.id));
+      return [...base, ...elegidos.filter((x) => !vistos.has(x.id))];
     }
     return base;
   };
